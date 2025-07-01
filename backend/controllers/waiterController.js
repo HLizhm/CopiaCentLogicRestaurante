@@ -1,29 +1,31 @@
-import Order from '../models/Order.js';
-import MenuItem from '../models/MenuItem.js';
-import Restaurant from '../models/Restaurant.js';
+import WaiterService from '../services/WaiterService.js';
+
+// @desc    Get waiter dashboard data
+// @route   GET /api/v1/waiter/dashboard
+// @access  Private (Waiter only)
+export const getDashboard = async (req, res, next) => {
+  try {
+    const waiterId = req.user.id;
+    const restaurantId = req.user.restaurantId;
+    const data = await WaiterService.getDashboardData(waiterId, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      data
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // @desc    Get tables assigned to the waiter
 // @route   GET /api/v1/waiter/tables
 // @access  Private (Waiter/Manager only)
 export const getMyTables = async (req, res, next) => {
   try {
-    const restaurant = await Restaurant.findById(req.user.restaurantId);
-    
-    if (!restaurant) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Restaurant not found'
-      });
-    }
-
-    // In a real application, you might have table assignments
-    // For now, return all tables with their current status
-    const tables = restaurant.tables.map(table => ({
-      number: table.number,
-      capacity: table.capacity,
-      status: table.status,
-      location: table.location
-    }));
+    const restaurantId = req.user.restaurantId;
+    const waiterId = req.user.id;
+    const tables = await WaiterService.getTableStatus(restaurantId, waiterId);
 
     res.status(200).json({
       status: 'success',
@@ -42,18 +44,9 @@ export const getMyTables = async (req, res, next) => {
 // @access  Private (Waiter/Manager only)
 export const getMenu = async (req, res, next) => {
   try {
-    const { category } = req.query;
-    
-    let query = { 
-      restaurantId: req.user.restaurantId,
-      isAvailable: true 
-    };
-    
-    if (category) {
-      query.category = category;
-    }
-
-    const menuItems = await MenuItem.find(query).sort({ category: 1, name: 1 });
+    const restaurantId = req.user.restaurantId;
+    const filters = req.query;
+    const menuItems = await WaiterService.getMenuItems(restaurantId, filters);
 
     // Group by category
     const groupedMenu = menuItems.reduce((acc, item) => {
@@ -81,24 +74,9 @@ export const getMenu = async (req, res, next) => {
 // @access  Private (Waiter/Manager only)
 export const getMyOrders = async (req, res, next) => {
   try {
-    const { status, tableNumber } = req.query;
-    
-    let query = { 
-      restaurantId: req.user.restaurantId,
-      waiterId: req.user.id 
-    };
-    
-    if (status) {
-      query.status = status;
-    }
-    
-    if (tableNumber) {
-      query.tableNumber = parseInt(tableNumber);
-    }
-
-    const orders = await Order.find(query)
-      .populate('items.menuItem', 'name price category')
-      .sort({ createdAt: -1 });
+    const waiterId = req.user.id;
+    const filters = req.query;
+    const orders = await WaiterService.getMyOrders(waiterId, filters);
 
     res.status(200).json({
       status: 'success',
@@ -117,72 +95,15 @@ export const getMyOrders = async (req, res, next) => {
 // @access  Private (Waiter/Manager only)
 export const takeOrder = async (req, res, next) => {
   try {
-    const { tableNumber, items, notes } = req.body;
-
-    // Validate table exists
-    const restaurant = await Restaurant.findById(req.user.restaurantId);
-    const table = restaurant.tables.find(t => t.number === tableNumber);
-    
-    if (!table) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Table not found'
-      });
-    }
-
-    // Validate menu items and calculate prices
-    const orderItems = [];
-    let subtotal = 0;
-
-    for (const item of items) {
-      const menuItem = await MenuItem.findOne({
-        _id: item.menuItemId,
-        restaurantId: req.user.restaurantId,
-        isAvailable: true
-      });
-
-      if (!menuItem) {
-        return res.status(400).json({
-          status: 'error',
-          message: `Menu item not found: ${item.menuItemId}`
-        });
-      }
-
-      const orderItem = {
-        menuItem: menuItem._id,
-        quantity: item.quantity,
-        price: menuItem.price,
-        specialInstructions: item.specialInstructions || ''
-      };
-
-      orderItems.push(orderItem);
-      subtotal += menuItem.price * item.quantity;
-    }
-
-    // Create the order
-    const order = await Order.create({
-      restaurantId: req.user.restaurantId,
-      tableNumber,
-      waiterId: req.user.id,
-      items: orderItems,
-      notes,
-      subtotal
-    });
-
-    // Update table status to occupied
-    table.status = 'occupied';
-    await restaurant.save();
-
-    // Populate the created order for response
-    const populatedOrder = await Order.findById(order._id)
-      .populate('items.menuItem', 'name price category')
-      .populate('waiterId', 'name');
+    const waiterId = req.user.id;
+    const restaurantId = req.user.restaurantId;
+    const order = await WaiterService.createOrder(req.body, waiterId, restaurantId);
 
     res.status(201).json({
       status: 'success',
-      message: 'Order taken successfully',
+      message: 'Order created successfully',
       data: {
-        order: populatedOrder
+        order
       }
     });
   } catch (error) {
@@ -195,34 +116,12 @@ export const takeOrder = async (req, res, next) => {
 // @access  Private (Waiter/Manager only)
 export const updateOrderStatus = async (req, res, next) => {
   try {
-    const { status } = req.body;
-    
-    const order = await Order.findOneAndUpdate(
-      {
-        _id: req.params.orderId,
-        restaurantId: req.user.restaurantId,
-        waiterId: req.user.id
-      },
-      { status },
-      { new: true, runValidators: true }
-    ).populate('items.menuItem', 'name price');
+    const orderId = req.params.orderId;
+    const status = req.body.status;
+    const waiterId = req.user.id;
+    const restaurantId = req.user.restaurantId;
 
-    if (!order) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Order not found'
-      });
-    }
-
-    // If order is completed/cancelled, update table status
-    if (status === 'served' || status === 'cancelled') {
-      const restaurant = await Restaurant.findById(req.user.restaurantId);
-      const table = restaurant.tables.find(t => t.number === order.tableNumber);
-      if (table) {
-        table.status = 'available';
-        await restaurant.save();
-      }
-    }
+    const order = await WaiterService.updateOrderStatus(orderId, status, waiterId, restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -236,55 +135,43 @@ export const updateOrderStatus = async (req, res, next) => {
   }
 };
 
-// @desc    Update specific order item
-// @route   PUT /api/v1/waiter/orders/:orderId/items/:itemId
-// @access  Private (Waiter/Manager only)
-export const updateOrderItem = async (req, res, next) => {
+// @desc    Get order details
+// @route   GET /api/v1/waiter/orders/:orderId
+// @access  Private (Waiter only)
+export const getOrderDetails = async (req, res, next) => {
   try {
-    const { orderId, itemId } = req.params;
-    const { quantity, specialInstructions, status } = req.body;
-
-    const order = await Order.findOne({
-      _id: orderId,
-      restaurantId: req.user.restaurantId,
-      waiterId: req.user.id
-    });
-
-    if (!order) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Order not found'
-      });
-    }
-
-    const item = order.items.id(itemId);
-    if (!item) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Order item not found'
-      });
-    }
-
-    // Update item properties
-    if (quantity !== undefined) item.quantity = quantity;
-    if (specialInstructions !== undefined) item.specialInstructions = specialInstructions;
-    if (status !== undefined) item.status = status;
-
-    // Recalculate order totals
-    order.subtotal = order.items.reduce((total, item) => {
-      return total + (item.price * item.quantity);
-    }, 0);
-
-    await order.save();
-
-    const populatedOrder = await Order.findById(order._id)
-      .populate('items.menuItem', 'name price');
+    const orderId = req.params.orderId;
+    const waiterId = req.user.id;
+    const order = await WaiterService.getOrderDetails(orderId, waiterId);
 
     res.status(200).json({
       status: 'success',
-      message: 'Order item updated successfully',
       data: {
-        order: populatedOrder
+        order
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Add items to existing order
+// @route   POST /api/v1/waiter/orders/:orderId/items
+// @access  Private (Waiter only)
+export const addItemsToOrder = async (req, res, next) => {
+  try {
+    const orderId = req.params.orderId;
+    const newItems = req.body.items;
+    const waiterId = req.user.id;
+    const restaurantId = req.user.restaurantId;
+
+    const order = await WaiterService.addItemsToOrder(orderId, newItems, waiterId, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Items added to order successfully',
+      data: {
+        order
       }
     });
   } catch (error) {

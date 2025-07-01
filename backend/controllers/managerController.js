@@ -1,7 +1,5 @@
-import User from '../models/User.js';
-import MenuItem from '../models/MenuItem.js';
-import Order from '../models/Order.js';
-import Restaurant from '../models/Restaurant.js';
+import ManagerService from '../services/ManagerService.js';
+import RestaurantService from '../services/RestaurantService.js';
 
 // @desc    Get manager dashboard data
 // @route   GET /api/v1/manager/dashboard
@@ -9,49 +7,11 @@ import Restaurant from '../models/Restaurant.js';
 export const getDashboard = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // Get today's orders
-    const todayOrders = await Order.find({
-      restaurantId,
-      createdAt: { $gte: today }
-    });
-
-    // Calculate metrics
-    const totalOrders = todayOrders.length;
-    const totalRevenue = todayOrders.reduce((sum, order) => sum + order.total, 0);
-    
-    // Get active staff count
-    const activeStaff = await User.countDocuments({
-      restaurantId,
-      isActive: true,
-      role: { $in: ['cashier', 'waiter'] }
-    });
-
-    // Get restaurant with tables
-    const restaurant = await Restaurant.findById(restaurantId);
-    const occupiedTables = restaurant.tables.filter(table => table.status === 'occupied').length;
-
-    // Get recent orders
-    const recentOrders = await Order.find({ restaurantId })
-      .populate('waiterId', 'name')
-      .populate('items.menuItem', 'name')
-      .sort({ createdAt: -1 })
-      .limit(10);
+    const data = await ManagerService.getDashboardData(restaurantId);
 
     res.status(200).json({
       status: 'success',
-      data: {
-        metrics: {
-          totalOrders,
-          totalRevenue,
-          activeStaff,
-          occupiedTables,
-          totalTables: restaurant.tables.length
-        },
-        recentOrders
-      }
+      data
     });
   } catch (error) {
     next(error);
@@ -63,10 +23,9 @@ export const getDashboard = async (req, res, next) => {
 // @access  Private (Manager only)
 export const getStaff = async (req, res, next) => {
   try {
-    const staff = await User.find({
-      restaurantId: req.user.restaurantId,
-      role: { $in: ['cashier', 'waiter'] }
-    }).select('-password');
+    const restaurantId = req.user.restaurantId;
+    const filters = req.query;
+    const staff = await ManagerService.getStaff(restaurantId, filters);
 
     res.status(200).json({
       status: 'success',
@@ -74,6 +33,7 @@ export const getStaff = async (req, res, next) => {
       data: {
         staff
       }
+
     });
   } catch (error) {
     next(error);
@@ -85,32 +45,14 @@ export const getStaff = async (req, res, next) => {
 // @access  Private (Manager only)
 export const createStaff = async (req, res, next) => {
   try {
-    const { name, email, password, role } = req.body;
-
-    // Add restaurant ID from authenticated manager
-    req.body.restaurantId = req.user.restaurantId;
-
-    // Validate role
-    if (!['cashier', 'waiter'].includes(role)) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Invalid role. Must be cashier or waiter'
-      });
-    }
-
-    const staff = await User.create(req.body);
+    const restaurantId = req.user.restaurantId;
+    const staff = await ManagerService.createStaff(req.body, restaurantId);
 
     res.status(201).json({
       status: 'success',
       message: 'Staff member created successfully',
       data: {
-        staff: {
-          id: staff._id,
-          name: staff.name,
-          email: staff.email,
-          role: staff.role,
-          isActive: staff.isActive
-        }
+        staff
       }
     });
   } catch (error) {
@@ -123,25 +65,9 @@ export const createStaff = async (req, res, next) => {
 // @access  Private (Manager only)
 export const updateStaff = async (req, res, next) => {
   try {
-    const staff = await User.findOneAndUpdate(
-      { 
-        _id: req.params.id, 
-        restaurantId: req.user.restaurantId,
-        role: { $in: ['cashier', 'waiter'] }
-      },
-      req.body,
-      {
-        new: true,
-        runValidators: true
-      }
-    ).select('-password');
-
-    if (!staff) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Staff member not found'
-      });
-    }
+    const staffId = req.params.id;
+    const restaurantId = req.user.restaurantId;
+    const staff = await ManagerService.updateStaff(staffId, req.body, restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -160,23 +86,35 @@ export const updateStaff = async (req, res, next) => {
 // @access  Private (Manager only)
 export const deleteStaff = async (req, res, next) => {
   try {
-    const staff = await User.findOneAndDelete({
-      _id: req.params.id,
-      restaurantId: req.user.restaurantId,
-      role: { $in: ['cashier', 'waiter'] }
-    });
-
-    if (!staff) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Staff member not found'
-      });
-    }
+    const staffId = req.params.id;
+    const restaurantId = req.user.restaurantId;
+    const result = await ManagerService.deleteStaff(staffId, restaurantId);
 
     res.status(200).json({
       status: 'success',
-      message: 'Staff member deleted successfully',
+      message: result.message,
       data: {}
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Toggle staff active status
+// @route   POST /api/v1/manager/staff/:id/toggle-status
+// @access  Private (Manager only)
+export const toggleStaffStatus = async (req, res, next) => {
+  try {
+    const staffId = req.params.id;
+    const restaurantId = req.user.restaurantId;
+    const staff = await ManagerService.toggleStaffStatus(staffId, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Staff status updated successfully',
+      data: {
+        staff
+      }
     });
   } catch (error) {
     next(error);
@@ -469,6 +407,47 @@ export const updateRestaurantSettings = async (req, res, next) => {
       message: 'Restaurant settings updated successfully',
       data: {
         restaurant
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create a new restaurant
+// @route   POST /api/v1/manager/restaurants
+// @access  Private (Manager only)
+export const createRestaurant = async (req, res, next) => {
+  try {
+    const restaurant = await RestaurantService.createRestaurant(req.body);
+
+    res.status(201).json({
+      status: 'success',
+      message: 'Restaurant created successfully',
+      data: {
+        restaurant
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Toggle menu item availability
+// @route   PATCH /api/v1/manager/menu/:id/toggle-availability
+// @access  Private (Manager only)
+export const toggleMenuItemAvailability = async (req, res, next) => {
+  try {
+    const menuItem = await RestaurantService.toggleMenuItemAvailability(
+      req.params.id,
+      req.user.restaurantId
+    );
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Menu item availability updated successfully',
+      data: {
+        menuItem
       }
     });
   } catch (error) {

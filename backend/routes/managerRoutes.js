@@ -12,7 +12,8 @@ import {
   getOrders,
   getReports,
   getRestaurantSettings,
-  updateRestaurantSettings
+  updateRestaurantSettings,
+  createRestaurant
 } from '../controllers/managerController.js';
 import { auth, authorize } from '../middleware/auth.js';
 
@@ -250,5 +251,25 @@ router.get('/reports', getReports);
 router.route('/settings')
   .get(getRestaurantSettings)
   .put(updateRestaurantSettings);
+
+/**
+ * @swagger
+ * /manager/restaurants:
+ *   post:
+ *     summary: Create a new restaurant
+ *     tags: [Manager]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/Restaurant'
+ *     responses:
+ *       201:
+ *         description: Restaurant created successfully
+ */
+router.post('/restaurants', createRestaurant);
 
 export default router;

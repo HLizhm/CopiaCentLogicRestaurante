@@ -1,6 +1,5 @@
 import { validationResult } from 'express-validator';
-import User from '../models/User.js';
-import Restaurant from '../models/Restaurant.js';
+import AuthService from '../services/AuthService.js';
 
 // @desc    Register user
 // @route   POST /api/v1/auth/register
@@ -16,51 +15,12 @@ export const register = async (req, res, next) => {
       });
     }
 
-    const { name, email, password, role, restaurantId } = req.body;
-
-    // Check if user already exists
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'User already exists'
-      });
-    }
-
-    // Verify restaurant exists
-    const restaurant = await Restaurant.findById(restaurantId);
-    if (!restaurant) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Restaurant not found'
-      });
-    }
-
-    // Create user
-    const user = await User.create({
-      name,
-      email,
-      password,
-      role,
-      restaurantId
-    });
-
-    // Generate token
-    const token = user.getSignedJwtToken();
+    const result = await AuthService.register(req.body);
 
     res.status(201).json({
       status: 'success',
       message: 'User registered successfully',
-      data: {
-        token,
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          restaurantId: user.restaurantId
-        }
-      }
+      data: result
     });
   } catch (error) {
     next(error);
@@ -81,55 +41,12 @@ export const login = async (req, res, next) => {
       });
     }
 
-    const { email, password } = req.body;
-
-    // Check for user
-    const user = await User.findOne({ email }).select('+password');
-    if (!user) {
-      return res.status(401).json({
-        status: 'error',
-        message: 'Invalid credentials'
-      });
-    }
-
-    // Check if password matches
-    const isMatch = await user.matchPassword(password);
-    if (!isMatch) {
-      return res.status(401).json({
-        status: 'error',
-        message: 'Invalid credentials'
-      });
-    }
-
-    // Check if user is active
-    if (!user.isActive) {
-      return res.status(401).json({
-        status: 'error',
-        message: 'Account is deactivated'
-      });
-    }
-
-    // Update last login
-    user.lastLogin = new Date();
-    await user.save({ validateBeforeSave: false });
-
-    // Generate token
-    const token = user.getSignedJwtToken();
+    const result = await AuthService.login(req.body.email, req.body.password);
 
     res.status(200).json({
       status: 'success',
       message: 'Login successful',
-      data: {
-        token,
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          restaurantId: user.restaurantId,
-          lastLogin: user.lastLogin
-        }
-      }
+      data: result
     });
   } catch (error) {
     next(error);
@@ -141,13 +58,67 @@ export const login = async (req, res, next) => {
 // @access  Private
 export const getMe = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id).populate('restaurantId', 'name address');
+    const user = await AuthService.getProfile(req.user.id);
 
     res.status(200).json({
       status: 'success',
       data: {
         user
       }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update user profile
+// @route   PUT /api/v1/auth/me
+// @access  Private
+export const updateProfile = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation errors',
+        errors: errors.array()
+      });
+    }
+
+    const user = await AuthService.updateProfile(req.user.id, req.body);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Profile updated successfully',
+      data: {
+        user
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Change password
+// @route   PUT /api/v1/auth/password
+// @access  Private
+export const changePassword = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation errors',
+        errors: errors.array()
+      });
+    }
+
+    const { currentPassword, newPassword } = req.body;
+    const result = await AuthService.changePassword(req.user.id, currentPassword, newPassword);
+
+    res.status(200).json({
+      status: 'success',
+      data: result
     });
   } catch (error) {
     next(error);

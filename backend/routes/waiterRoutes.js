@@ -5,7 +5,6 @@ import {
   getMyOrders,
   updateOrderStatus,
   getMenu,
-  updateOrderItem,
   notifyKitchen,
   getTableStatus,
   updateTableStatus
@@ -132,44 +131,6 @@ router.route('/orders')
  *         description: Order status updated successfully
  */
 router.put('/orders/:orderId/status', updateOrderStatus);
-
-/**
- * @swagger
- * /waiter/orders/{orderId}/items/{itemId}:
- *   put:
- *     summary: Update specific order item
- *     tags: [Waiter]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: orderId
- *         required: true
- *         schema:
- *           type: string
- *       - in: path
- *         name: itemId
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               quantity:
- *                 type: number
- *               specialInstructions:
- *                 type: string
- *               status:
- *                 type: string
- *     responses:
- *       200:
- *         description: Order item updated successfully
- */
-router.put('/orders/:orderId/items/:itemId', updateOrderItem);
 
 /**
  * @swagger

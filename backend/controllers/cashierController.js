@@ -1,18 +1,29 @@
-import Order from '../models/Order.js';
+import CashierService from '../services/CashierService.js';
+
+// @desc    Get cashier dashboard data
+// @route   GET /api/v1/cashier/dashboard
+// @access  Private (Cashier only)
+export const getDashboard = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId;
+    const data = await CashierService.getDashboardData(restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      data
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // @desc    Get orders ready for payment
 // @route   GET /api/v1/cashier/orders/payment
 // @access  Private (Cashier/Manager only)
 export const getOrdersForPayment = async (req, res, next) => {
   try {
-    const orders = await Order.find({
-      restaurantId: req.user.restaurantId,
-      status: { $in: ['ready', 'served'] },
-      isPaid: false
-    })
-      .populate('waiterId', 'name')
-      .populate('items.menuItem', 'name price')
-      .sort({ createdAt: -1 });
+    const restaurantId = req.user.restaurantId;
+    const orders = await CashierService.getOrdersReadyForPayment(restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -31,64 +42,35 @@ export const getOrdersForPayment = async (req, res, next) => {
 // @access  Private (Cashier/Manager only)
 export const processPayment = async (req, res, next) => {
   try {
-    const { orderId, paymentMethod, amountPaid, tip = 0 } = req.body;
+    const orderId = req.body.orderId;
+    const paymentData = req.body;
+    const restaurantId = req.user.restaurantId;
 
-    // Find the order
-    const order = await Order.findOne({
-      _id: orderId,
-      restaurantId: req.user.restaurantId,
-      isPaid: false
-    });
-
-    if (!order) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Order not found or already paid'
-      });
-    }
-
-    // Validate payment amount
-    const totalDue = order.total + tip;
-    if (amountPaid < totalDue) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Insufficient payment amount',
-        data: {
-          totalDue,
-          amountPaid,
-          shortfall: totalDue - amountPaid
-        }
-      });
-    }
-
-    // Process payment
-    order.paymentMethod = paymentMethod;
-    order.isPaid = true;
-    order.paidAt = new Date();
-    order.status = 'served';
-
-    // Add tip if provided
-    if (tip > 0) {
-      order.tip = tip;
-      order.total += tip;
-    }
-
-    await order.save();
-
-    // Calculate change
-    const change = amountPaid - totalDue;
+    const result = await CashierService.processPayment(orderId, paymentData, restaurantId);
 
     res.status(200).json({
       status: 'success',
       message: 'Payment processed successfully',
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get order for payment
+// @route   GET /api/v1/cashier/orders/:orderId
+// @access  Private (Cashier/Manager only)
+export const getOrderForPayment = async (req, res, next) => {
+  try {
+    const orderId = req.params.orderId;
+    const restaurantId = req.user.restaurantId;
+    const order = await CashierService.getOrderForPayment(orderId, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
       data: {
-        order,
-        payment: {
-          amountPaid,
-          change,
-          tip,
-          paymentMethod
-        }
+        order
       }
     });
   } catch (error) {
@@ -96,47 +78,14 @@ export const processPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Print receipt for an order
-// @route   POST /api/v1/cashier/receipt/:orderId
+// @desc    Generate receipt for an order
+// @route   GET /api/v1/cashier/receipt/:orderId
 // @access  Private (Cashier/Manager only)
-export const printReceipt = async (req, res, next) => {
+export const generateReceipt = async (req, res, next) => {
   try {
-    const order = await Order.findOne({
-      _id: req.params.orderId,
-      restaurantId: req.user.restaurantId,
-      isPaid: true
-    })
-      .populate('restaurantId', 'name address phone')
-      .populate('items.menuItem', 'name')
-      .populate('waiterId', 'name');
-
-    if (!order) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Paid order not found'
-      });
-    }
-
-    // Generate receipt data
-    const receipt = {
-      restaurant: order.restaurantId,
-      orderNumber: order.orderNumber,
-      tableNumber: order.tableNumber,
-      waiter: order.waiterId.name,
-      items: order.items.map(item => ({
-        name: item.menuItem.name,
-        quantity: item.quantity,
-        price: item.price,
-        total: item.price * item.quantity
-      })),
-      subtotal: order.subtotal,
-      tax: order.tax,
-      tip: order.tip || 0,
-      total: order.total,
-      paymentMethod: order.paymentMethod,
-      paidAt: order.paidAt,
-      cashier: req.user.name
-    };
+    const orderId = req.params.orderId;
+    const restaurantId = req.user.restaurantId;
+    const receipt = await CashierService.generateReceipt(orderId, restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -155,48 +104,14 @@ export const printReceipt = async (req, res, next) => {
 // @access  Private (Cashier/Manager only)
 export const getDailySales = async (req, res, next) => {
   try {
-    const { date } = req.query;
+    const restaurantId = req.user.restaurantId;
+    const date = req.query.date ? new Date(req.query.date) : new Date();
     
-    // Use provided date or today
-    const targetDate = date ? new Date(date) : new Date();
-    const startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
-    const endDate = new Date(startDate);
-    endDate.setDate(endDate.getDate() + 1);
-
-    // Get paid orders for the day
-    const orders = await Order.find({
-      restaurantId: req.user.restaurantId,
-      isPaid: true,
-      paidAt: { $gte: startDate, $lt: endDate }
-    });
-
-    // Calculate summary
-    const totalSales = orders.reduce((sum, order) => sum + order.total, 0);
-    const totalOrders = orders.length;
-    const totalTips = orders.reduce((sum, order) => sum + (order.tip || 0), 0);
-
-    // Payment method breakdown
-    const paymentMethods = {};
-    orders.forEach(order => {
-      if (!paymentMethods[order.paymentMethod]) {
-        paymentMethods[order.paymentMethod] = { count: 0, amount: 0 };
-      }
-      paymentMethods[order.paymentMethod].count += 1;
-      paymentMethods[order.paymentMethod].amount += order.total;
-    });
+    const salesReport = await CashierService.getDailySalesReport(restaurantId, date);
 
     res.status(200).json({
       status: 'success',
-      data: {
-        date: startDate.toDateString(),
-        summary: {
-          totalSales,
-          totalOrders,
-          totalTips,
-          averageOrderValue: totalOrders > 0 ? totalSales / totalOrders : 0
-        },
-        paymentMethods
-      }
+      data: salesReport
     });
   } catch (error) {
     next(error);
@@ -358,6 +273,52 @@ export const refundTransaction = async (req, res, next) => {
           ...refund,
           refundedBy: req.user.name
         }
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Apply discount to order
+// @route   POST /api/v1/cashier/orders/:orderId/discount
+// @access  Private (Cashier/Manager only)
+export const applyDiscount = async (req, res, next) => {
+  try {
+    const orderId = req.params.orderId;
+    const { discountPercentage, reason } = req.body;
+    const restaurantId = req.user.restaurantId;
+
+    const order = await CashierService.applyDiscount(orderId, discountPercentage, reason, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Discount applied successfully',
+      data: {
+        order
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Void/cancel an order
+// @route   POST /api/v1/cashier/orders/:orderId/void
+// @access  Private (Cashier/Manager only)
+export const voidOrder = async (req, res, next) => {
+  try {
+    const orderId = req.params.orderId;
+    const { reason } = req.body;
+    const restaurantId = req.user.restaurantId;
+
+    const order = await CashierService.voidOrder(orderId, reason, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Order voided successfully',
+      data: {
+        order
       }
     });
   } catch (error) {

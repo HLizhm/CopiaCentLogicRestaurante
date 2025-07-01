@@ -22,7 +22,6 @@ const router = express.Router();
  *               - email
  *               - password
  *               - role
- *               - restaurantId
  *             properties:
  *               name:
  *                 type: string
@@ -33,8 +32,6 @@ const router = express.Router();
  *               role:
  *                 type: string
  *                 enum: [manager, cashier, waiter]
- *               restaurantId:
- *                 type: string
  *     responses:
  *       201:
  *         description: User registered successfully

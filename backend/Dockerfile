@@ -24,13 +24,14 @@ RUN adduser -S nodejs -u 1001
 RUN chown -R nodejs:nodejs /app
 USER nodejs
 
-# Expose port
+# Expose ports
 EXPOSE 5000
+EXPOSE 9229
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD node healthcheck.js || exit 1
 
-# Start the application with dumb-init
+# Start the application with dumb-init and Node.js debug mode
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["npm", "run", "dev"]
+CMD ["node", "--inspect=0.0.0.0:9229", "server.js"]

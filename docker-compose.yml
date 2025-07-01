@@ -31,6 +31,7 @@ services:
       CORS_ORIGIN: http://localhost:3000
     ports:
       - "5000:5000"
+      - "9229:9229"  # Debug port for Node.js inspector
     depends_on:
       - mongodb
     volumes:

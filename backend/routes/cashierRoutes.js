@@ -2,7 +2,7 @@ import express from 'express';
 import { 
   processPayment,
   getOrdersForPayment,
-  printReceipt,
+  generateReceipt, // changed from printReceipt
   getDailySales,
   getPaymentMethods,
   updatePaymentMethod,
@@ -91,7 +91,7 @@ router.post('/payment/process', processPayment);
  *       200:
  *         description: Receipt data generated successfully
  */
-router.post('/receipt/:orderId', printReceipt);
+router.post('/receipt/:orderId', generateReceipt);
 
 /**
  * @swagger

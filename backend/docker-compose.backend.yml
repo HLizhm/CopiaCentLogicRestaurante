@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # MongoDB Database
   mongodb:
@@ -19,7 +17,7 @@ services:
   # Backend API
   backend:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
     container_name: centlogic-backend
     restart: unless-stopped
@@ -33,14 +31,15 @@ services:
       CORS_ORIGIN: http://localhost:3000
     ports:
       - "5000:5000"
+      - "9229:9229"
     depends_on:
       - mongodb
     volumes:
-      - ./backend:/app
+      - .:/app
       - /app/node_modules
     networks:
       - centlogic-network
-    command: npm run dev
+    command: node --inspect=0.0.0.0:9229 server.js
 
   # Frontend (Vite React)
   frontend:
