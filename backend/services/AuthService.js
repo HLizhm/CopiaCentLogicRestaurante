@@ -1,7 +1,6 @@
 import BaseService from './BaseService.js';
 import UserRepository from '../repositories/UserRepository.js';
 import RestaurantRepository from '../repositories/RestaurantRepository.js';
-import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 /**
@@ -11,7 +10,7 @@ import jwt from 'jsonwebtoken';
 class AuthService extends BaseService {
   constructor() {
     super(UserRepository);
-    this.restaurantRepository = new RestaurantRepository();
+    this.restaurantRepository = RestaurantRepository;
   }
 
   /**

@@ -101,4 +101,4 @@ class RestaurantRepository extends BaseRepository {
   }
 }
 
-export default RestaurantRepository;
+export default new RestaurantRepository();

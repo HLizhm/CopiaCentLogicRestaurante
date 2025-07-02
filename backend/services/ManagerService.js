@@ -349,6 +349,113 @@ class ManagerService extends BaseService {
       throw this.handleError(error);
     }
   }
+
+  /**
+   * Get orders with filtering and pagination
+   * @param {String} restaurantId - Restaurant ID
+   * @param {Object} filters - Filter options
+   * @returns {Promise<Object>} Orders with pagination data
+   */
+  async getOrders(restaurantId, filters = {}) {
+    try {
+      const { status, date, page = 1, limit = 20 } = filters;
+      
+      let criteria = {};
+      
+      if (status) {
+        criteria.status = status;
+      }
+      
+      if (date) {
+        const startDate = new Date(date);
+        const endDate = new Date(date);
+        endDate.setDate(endDate.getDate() + 1);
+        criteria.createdAt = { $gte: startDate, $lt: endDate };
+      }
+
+      const options = {
+        sort: { createdAt: -1 },
+        limit: parseInt(limit),
+        skip: (parseInt(page) - 1) * parseInt(limit)
+      };
+
+      const orders = await this.orderRepository.findByRestaurant(restaurantId, criteria, options);
+      const total = await this.orderRepository.countDocuments({ restaurantId, ...criteria });
+
+      return {
+        orders,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total,
+          pages: Math.ceil(total / parseInt(limit))
+        }
+      };
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Get business reports
+   * @param {String} restaurantId - Restaurant ID
+   * @param {String} period - Report period (today, week, month, year)
+   * @returns {Promise<Object>} Report data
+   */
+  async getReports(restaurantId, period = 'today') {
+    try {
+      let startDate, endDate;
+      const now = new Date();
+      
+      switch (period) {
+        case 'today':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + 1);
+          break;
+        case 'week':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+          endDate = now;
+          break;
+        case 'month':
+          startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+          endDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+          break;
+        case 'year':
+          startDate = new Date(now.getFullYear(), 0, 1);
+          endDate = new Date(now.getFullYear() + 1, 0, 1);
+          break;
+        default:
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + 1);
+      }
+
+      // Get order statistics for the period
+      const orderStats = await this.orderRepository.getOrderStatistics(restaurantId, startDate, endDate);
+      const stats = orderStats[0] || {
+        totalOrders: 0,
+        totalRevenue: 0,
+        averageOrderValue: 0
+      };
+
+      // Get top selling items for the period
+      const topItems = await this.menuItemRepository.findPopular(restaurantId, 10);
+
+      return {
+        period,
+        dateRange: { startDate, endDate },
+        metrics: {
+          totalRevenue: stats.totalRevenue,
+          totalOrders: stats.totalOrders,
+          averageOrderValue: stats.averageOrderValue
+        },
+        topSellingItems: topItems
+      };
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
 }
 
 export default new ManagerService();

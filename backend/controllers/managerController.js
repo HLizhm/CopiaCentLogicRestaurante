@@ -126,9 +126,8 @@ export const toggleStaffStatus = async (req, res, next) => {
 // @access  Private (Manager only)
 export const getMenuItems = async (req, res, next) => {
   try {
-    const menuItems = await MenuItem.find({
-      restaurantId: req.user.restaurantId
-    });
+    const restaurantId = req.user.restaurantId;
+    const menuItems = await ManagerService.getMenuItems(restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -147,9 +146,8 @@ export const getMenuItems = async (req, res, next) => {
 // @access  Private (Manager only)
 export const createMenuItem = async (req, res, next) => {
   try {
-    req.body.restaurantId = req.user.restaurantId;
-
-    const menuItem = await MenuItem.create(req.body);
+    const restaurantId = req.user.restaurantId;
+    const menuItem = await ManagerService.createMenuItem(req.body, restaurantId);
 
     res.status(201).json({
       status: 'success',
@@ -168,24 +166,9 @@ export const createMenuItem = async (req, res, next) => {
 // @access  Private (Manager only)
 export const updateMenuItem = async (req, res, next) => {
   try {
-    const menuItem = await MenuItem.findOneAndUpdate(
-      { 
-        _id: req.params.id, 
-        restaurantId: req.user.restaurantId 
-      },
-      req.body,
-      {
-        new: true,
-        runValidators: true
-      }
-    );
-
-    if (!menuItem) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Menu item not found'
-      });
-    }
+    const menuItemId = req.params.id;
+    const restaurantId = req.user.restaurantId;
+    const menuItem = await ManagerService.updateMenuItem(menuItemId, req.body, restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -204,21 +187,13 @@ export const updateMenuItem = async (req, res, next) => {
 // @access  Private (Manager only)
 export const deleteMenuItem = async (req, res, next) => {
   try {
-    const menuItem = await MenuItem.findOneAndDelete({
-      _id: req.params.id,
-      restaurantId: req.user.restaurantId
-    });
-
-    if (!menuItem) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Menu item not found'
-      });
-    }
+    const menuItemId = req.params.id;
+    const restaurantId = req.user.restaurantId;
+    const result = await ManagerService.deleteMenuItem(menuItemId, restaurantId);
 
     res.status(200).json({
       status: 'success',
-      message: 'Menu item deleted successfully',
+      message: result.message,
       data: {}
     });
   } catch (error) {
@@ -232,40 +207,17 @@ export const deleteMenuItem = async (req, res, next) => {
 export const getOrders = async (req, res, next) => {
   try {
     const { status, date, page = 1, limit = 20 } = req.query;
+    const restaurantId = req.user.restaurantId;
+    const filters = { status, date, page, limit };
     
-    let query = { restaurantId: req.user.restaurantId };
-    
-    if (status) {
-      query.status = status;
-    }
-    
-    if (date) {
-      const startDate = new Date(date);
-      const endDate = new Date(date);
-      endDate.setDate(endDate.getDate() + 1);
-      query.createdAt = { $gte: startDate, $lt: endDate };
-    }
-
-    const orders = await Order.find(query)
-      .populate('waiterId', 'name')
-      .populate('items.menuItem', 'name price')
-      .sort({ createdAt: -1 })
-      .limit(limit * 1)
-      .skip((page - 1) * limit);
-
-    const total = await Order.countDocuments(query);
+    const result = await ManagerService.getOrders(restaurantId, filters);
 
     res.status(200).json({
       status: 'success',
-      count: orders.length,
-      pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        total,
-        pages: Math.ceil(total / limit)
-      },
+      count: result.orders.length,
+      pagination: result.pagination,
       data: {
-        orders
+        orders: result.orders
       }
     });
   } catch (error) {
@@ -281,75 +233,11 @@ export const getReports = async (req, res, next) => {
     const { period = 'today' } = req.query;
     const restaurantId = req.user.restaurantId;
     
-    let startDate, endDate;
-    const now = new Date();
-    
-    switch (period) {
-      case 'today':
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        endDate = new Date(startDate);
-        endDate.setDate(endDate.getDate() + 1);
-        break;
-      case 'week':
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
-        endDate = now;
-        break;
-      case 'month':
-        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-        endDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-        break;
-      case 'year':
-        startDate = new Date(now.getFullYear(), 0, 1);
-        endDate = new Date(now.getFullYear() + 1, 0, 1);
-        break;
-      default:
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        endDate = new Date(startDate);
-        endDate.setDate(endDate.getDate() + 1);
-    }
-
-    // Get orders for the period
-    const orders = await Order.find({
-      restaurantId,
-      createdAt: { $gte: startDate, $lt: endDate },
-      isPaid: true
-    }).populate('items.menuItem', 'name category');
-
-    // Calculate metrics
-    const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
-    const totalOrders = orders.length;
-    const averageOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
-
-    // Top selling items
-    const itemSales = {};
-    orders.forEach(order => {
-      order.items.forEach(item => {
-        const itemName = item.menuItem.name;
-        if (!itemSales[itemName]) {
-          itemSales[itemName] = { quantity: 0, revenue: 0 };
-        }
-        itemSales[itemName].quantity += item.quantity;
-        itemSales[itemName].revenue += item.price * item.quantity;
-      });
-    });
-
-    const topItems = Object.entries(itemSales)
-      .map(([name, data]) => ({ name, ...data }))
-      .sort((a, b) => b.quantity - a.quantity)
-      .slice(0, 10);
+    const reportData = await ManagerService.getReports(restaurantId, period);
 
     res.status(200).json({
       status: 'success',
-      data: {
-        period,
-        dateRange: { startDate, endDate },
-        metrics: {
-          totalRevenue,
-          totalOrders,
-          averageOrderValue
-        },
-        topSellingItems: topItems
-      }
+      data: reportData
     });
   } catch (error) {
     next(error);
@@ -361,14 +249,8 @@ export const getReports = async (req, res, next) => {
 // @access  Private (Manager only)
 export const getRestaurantSettings = async (req, res, next) => {
   try {
-    const restaurant = await Restaurant.findById(req.user.restaurantId);
-
-    if (!restaurant) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Restaurant not found'
-      });
-    }
+    const restaurantId = req.user.restaurantId;
+    const restaurant = await RestaurantService.getById(restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -386,21 +268,8 @@ export const getRestaurantSettings = async (req, res, next) => {
 // @access  Private (Manager only)
 export const updateRestaurantSettings = async (req, res, next) => {
   try {
-    const restaurant = await Restaurant.findByIdAndUpdate(
-      req.user.restaurantId,
-      req.body,
-      {
-        new: true,
-        runValidators: true
-      }
-    );
-
-    if (!restaurant) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Restaurant not found'
-      });
-    }
+    const restaurantId = req.user.restaurantId;
+    const restaurant = await RestaurantService.update(restaurantId, req.body);
 
     res.status(200).json({
       status: 'success',

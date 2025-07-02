@@ -128,6 +128,8 @@ export const changePassword = async (req, res, next) => {
 // @desc    Log user out / clear cookie
 // @route   POST /api/v1/auth/logout
 // @access  Private
+//TODO Logout functionality may vary based on how sessions are managed
+// For example, if using JWT, you might just need to clear the token from the client
 export const logout = async (req, res, next) => {
   try {
     res.status(200).json({
