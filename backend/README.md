@@ -120,6 +120,7 @@ After seeding the database, you can use these credentials:
 - `GET /api/v1/manager/reports` - Get business reports
 - `GET /api/v1/manager/settings` - Get restaurant settings
 - `PUT /api/v1/manager/settings` - Update restaurant settings
+- `PUT /api/v1/manager/menu/:id/toggle-availability` - Toggle menu item availability
 
 ### Cashier Routes (requires cashier or manager role)
 - `GET /api/v1/cashier/orders/payment` - Get orders ready for payment
@@ -141,6 +142,17 @@ After seeding the database, you can use these credentials:
 - `POST /api/v1/waiter/kitchen/notify` - Send kitchen notification
 - `GET /api/v1/waiter/tables/:number/status` - Get table status
 - `PUT /api/v1/waiter/tables/:number/status` - Update table status
+
+## New Features
+
+### Toggle Menu Item Availability
+- Managers can toggle the availability of menu items directly from the dashboard.
+- This feature adheres to the **Service Repository Pattern**, ensuring separation of concerns and maintainability.
+
+## Architecture Highlights
+
+- **Service Repository Pattern**: All controllers delegate business logic to services, which interact with repositories for database operations.
+- **Prototype Summary**: For a detailed overview of the architecture, route mappings, and adherence to the service-repository pattern, refer to the `PrototypeSummary.md` file in the root directory.
 
 ## Database Models
 

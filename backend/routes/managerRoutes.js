@@ -13,7 +13,8 @@ import {
   getReports,
   getRestaurantSettings,
   updateRestaurantSettings,
-  createRestaurant
+  createRestaurant,
+  toggleMenuItemAvailability
 } from '../controllers/managerController.js';
 import { auth, authorize } from '../middleware/auth.js';
 
@@ -166,6 +167,12 @@ router.route('/menu')
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/MenuItem'
  *     responses:
  *       200:
  *         description: Menu item updated successfully
@@ -183,10 +190,25 @@ router.route('/menu')
  *     responses:
  *       200:
  *         description: Menu item deleted successfully
+ *   patch:
+ *     summary: Update a menu item's availability
+ *     tags: [Manager]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Menu item availability updated successfully
  */
 router.route('/menu/:id')
   .put(updateMenuItem)
-  .delete(deleteMenuItem);
+  .delete(deleteMenuItem)
+  .patch(toggleMenuItemAvailability);
 
 /**
  * @swagger

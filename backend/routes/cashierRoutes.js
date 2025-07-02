@@ -87,6 +87,20 @@ router.post('/payment/process', processPayment);
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               printOptions:
+ *                 type: object
+ *                 properties:
+ *                   includeLogo:
+ *                     type: boolean
+ *                   includeQRCode:
+ *                     type: boolean
  *     responses:
  *       200:
  *         description: Receipt data generated successfully
