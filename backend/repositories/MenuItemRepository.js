@@ -137,6 +137,20 @@ class MenuItemRepository extends BaseRepository {
       isAvailable: true
     });
   }
+
+  /**
+   * Get unique categories for a restaurant
+   * @param {String} restaurantId - Restaurant ID
+   * @returns {Promise<Array>} Array of unique categories
+   */
+  async getCategories(restaurantId) {
+    try {
+      const categories = await this.model.distinct('category', { restaurantId });
+      return categories.filter(category => category != null);
+    } catch (error) {
+      throw new Error(`Failed to get categories: ${error.message}`);
+    }
+  }
 }
 
 export default new MenuItemRepository();

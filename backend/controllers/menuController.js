@@ -1,0 +1,178 @@
+import MenuService from '../services/MenuService.js';
+
+// @desc    Get all menu items for restaurant
+// @route   GET /api/v1/menu
+// @access  Private (All staff)
+export const getMenuItems = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId;
+    const { category, available } = req.query;
+    
+    const filters = {};
+    if (category) filters.category = category;
+    if (available !== undefined) filters.available = available === 'true';
+
+    const menuItems = await MenuService.getMenuItems(restaurantId, filters);
+
+    res.status(200).json({
+      status: 'success',
+      count: menuItems.length,
+      data: {
+        menuItems
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get a specific menu item
+// @route   GET /api/v1/menu/:id
+// @access  Private (All staff)
+export const getMenuItem = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId;
+    const menuItem = await MenuService.getMenuItemById(req.params.id, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        menuItem
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create new menu item
+// @route   POST /api/v1/menu
+// @access  Private (Manager only)
+export const createMenuItem = async (req, res, next) => {
+  try {
+    // Check if user is manager
+    if (req.user.role !== 'manager') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Access denied. Manager role required.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    const menuItemData = { ...req.body, restaurantId };
+    const menuItem = await MenuService.createMenuItem(menuItemData);
+
+    res.status(201).json({
+      status: 'success',
+      message: 'Menu item created successfully',
+      data: {
+        menuItem
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update menu item
+// @route   PUT /api/v1/menu/:id
+// @access  Private (Manager only)
+export const updateMenuItem = async (req, res, next) => {
+  try {
+    // Check if user is manager
+    if (req.user.role !== 'manager') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Access denied. Manager role required.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    const menuItem = await MenuService.updateMenuItem(req.params.id, req.body, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Menu item updated successfully',
+      data: {
+        menuItem
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete menu item
+// @route   DELETE /api/v1/menu/:id
+// @access  Private (Manager only)
+export const deleteMenuItem = async (req, res, next) => {
+  try {
+    // Check if user is manager
+    if (req.user.role !== 'manager') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Access denied. Manager role required.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    await MenuService.deleteMenuItem(req.params.id, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Menu item deleted successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update menu item availability
+// @route   PATCH /api/v1/menu/:id/availability
+// @access  Private (Manager and Waiter)
+export const updateMenuItemAvailability = async (req, res, next) => {
+  try {
+    // Check if user has permission (manager or waiter)
+    if (!['manager', 'waiter'].includes(req.user.role)) {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Access denied. Manager or Waiter role required.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    const { available } = req.body;
+    
+    const menuItem = await MenuService.updateAvailability(req.params.id, available, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Menu item availability updated successfully',
+      data: {
+        menuItem
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get menu categories
+// @route   GET /api/v1/menu/categories
+// @access  Private (All staff)
+export const getMenuCategories = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId;
+    const categories = await MenuService.getCategories(restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      count: categories.length,
+      data: {
+        categories
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};

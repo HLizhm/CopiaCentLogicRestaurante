@@ -31,6 +31,9 @@ export const auth = async (req, res, next) => {
   }
 };
 
+// Alias for backwards compatibility and common naming convention
+export const protect = auth;
+
 export const authorize = (...roles) => {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {

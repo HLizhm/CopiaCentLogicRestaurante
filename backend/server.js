@@ -7,10 +7,13 @@ import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
 
 import connectDB from './config/database.js';
-import managerRoutes from './routes/managerRoutes.js';
-import cashierRoutes from './routes/cashierRoutes.js';
-import waiterRoutes from './routes/waiterRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import restaurantRoutes from './routes/restaurantRoutes.js';
+import tableRoutes from './routes/tableRoutes.js';
+import menuRoutes from './routes/menuRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
+import staffRoutes from './routes/staffRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 // Load environment variables
@@ -100,9 +103,12 @@ app.get('/health', (req, res) => {
 // API routes
 const apiVersion = process.env.API_VERSION || 'v1';
 app.use(`/api/${apiVersion}/auth`, authRoutes);
-app.use(`/api/${apiVersion}/manager`, managerRoutes);
-app.use(`/api/${apiVersion}/cashier`, cashierRoutes);
-app.use(`/api/${apiVersion}/waiter`, waiterRoutes);
+app.use(`/api/${apiVersion}/restaurant`, restaurantRoutes);
+app.use(`/api/${apiVersion}/tables`, tableRoutes);
+app.use(`/api/${apiVersion}/menu`, menuRoutes);
+app.use(`/api/${apiVersion}/orders`, orderRoutes);
+app.use(`/api/${apiVersion}/payments`, paymentRoutes);
+app.use(`/api/${apiVersion}/staff`, staffRoutes);
 
 // Handle undefined routes
 app.use('*', (req, res) => {

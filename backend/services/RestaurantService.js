@@ -1,14 +1,238 @@
 import BaseService from './BaseService.js';
 import RestaurantRepository from '../repositories/RestaurantRepository.js';
+import OrderRepository from '../repositories/OrderRepository.js';
 import MenuItemRepository from '../repositories/MenuItemRepository.js';
+import UserRepository from '../repositories/UserRepository.js';
 
 /**
  * Restaurant Service
- * Handles all restaurant-related business logic
+ * Handles all restaurant-related business logic with role-based functionality
  */
 class RestaurantService extends BaseService {
   constructor() {
     super(RestaurantRepository);
+    this.orderRepository = OrderRepository;
+    this.menuItemRepository = MenuItemRepository;
+    this.userRepository = UserRepository;
+  }
+
+  /**
+   * Get restaurant with all details (tables, menu, etc.)
+   * @param {String} restaurantId - Restaurant ID
+   * @returns {Promise<Object>} Restaurant with details
+   */
+  async getRestaurantWithDetails(restaurantId) {
+    try {
+      const restaurant = await this.repository.findWithTables(restaurantId);
+      if (!restaurant) {
+        throw this.createError('Restaurant not found', 404, 'NotFoundError');
+      }
+
+      // Get menu items count
+      const menuItemsCount = await this.menuItemRepository.countDocuments({ restaurantId });
+      
+      // Get active staff count
+      const activeStaffCount = await this.userRepository.countDocuments({ 
+        restaurantId, 
+        isActive: true,
+        role: { $in: ['waiter', 'cashier'] }
+      });
+
+      return {
+        ...restaurant.toObject(),
+        stats: {
+          menuItemsCount,
+          activeStaffCount,
+          tablesCount: restaurant.tables.length
+        }
+      };
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Update restaurant settings
+   * @param {String} restaurantId - Restaurant ID
+   * @param {Object} updateData - Update data
+   * @returns {Promise<Object>} Updated restaurant
+   */
+  async updateSettings(restaurantId, updateData) {
+    try {
+      // Filter allowed fields for settings update
+      const allowedFields = ['name', 'address', 'phone', 'email', 'settings'];
+      const filteredData = {};
+      
+      Object.keys(updateData).forEach(key => {
+        if (allowedFields.includes(key)) {
+          filteredData[key] = updateData[key];
+        }
+      });
+
+      const restaurant = await this.repository.findByIdAndUpdate(restaurantId, filteredData);
+      if (!restaurant) {
+        throw this.createError('Restaurant not found', 404, 'NotFoundError');
+      }
+
+      return restaurant;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Get analytics data based on period
+   * @param {String} restaurantId - Restaurant ID
+   * @param {String} period - Time period (today, week, month, year)
+   * @returns {Promise<Object>} Analytics data
+   */
+  async getAnalytics(restaurantId, period = 'today') {
+    try {
+      let startDate, endDate;
+      const now = new Date();
+      
+      switch (period) {
+        case 'today':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + 1);
+          break;
+        case 'week':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+          endDate = now;
+          break;
+        case 'month':
+          startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+          endDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+          break;
+        case 'year':
+          startDate = new Date(now.getFullYear(), 0, 1);
+          endDate = new Date(now.getFullYear() + 1, 0, 1);
+          break;
+        default:
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + 1);
+      }
+
+      // Get order statistics for the period
+      const orderStats = await this.orderRepository.getOrderStatistics(restaurantId, startDate, endDate);
+      const stats = orderStats[0] || {
+        totalOrders: 0,
+        totalRevenue: 0,
+        averageOrderValue: 0
+      };
+
+      // Get top selling items for the period
+      const topItems = await this.menuItemRepository.findPopular(restaurantId, 10);
+
+      // Get daily revenue for charts
+      const dailyRevenue = [];
+      const currentDate = new Date(startDate);
+      while (currentDate <= endDate) {
+        const revenue = await this.orderRepository.calculateDailyRevenue(restaurantId, currentDate);
+        dailyRevenue.push({
+          date: new Date(currentDate),
+          revenue
+        });
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+
+      return {
+        period,
+        dateRange: { startDate, endDate },
+        metrics: {
+          totalRevenue: stats.totalRevenue,
+          totalOrders: stats.totalOrders,
+          averageOrderValue: stats.averageOrderValue
+        },
+        topSellingItems: topItems,
+        dailyRevenue
+      };
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Get dashboard data based on user role
+   * @param {String} restaurantId - Restaurant ID
+   * @param {String} userRole - User role (manager, waiter, cashier)
+   * @param {String} userId - User ID for role-specific filtering
+   * @returns {Promise<Object>} Dashboard data
+   */
+  async getDashboardData(restaurantId, userRole, userId = null) {
+    try {
+      const restaurant = await this.repository.findWithTables(restaurantId);
+      if (!restaurant) {
+        throw this.createError('Restaurant not found', 404, 'NotFoundError');
+      }
+
+      // Common data for all roles
+      const todayOrders = await this.orderRepository.findTodayOrders(restaurantId);
+      const pendingOrders = await this.orderRepository.findByStatus(restaurantId, 'pending');
+      
+      const baseData = {
+        restaurant: {
+          name: restaurant.name,
+          tablesCount: restaurant.tables.length,
+          occupiedTables: restaurant.tables.filter(t => t.status === 'occupied').length
+        },
+        todayStats: {
+          ordersCount: todayOrders.length,
+          revenue: todayOrders.reduce((sum, order) => sum + order.total, 0),
+          pendingOrders: pendingOrders.length
+        }
+      };
+
+      // Role-specific data
+      switch (userRole) {
+        case 'manager':
+          // Managers get full analytics
+          const analytics = await this.getAnalytics(restaurantId, 'today');
+          const activeStaff = await this.userRepository.countDocuments({ 
+            restaurantId, 
+            isActive: true,
+            role: { $in: ['waiter', 'cashier'] }
+          });
+          
+          return {
+            ...baseData,
+            managerData: {
+              analytics,
+              activeStaff,
+              recentOrders: await this.orderRepository.findRecentOrders(restaurantId, 5)
+            }
+          };
+
+        case 'waiter':
+          // Waiters get table-focused data
+          const availableTables = restaurant.tables.filter(t => t.status === 'available');
+          return {
+            ...baseData,
+            waiterData: {
+              availableTables,
+              myTables: restaurant.tables.filter(t => t.assignedWaiter?.toString() === userId)
+            }
+          };
+
+        case 'cashier':
+          // Cashiers get payment-focused data
+          const unpaidOrders = await this.orderRepository.findByStatus(restaurantId, 'completed');
+          return {
+            ...baseData,
+            cashierData: {
+              unpaidOrders: unpaidOrders.slice(0, 10),
+              todayRevenue: baseData.todayStats.revenue
+            }
+          };
+
+        default:
+          return baseData;
+      }
+    } catch (error) {
+      throw this.handleError(error);
+    }
   }
 
   /**
@@ -32,13 +256,13 @@ class RestaurantService extends BaseService {
    */
   async toggleMenuItemAvailability(menuItemId, restaurantId) {
     try {
-      const menuItem = await MenuItemRepository.findById(menuItemId);
+      const menuItem = await this.menuItemRepository.findById(menuItemId);
 
       if (!menuItem || menuItem.restaurantId.toString() !== restaurantId) {
-        throw new Error('Menu item not found or does not belong to the restaurant');
+        throw this.createError('Menu item not found or does not belong to the restaurant', 404, 'NotFoundError');
       }
 
-      return await MenuItemRepository.updateAvailability(menuItemId, !menuItem.isAvailable);
+      return await this.menuItemRepository.updateAvailability(menuItemId, !menuItem.isAvailable);
     } catch (error) {
       throw this.handleError(error);
     }

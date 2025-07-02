@@ -1,0 +1,163 @@
+import TableService from '../services/TableService.js';
+
+// @desc    Get all tables for restaurant
+// @route   GET /api/v1/tables
+// @access  Private (All staff)
+export const getTables = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId;
+    const { status, capacity } = req.query;
+    const filters = {};
+    
+    if (status) filters.status = status;
+    if (capacity) filters.capacity = { $gte: parseInt(capacity) };
+    
+    const tables = await TableService.getTablesByRestaurant(restaurantId, filters);
+
+    res.status(200).json({
+      status: 'success',
+      count: tables.length,
+      data: {
+        tables
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get a specific table
+// @route   GET /api/v1/tables/:id
+// @access  Private (All staff)
+export const getTable = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId;
+    const table = await TableService.getTableById(req.params.id, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        table
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create new table
+// @route   POST /api/v1/tables
+// @access  Private (Manager only)
+export const createTable = async (req, res, next) => {
+  try {
+    // Check if user is manager
+    if (req.user.role !== 'manager') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Access denied. Manager role required.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    const tableData = { ...req.body, restaurantId };
+    const table = await TableService.createTable(tableData);
+
+    res.status(201).json({
+      status: 'success',
+      message: 'Table created successfully',
+      data: {
+        table
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update table
+// @route   PUT /api/v1/tables/:id
+// @access  Private (Manager only)
+export const updateTable = async (req, res, next) => {
+  try {
+    // Check if user is manager
+    if (req.user.role !== 'manager') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Access denied. Manager role required.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    const table = await TableService.updateTable(req.params.id, req.body, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Table updated successfully',
+      data: {
+        table
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete table
+// @route   DELETE /api/v1/tables/:id
+// @access  Private (Manager only)
+export const deleteTable = async (req, res, next) => {
+  try {
+    // Check if user is manager
+    if (req.user.role !== 'manager') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Access denied. Manager role required.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    await TableService.deleteTable(req.params.id, restaurantId);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Table deleted successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update table status
+// @route   PATCH /api/v1/tables/:id/status
+// @access  Private (Waiter and Manager)
+export const updateTableStatus = async (req, res, next) => {
+  try {
+    // Check if user has permission (waiter or manager)
+    if (!['waiter', 'manager'].includes(req.user.role)) {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Access denied. Waiter or Manager role required.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    const { status, orderId, reservationTime, reservationCustomer } = req.body;
+    
+    const table = await TableService.updateTableStatus(
+      req.params.id, 
+      status, 
+      { orderId, reservationTime, reservationCustomer },
+      restaurantId
+    );
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Table status updated successfully',
+      data: {
+        table
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
