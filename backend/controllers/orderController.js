@@ -18,13 +18,11 @@ export const getOrders = async (req, res, next) => {
       filters.orderTime = { $gte: startDate, $lt: endDate };
     }
 
-    const result = await OrderService.getOrders(restaurantId, filters);
-    const orders = result.orders;
+    const orders = await OrderService.getOrdersByRestaurant(restaurantId, filters);
 
     res.status(200).json({
       status: 'success',
       count: orders.length,
-      pagination: result.pagination,
       data: {
         orders
       }
@@ -40,7 +38,7 @@ export const getOrders = async (req, res, next) => {
 export const getOrder = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
-    const order = await OrderService.getOrderDetails(restaurantId, req.params.id, req.user.role, req.user._id);
+    const order = await OrderService.getOrderById(req.params.id, restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -129,7 +127,7 @@ export const deleteOrder = async (req, res, next) => {
     }
 
     const restaurantId = req.user.restaurantId;
-    await OrderService.cancelOrder(restaurantId, req.params.id, req.user.role, req.user._id, req.body.reason || 'Cancelled by staff');
+    await OrderService.cancelOrder(req.params.id, restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -148,7 +146,7 @@ export const updateOrderStatus = async (req, res, next) => {
     const restaurantId = req.user.restaurantId;
     const { status } = req.body;
     
-    const order = await OrderService.updateOrderStatus(restaurantId, req.params.id, status, req.user.role, req.user._id);
+    const order = await OrderService.updateOrderStatus(req.params.id, status, restaurantId);
 
     res.status(200).json({
       status: 'success',
@@ -261,7 +259,7 @@ export const removeOrderItem = async (req, res, next) => {
 export const getOrdersByTable = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
-    const orders = await OrderService.getOrdersByTable(restaurantId, req.params.tableId);
+    const orders = await OrderService.getOrdersByTable(req.params.tableId, restaurantId);
 
     res.status(200).json({
       status: 'success',
