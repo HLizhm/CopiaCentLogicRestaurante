@@ -12,7 +12,13 @@ services:
       - mongodb_data:/data/db
       - ./backend/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
     networks:
-      - app-network
+      - centlogic-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   # Backend API
   backend:
@@ -33,19 +39,21 @@ services:
       - "5000:5000"
       - "9229:9229"  # Debug port for Node.js inspector
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
     volumes:
       - ./backend:/app
       - /app/node_modules
     networks:
-      - app-network
+      - centlogic-network
 
-  # Frontend React App - Development
+  # Frontend React App
   frontend:
     build:
       context: .
       dockerfile: Dockerfile
-      target: dev  # Use development stage
+    container_name: centlogic-frontend
+    restart: unless-stopped
     ports:
       - "3000:5173"  # Map host port 3000 to container port 5173 (Vite default)
     volumes:
@@ -58,24 +66,14 @@ services:
     stdin_open: true  # Keep container running
     tty: true
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     networks:
-      - app-network
-
-  # Production build (uncomment to use)
-  # frontend-prod:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile
-  #     target: prod
-  #   ports:
-  #     - "8080:80"
-  #   networks:
-  #     - app-network
+      - centlogic-network
 
 volumes:
   mongodb_data:
 
 networks:
-  app-network:
+  centlogic-network:
     driver: bridge

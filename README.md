@@ -2,6 +2,70 @@
 
 A comprehensive full-stack restaurant management SaaS application built with modern web technologies. This system provides complete restaurant operations management including table reservations, menu management, order processing, payment handling, and staff management.
 
+## 🚀 Quick Start with Docker (Recommended)
+
+The easiest way to run the entire application stack:
+
+```bash
+# Start all services (MongoDB, Backend, Frontend)
+docker-compose up --build
+
+# Or run in background
+docker-compose up --build -d
+```
+
+This will start:
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:5000  
+- **MongoDB**: localhost:27017
+
+## 🛠️ Development Options
+
+This project supports **multiple development modes**:
+
+### 🐳 Docker Development (Recommended)
+- **Complete containerized stack** with single command startup
+- Includes MongoDB, Backend API, and Frontend
+- Hot reload enabled for development
+- Consistent across all environments
+- **File**: `docker-compose.yml`
+
+### 🛠️ Local Development  
+- **Docker-free setup** for teams without virtualization support
+- Uses local installations of Node.js, MongoDB, and other tools
+- Direct system access and faster iteration
+- **Directory**: `local-dev/`
+
+> **Note**: If you're looking for the containerized Docker setup, switch to the `main` branch. This branch is specifically designed for local development without Docker dependencies.
+
+## 🚀 Quick Start (Local Development)
+
+### Prerequisites
+- Node.js 18+ 
+- MongoDB 6.0+
+- Git
+
+### Setup
+```bash
+# 1. Run automated setup
+npm run setup:local
+
+# 2. Start development servers
+npm run start:local
+
+# 3. Access the application
+# Frontend: http://localhost:3000
+# Backend: http://localhost:5000
+```
+
+### Validate Setup
+```bash
+# Run validation tests
+npm run validate:local
+```
+
+For detailed setup instructions, see [`local-dev/LOCAL_DEVELOPMENT_SETUP.md`](local-dev/LOCAL_DEVELOPMENT_SETUP.md).
+
 ## 🏗️ Architecture Overview
 
 The application follows a **Service Repository Pattern** built on top of an **MVC (Model-View-Controller)** architecture, providing excellent separation of concerns, testability, and maintainability.
