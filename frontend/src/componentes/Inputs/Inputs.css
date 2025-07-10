@@ -1,0 +1,22 @@
+.input {
+    border-radius: .5em;
+    color: var(--accent-strong);
+    border: .1em solid var(--accent-medium);
+    background-color: var(--background);
+    min-width: 100%;
+    font-size: 1rem;
+    padding: .5em;
+}
+
+.input:hover {
+    box-shadow: .5em .8em 1em var(--accent-light);
+}
+
+.input:focus {
+    outline: .15em solid var(--accent-color);
+}
+
+.input-label {
+    color: var(--accent-strong);
+    opacity: .7;
+}
