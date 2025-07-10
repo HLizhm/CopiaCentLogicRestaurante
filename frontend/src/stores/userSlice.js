@@ -17,26 +17,23 @@ const userSlice = createSlice({
             state.error = null;
         },
 
-        saveUserProfileSuccess: (state, action, token) => {
+        saveUserProfileSuccess: (state, action) => {
             state.isLoading = false;
             state.isAuthenticated = true;
-            state.profile = action.payload;
-            state.token = token;
+            state.profile = action.payload.profile;
+            state.token = action.payload.token;
         },
 
-        saveUserProfileFailure: (state, action, token) => {
+        saveUserProfileFailure: (state, action) => {
             state.isLoading = false;
-            state.isAuthenticated = true;
             state.error = action.payload;
-            state.token = token;
         },
 
-        resetUserProfile: (state, token) => {
+        resetUserProfile: (state) => {
             state.profile = null;
             state.error = null;
             state.isAuthenticated = false;
             state.isLoading = false;
-            state.token = token;
         },
     }
 });

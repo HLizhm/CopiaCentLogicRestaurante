@@ -1,14 +1,20 @@
+.form-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1em;
+}
+
 .form {
     display: flex;
     flex-direction: column;
+    width: 100%;
     gap: 1.5em;
-    background-color: inherit;
-    padding: 1em;
 }
 
 .form-title {
     text-align: center;
-    margin: 0;
 }
 
 .login-spinner-container {
@@ -21,13 +27,6 @@
     text-align: center;
     color: var(--accent-color);
     margin: 0;
-}
-
-.login-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1em;
-    min-width: 100%;
 }
 
 .form-group {
@@ -62,7 +61,6 @@
 
 .error-message {
     text-align: center;
-    font-weight: 700;
     color: var(--base-red);
 }
 
@@ -80,12 +78,9 @@
     border-bottom: .15em solid var(--accent-medium);
 }
 
-.divider span {
-    margin: 0 .5em;
-}
-
 .acount-button {
     position: relative;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
