@@ -24,6 +24,7 @@ const LoginForm = () => {
                 }}
                 onSubmit={async (values, {setSubmitting}) => {
                     try {
+                        setError(null);
                         const data = await loginAuth(values);
                         dispatch(saveProfile(data.user));
                         localStorage.setItem('token', data.token); // Save token
