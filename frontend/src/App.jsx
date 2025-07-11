@@ -1,3 +1,4 @@
+import React from 'react';
 import MenuUI from './paginas/Menu/MenuUI';
 import store from './stores';
 import { Provider } from 'react-redux';

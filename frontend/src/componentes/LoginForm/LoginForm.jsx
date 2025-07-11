@@ -42,7 +42,7 @@ const LoginForm = () => {
                             <Field as={Input} name='email' label='Ingrese su correo:' type='email' autoComplete='email' />
                             <ErrorMessage component='div' className='error-message' name="email" />
                             <Field as={Input} name='password' label='Ingrese su contraseña:' type='password' autoComplete='current-password' />
-                            <ErrorMessage component='div' className='error-message' name="current-password" />
+                            <ErrorMessage component='div' className='error-message' name="password" />
                         </div>
                         <button type="submit"
                             className=' button form-submit-button' disabled={isSubmitting || isLoading}>
@@ -55,7 +55,7 @@ const LoginForm = () => {
                 <span className=''>O continue con</span>
             </div>
             <button className='button acount-button' disabled={isLoading}>
-                <img src='frontend/src/assets/icons/google-icon28x28.svg' className='acount-button-img' />
+                <img src='/src/assets/icons/google-icon28x28.svg' className='acount-button-img' />
                 <span className='acount-button-span'>Google</span>
             </button>
             <span>Al ingresar acepta los términos y condiciones</span>
