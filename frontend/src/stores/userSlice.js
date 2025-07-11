@@ -1,42 +1,34 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-    profile: null,
-    isLoading: false,
-    isAuthenticated: false,
-    token: null,
-    error: null,
-};
+    id: null,
+    name: null,
+    email: null,
+    role: null,
+    restaurantId: null,
+    isActive: null,
+    createdAt: null,
+}
 
-const userSlice = createSlice({
+export const userSlice = createSlice({
     name: 'user',
     initialState,
     reducers: {
-        saveUserProfileStart: (state) => {
-            state.isLoading = true;
-            state.error = null;
+        saveProfile: (state, action) => {
+            const { id, name, email, role, restaurantId, isActive, createdAt } = action.payload;
+            state.id = id;
+            state.name = name;
+            state.email = email;
+            state.role = role;
+            state.restaurantId = restaurantId;
+            state.isActive = isActive;
+            state.createdAt = createdAt;
         },
-
-        saveUserProfileSuccess: (state, action) => {
-            state.isLoading = false;
-            state.isAuthenticated = true;
-            state.profile = action.payload.profile;
-            state.token = action.payload.token;
-        },
-
-        saveUserProfileFailure: (state, action) => {
-            state.isLoading = false;
-            state.error = action.payload;
-        },
-
-        resetUserProfile: (state) => {
-            state.profile = null;
-            state.error = null;
-            state.isAuthenticated = false;
-            state.isLoading = false;
+        changePassword: (state, action) => {
+            state.password = action.payload;
         },
     }
 });
 
-export const { saveUserProfileStart, saveUserProfileSuccess, saveUserProfileFailure, resetUserProfile } = userSlice.actions;
+export const { saveProfile, changePassword } = userSlice.actions;
 export default userSlice.reducer;
