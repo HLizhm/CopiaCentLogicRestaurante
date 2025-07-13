@@ -1,6 +1,6 @@
 import { NavLink } from '../../componentes/NavLink/NavLink';
 import SideBar from '../../componentes/SideBar/SideBar';
-import './MenuUI.css';
+import './Menu.css';
 
 const categories = [
     {

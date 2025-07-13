@@ -1,18 +1,16 @@
-import { useState } from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import { Input } from '../Inputs/Inputs.jsx';
 import { loginSchema } from '../../schemas/login.js';
 import { useSelector, useDispatch } from 'react-redux';
-import { saveProfile } from '../../stores/userSlice.js'
-import { loginAuth } from '../../utils/loginAuth.js';
+import { fetchLogin } from '../../stores/authContext'
 
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
 import './LoginForm.css';
 
 const LoginForm = () => {
-    const [error, setError] = useState(null);
-    const dispatch = useDispatch();
     const user = useSelector((state) => state.user); // Initialize the user state
+    const { isLoading, error } = user;
+    const dispatch = useDispatch();
 
     return (
         <div className='form-container'>
@@ -22,26 +20,17 @@ const LoginForm = () => {
                     email: user.email || '',
                     password: user.password || '',
                 }}
-                onSubmit={async (values, {setSubmitting}) => {
-                    try {
-                        setError(null);
-                        const userData = await loginAuth(values);
-                        dispatch(saveProfile(userData.data));
-                        localStorage.setItem('token', userData.token); // Save token
-                        console.log('Login exitoso!');
-                    } catch (err) {
-                        setError(err.message);
-                    } finally {
-                        setSubmitting(false);
-                    }
+                onSubmit={async (values, { setSubmitting }) => {
+                    dispatch(fetchLogin(values));
+                    setSubmitting(false);
                 }} >
 
                 {({ isSubmitting }) => (
                     <Form className='form'>
                         <h2 className='form-title'>CentLogic Restaurant</h2>
                         <div className='top-container'>
-                            {isSubmitting && <LoadingSpinner />}
-                            {error && <div className='error-message'>{error}</div>}
+                            {(isSubmitting || isLoading) ? <LoadingSpinner /> : null}
+                            {(error && !isLoading) && <div className='error-message'>{error}</div>}
                         </div>
                         <h3 className='login-title'>Iniciar sesión</h3>
                         <div className='form-group'>
@@ -51,7 +40,7 @@ const LoginForm = () => {
                             <ErrorMessage component='div' className='error-message' name="password" />
                         </div>
                         <button type="submit"
-                            className=' button form-submit-button' disabled={isSubmitting}>
+                            className=' button form-submit-button' disabled={isSubmitting || isLoading}>
                             <span><strong>Ingresar</strong></span>
                         </button>
                     </Form>
@@ -60,7 +49,7 @@ const LoginForm = () => {
             <div className='divider'>
                 <span className=''>O continue con</span>
             </div>
-            <button className='button acount-button'>
+            <button className='button acount-button' disabled={isLoading}>
                 <img src='/src/assets/icons/google-icon28x28.svg' className='acount-button-img' />
                 <span className='acount-button-span'>Google</span>
             </button>
