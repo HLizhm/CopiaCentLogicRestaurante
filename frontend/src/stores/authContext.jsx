@@ -12,7 +12,7 @@ const initialState = {
 
 export const fetchLogin = createAsyncThunk('fetchLogin', async (credentials, thunkAPI) => {
 
-    // Simulate delay to show the Login spinner
+    // Simulate delay to show the Loading spinner
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     const response = await fetch(`${API_URL}login`, {
@@ -32,6 +32,30 @@ export const fetchLogin = createAsyncThunk('fetchLogin', async (credentials, thu
     return data;
 })
 
+export const fetchRegister = createAsyncThunk('fetchRegister', async (credentials, thunkAPI) => {
+
+    // Simulate delay to show the Loading spinner
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    const response = await fetch(`${API_URL}register`, 
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(credentials),
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        return thunkAPI.rejectWithValue(data || 'Register failed');
+    }
+
+    return data;
+})
+
 export const userSlice = createSlice({
     name: 'user',
     initialState,
@@ -46,6 +70,21 @@ export const userSlice = createSlice({
             state.isLoading = false;
         });
         builder.addCase(fetchLogin.rejected, (state, action) => {
+            state.isLoading = false;
+            state.isAuthenticated = false;
+            state.error = action.payload.message;
+        });
+
+        builder.addCase(fetchRegister.pending, (state) => {
+            state.isLoading = true;
+        });
+        builder.addCase(fetchRegister.fulfilled, (state, action) => {
+            state.isAuthenticated = true;
+            state.token = action.payload.data.token;
+            state.user = action.payload.data.user;
+            state.isLoading = false;
+        });
+        builder.addCase(fetchRegister.rejected, (state, action) => {
             state.isLoading = false;
             state.isAuthenticated = false;
             state.error = action.payload.message;

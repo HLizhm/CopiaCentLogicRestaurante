@@ -1,10 +1,11 @@
 import { Formik, Form, Field, ErrorMessage } from 'formik';
-import { Input } from '../Inputs/Inputs.jsx';
+import { FormInput } from '../Inputs/FormInput.jsx';
 import { loginSchema } from '../../schemas/login.js';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchLogin } from '../../stores/authContext'
 
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
+import '../../styles/forms.css'
 import './LoginForm.css';
 
 const LoginForm = () => {
@@ -32,11 +33,11 @@ const LoginForm = () => {
                             {(isSubmitting || isLoading) ? <LoadingSpinner /> : null}
                             {(error && !isLoading) && <div className='error-message'>{error}</div>}
                         </div>
-                        <h3 className='login-title'>Iniciar sesión</h3>
+                        <h3 className='form-subtitle'>Iniciar sesión</h3>
                         <div className='form-group'>
-                            <Field as={Input} name='email' label='Ingrese su correo:' type='email' autoComplete='email' />
+                            <Field as={FormInput} name='email' label='Ingrese su correo:' type='email' autoComplete='email' />
                             <ErrorMessage component='div' className='error-message' name="email" />
-                            <Field as={Input} name='password' label='Ingrese su contraseña:' type='password' autoComplete='current-password' />
+                            <Field as={FormInput} name='password' label='Ingrese su contraseña:' type='password' autoComplete='current-password' />
                             <ErrorMessage component='div' className='error-message' name="password" />
                         </div>
                         <button type="submit"
@@ -53,7 +54,7 @@ const LoginForm = () => {
                 <img src='/src/assets/icons/google-icon28x28.svg' className='acount-button-img' />
                 <span className='acount-button-span'>Google</span>
             </button>
-            <span>Al ingresar acepta los términos y condiciones</span>
+            <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
         </div>
     )
 }

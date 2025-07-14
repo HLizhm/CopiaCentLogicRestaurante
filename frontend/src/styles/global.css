@@ -19,15 +19,14 @@ body {
     font-size: 16px;
 }
 
-
-@media (min-width: 768px) {
+@media (max-width: 300px) {
     body {
-        font-size: 17px;
+        font-size: 10px;
     }
 }
 
 @media ((min-width: 1200px) and (min-height: 900px)) {
     body {
-        font-size: 20px;
+        font-size: 22px;
     }
 }
