@@ -49,7 +49,7 @@ export const RegisterForm = () => {
                             {(isSubmitting || isLoading) && <LoadingSpinner />}
                             {(errorsList && !isLoading) && 
                             <ul className='errors-list'>
-                                {errorsList.map(error => <li className='error-message'>{error}</li>)}
+                                {errorsList.map(error => <li className='error-message' key={errorsList.indexOf(error)}>{error}</li>)}
                             </ul>}
                             {(error && !isLoading) && <span className='error-message'>{error}</span>}
                             {isAuthenticated && <span className='sucess-message'>Registro exitoso!</span>}

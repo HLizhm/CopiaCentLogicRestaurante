@@ -10,7 +10,7 @@ import './LoginForm.css';
 
 const LoginForm = () => {
     const user = useSelector((state) => state.user); // Initialize the user state
-    const { isLoading, error, errorsList } = user;
+    const { isLoading, error, errorsList, isAuthenticated } = user;
     const dispatch = useDispatch();
 
     return (
@@ -33,7 +33,7 @@ const LoginForm = () => {
                             {(isSubmitting || isLoading) ? <LoadingSpinner /> : null}
                             {(errorsList && !isLoading) && 
                             <ul className='errors-list'>
-                                {errorsList.map(error => <li className='error-message'>{error}</li>)}
+                                {errorsList.map(error => <li className='error-message' key={errorsList.indexOf(error)}>{error}</li>)}
                             </ul>}
                             {(error && !isLoading) && <span className='error-message'>{error}</span>}
                             {isAuthenticated && <span className='sucess-message'>Registro exitoso!</span>}
