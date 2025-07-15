@@ -5,6 +5,7 @@ import { Formik, Form, Field, ErrorMessage } from 'formik';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchRegister } from '../../stores/authContext.jsx'
 import { registerSchema } from '../../schemas/register.js'
+import { Link } from 'react-router-dom';
 
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
 
@@ -47,10 +48,10 @@ export const RegisterForm = () => {
                         <h2 className='form-title'>CentLogic Restaurant</h2>
                         <div className='top-container'>
                             {(isSubmitting || isLoading) && <LoadingSpinner />}
-                            {(errorsList && !isLoading) && 
-                            <ul className='errors-list'>
-                                {errorsList.map(error => <li className='error-message' key={errorsList.indexOf(error)}>{error}</li>)}
-                            </ul>}
+                            {(errorsList && !isLoading) &&
+                                <ul className='errors-list'>
+                                    {errorsList.map(error => <li className='error-message' key={errorsList.indexOf(error)}>{error}</li>)}
+                                </ul>}
                             {(error && !isLoading) && <span className='error-message'>{error}</span>}
                             {isAuthenticated && <span className='sucess-message'>Registro exitoso!</span>}
                         </div>
@@ -69,10 +70,13 @@ export const RegisterForm = () => {
                         <button type="submit" className='button form-submit-button'>
                             <span><strong>Ingresar</strong></span>
                         </button>
-                        <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
                     </Form>
                 )}
             </Formik>
+            <div className='form-footer'>
+                <Link to="/">Iniciar Sesión</Link>
+                <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
+            </div>
         </div>
     )
 }

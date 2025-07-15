@@ -2,7 +2,8 @@ import { Formik, Form, Field, ErrorMessage } from 'formik';
 import { FormInput } from '../Inputs/FormInput.jsx';
 import { loginSchema } from '../../schemas/login.js';
 import { useSelector, useDispatch } from 'react-redux';
-import { fetchLogin } from '../../stores/authContext'
+import { fetchLogin } from '../../stores/authContext';
+import { Link } from 'react-router-dom';
 
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
 import '../../styles/forms.css'
@@ -31,10 +32,10 @@ const LoginForm = () => {
                         <h2 className='form-title'>CentLogic Restaurant</h2>
                         <div className='top-container'>
                             {(isSubmitting || isLoading) ? <LoadingSpinner /> : null}
-                            {(errorsList && !isLoading) && 
-                            <ul className='errors-list'>
-                                {errorsList.map(error => <li className='error-message' key={errorsList.indexOf(error)}>{error}</li>)}
-                            </ul>}
+                            {(errorsList && !isLoading) &&
+                                <ul className='errors-list'>
+                                    {errorsList.map(error => <li className='error-message' key={errorsList.indexOf(error)}>{error}</li>)}
+                                </ul>}
                             {(error && !isLoading) && <span className='error-message'>{error}</span>}
                             {isAuthenticated && <span className='sucess-message'>Registro exitoso!</span>}
                         </div>
@@ -52,14 +53,17 @@ const LoginForm = () => {
                     </Form>
                 )}
             </Formik>
-            <div className='divider'>
-                <span className=''>O continue con</span>
+            <div className='form-footer'>
+                <div className='divider'>
+                    <span className=''>O continue con</span>
+                </div>
+                <button className='button acount-button' disabled={isLoading}>
+                    <img src='/src/assets/icons/google-icon28x28.svg' className='acount-button-img' />
+                    <span className='acount-button-span'>Google</span>
+                </button>
+                <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
+                <Link to="/register">Registrarse</Link>
             </div>
-            <button className='button acount-button' disabled={isLoading}>
-                <img src='/src/assets/icons/google-icon28x28.svg' className='acount-button-img' />
-                <span className='acount-button-span'>Google</span>
-            </button>
-            <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
         </div>
     )
 }

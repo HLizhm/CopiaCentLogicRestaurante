@@ -10,11 +10,13 @@ body {
     align-items: center;
     justify-content: center;
     width: 22em;
+    gap: 1em;
 }
 
 .form {
     display: flex;
     flex-direction: column;
+    align-items: center;
     width: 100%;
     gap: 1em;
 }
@@ -42,6 +44,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
     gap: .5em;
 }
 
@@ -52,6 +55,7 @@ body {
     cursor: pointer;
     padding-top: .5em;
     padding-bottom: .5em;
+    width: 100%;
     position: relative;
     overflow: hidden;
     transition: 150ms ease;
@@ -108,6 +112,19 @@ body {
 
 .button.form-submit-button:hover {
     color: var(--accent-color);
+}
+
+.form-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5em;
+    width: 100%;
+}
+
+.form-footer a {
+    color: var(--accent-color);
+    text-decoration: none;
 }
 
 .bottom-message {
