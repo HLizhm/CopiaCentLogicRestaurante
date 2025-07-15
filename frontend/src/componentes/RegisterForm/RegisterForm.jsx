@@ -6,9 +6,9 @@ import { useSelector, useDispatch } from 'react-redux';
 import { fetchRegister, resetErrors } from '../../stores/authContext.jsx'
 import { registerSchema } from '../../schemas/register.js'
 import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
 
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
+import { useEffect } from 'react';
 
 const roles = [
     { value: 'manager', label: 'Administrador' },
@@ -21,7 +21,7 @@ export const RegisterForm = () => {
     const user = useSelector(state => state.user);
     const { isLoading, error, errorsList, isAuthenticated } = user;
 
-    useEffect(() => {dispatch(resetErrors())}, [dispatch])
+    useEffect(() => {dispatch(resetErrors())}, [dispatch]);
 
     return (
         <div className='form-container'>
