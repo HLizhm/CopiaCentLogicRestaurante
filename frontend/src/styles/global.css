@@ -8,7 +8,6 @@
     --accent-medium: hsl(from var(--accent-color) h s l / .2);
     --accent-light: hsl(from var(--accent-color) h s l / .05);
     --background: #ffff;
-    --base-red: #c40808;
 }
 
 body {

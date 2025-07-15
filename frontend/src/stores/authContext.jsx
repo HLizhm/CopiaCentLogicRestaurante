@@ -8,52 +8,42 @@ const initialState = {
     isAuthenticated: false,
     isLoading: false,
     error: null,
+    errorsList: null,
 };
 
-export const fetchLogin = createAsyncThunk('fetchLogin', async (credentials, thunkAPI) => {
-
+const fetchPOST = async (path, credentials, thunkAPI) => {
     // Simulate delay to show the Loading spinner
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 800));
 
-    const response = await fetch(`${API_URL}login`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(credentials),
-    });
+    try {
+        const response = await fetch(API_URL+path, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(credentials),
+        });
 
-    const data = await response.json();
+        const data = await response.json();
 
-    if (!response.ok) {
-        return thunkAPI.rejectWithValue(data || 'Login failed');
+        if (!response.ok) {
+            return thunkAPI.rejectWithValue({
+                message: data.message || 'Request Failed',
+                errors: data.errors?.map(error => error.msg)
+            });
+        }
+        return data;
+    } catch (error) {
+        return thunkAPI.rejectWithValue(error.message || 'Network Failed')
     }
+}
 
-    return data;
+export const fetchLogin = createAsyncThunk('fetchLogin', async (credentials, thunkAPI) => {
+    return await fetchPOST('login', credentials, thunkAPI);
 })
 
 export const fetchRegister = createAsyncThunk('fetchRegister', async (credentials, thunkAPI) => {
-
-    // Simulate delay to show the Loading spinner
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    const response = await fetch(`${API_URL}register`, 
-        {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(credentials),
-        }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        return thunkAPI.rejectWithValue(data || 'Register failed');
-    }
-
-    return data;
+    return await fetchPOST('register', credentials, thunkAPI);
 })
 
 export const userSlice = createSlice({
@@ -64,6 +54,8 @@ export const userSlice = createSlice({
             state.isLoading = true;
         });
         builder.addCase(fetchLogin.fulfilled, (state, action) => {
+            state.error = null;
+            state.errorsList = null;
             state.isAuthenticated = true;
             state.token = action.payload.data.token;
             state.user = action.payload.data.user;
@@ -72,13 +64,21 @@ export const userSlice = createSlice({
         builder.addCase(fetchLogin.rejected, (state, action) => {
             state.isLoading = false;
             state.isAuthenticated = false;
-            state.error = action.payload.message;
+            if (Array.isArray(action.payload.errors)) {
+                state.errorsList = action.payload.errors;
+                state.error = null;
+            } else {
+                state.error = action.payload.message;
+                state.errorsList = null;
+            }
         });
 
         builder.addCase(fetchRegister.pending, (state) => {
             state.isLoading = true;
         });
         builder.addCase(fetchRegister.fulfilled, (state, action) => {
+            state.error = null;
+            state.errorsList = null;
             state.isAuthenticated = true;
             state.token = action.payload.data.token;
             state.user = action.payload.data.user;
@@ -87,7 +87,13 @@ export const userSlice = createSlice({
         builder.addCase(fetchRegister.rejected, (state, action) => {
             state.isLoading = false;
             state.isAuthenticated = false;
-            state.error = action.payload.message;
+            if (Array.isArray(action.payload.errors)) {
+                state.errorsList = action.payload.errors;
+                state.error = null;
+            } else {
+                state.error = action.payload.message;
+                state.errorsList = null;
+            }
         });
     }
 });

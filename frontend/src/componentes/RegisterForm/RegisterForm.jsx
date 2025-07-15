@@ -17,7 +17,7 @@ const roles = [
 export const RegisterForm = () => {
     const dispatch = useDispatch();
     const user = useSelector(state => state.user);
-    const { isLoading, error } = user;
+    const { isLoading, error, errorsList, isAuthenticated } = user;
 
     return (
         <div className='form-container'>
@@ -47,7 +47,12 @@ export const RegisterForm = () => {
                         <h2 className='form-title'>CentLogic Restaurant</h2>
                         <div className='top-container'>
                             {(isSubmitting || isLoading) && <LoadingSpinner />}
-                            {(error && !isLoading) && <div className='error-message'>{error}</div>}
+                            {(errorsList && !isLoading) && 
+                            <ul className='errors-list'>
+                                {errorsList.map(error => <li className='error-message'>{error}</li>)}
+                            </ul>}
+                            {(error && !isLoading) && <span className='error-message'>{error}</span>}
+                            {isAuthenticated && <span className='sucess-message'>Registro exitoso!</span>}
                         </div>
                         <h3 className='form-subtitle'>Registrarse</h3>
                         <div className='form-group'>

@@ -10,7 +10,7 @@ import './LoginForm.css';
 
 const LoginForm = () => {
     const user = useSelector((state) => state.user); // Initialize the user state
-    const { isLoading, error } = user;
+    const { isLoading, error, errorsList } = user;
     const dispatch = useDispatch();
 
     return (
@@ -31,7 +31,12 @@ const LoginForm = () => {
                         <h2 className='form-title'>CentLogic Restaurant</h2>
                         <div className='top-container'>
                             {(isSubmitting || isLoading) ? <LoadingSpinner /> : null}
-                            {(error && !isLoading) && <div className='error-message'>{error}</div>}
+                            {(errorsList && !isLoading) && 
+                            <ul className='errors-list'>
+                                {errorsList.map(error => <li className='error-message'>{error}</li>)}
+                            </ul>}
+                            {(error && !isLoading) && <span className='error-message'>{error}</span>}
+                            {isAuthenticated && <span className='sucess-message'>Registro exitoso!</span>}
                         </div>
                         <h3 className='form-subtitle'>Iniciar sesión</h3>
                         <div className='form-group'>

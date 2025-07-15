@@ -68,13 +68,26 @@ body {
     color: var(--background);
 }
 
-.error-message {
+.errors-list {
+    height: 100%;
+    width: 100%;
+    list-style: none;
+    padding: 0;
+}
+
+.succes-message, .error-message {
     font-size: .8em;
     font-weight: 700;
     text-align: center;
-    color: var(--base-red);
 }
 
+.error-message {
+    color: #c40808;
+}
+
+.succes-message {
+    color: #75ff4a;
+}
 
 .button::after {
     content: '';
