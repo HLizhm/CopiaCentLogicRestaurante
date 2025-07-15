@@ -1,6 +1,6 @@
 .spinner {
     width: 2em;
-    height: 2em;
+    height: 100%;
     border-radius: 50%;
     border: .5em solid var(--accent-color);
     border-bottom-color: var(--accent-light);
