@@ -5,16 +5,16 @@ const sideBarSections = [
     {
         title: 'Mesero',
         links: [
-            { id: 'take-order', text: 'Tomar orden', icon: '/frontend/src/assets/icons/notes28x28.svg'},
-            { id: 'active-orders', text: 'Ordenes activas', icon: '/frontend/src/assets/icons/search28x28.svg'},
-            { id: 'orders-historial', text: 'Historial de pedidos', icon: '/frontend/src/assets/icons/history28x28.svg'},
+            { id: 'take-order', text: 'Tomar orden', icon: 'src/assets/icons/notes28x28.svg'},
+            { id: 'active-orders', text: 'Ordenes activas', icon: 'src/assets/icons/search28x28.svg'},
+            { id: 'orders-historial', text: 'Historial de pedidos', icon: 'src/assets/icons/history28x28.svg'},
         ],
     },
     {
         title: 'Final',
         links: [
-            { id: 'cash-count', text: 'Corte de caja', icon: '/frontend/src/assets/icons/cash-count28x28.svg'},
-            { id: 'settings', text: 'Configuración', icon: '/frontend/src/assets/icons/settings28x28.svg'},
+            { id: 'cash-count', text: 'Corte de caja', icon: 'src/assets/icons/cash-count28x28.svg'},
+            { id: 'settings', text: 'Configuración', icon: 'src/assets/icons/settings28x28.svg'},
         ],
     },
 ];
