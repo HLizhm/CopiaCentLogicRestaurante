@@ -49,6 +49,12 @@ export const fetchRegister = createAsyncThunk('fetchRegister', async (credential
 export const userSlice = createSlice({
     name: 'user',
     initialState,
+    reducers: {
+        resetErrors(state) {
+            state.error = null;
+            state.errorsList = null;
+        },
+    },
     extraReducers: (builder) => {
         builder.addCase(fetchLogin.pending, (state) => {
             state.isLoading = true;
@@ -98,4 +104,5 @@ export const userSlice = createSlice({
     }
 });
 
+export const { resetErrors } = userSlice.actions;
 export default userSlice.reducer;

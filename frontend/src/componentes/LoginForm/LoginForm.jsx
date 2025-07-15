@@ -2,8 +2,9 @@ import { Formik, Form, Field, ErrorMessage } from 'formik';
 import { FormInput } from '../Inputs/FormInput.jsx';
 import { loginSchema } from '../../schemas/login.js';
 import { useSelector, useDispatch } from 'react-redux';
-import { fetchLogin } from '../../stores/authContext';
+import { fetchLogin, resetErrors } from '../../stores/authContext';
 import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
 
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
 import '../../styles/forms.css'
@@ -14,13 +15,15 @@ const LoginForm = () => {
     const { isLoading, error, errorsList, isAuthenticated } = user;
     const dispatch = useDispatch();
 
+    useEffect(() => { dispatch(resetErrors()) }, [dispatch])
+
     return (
         <div className='form-container'>
             <Formik
                 validationSchema={loginSchema}
                 initialValues={{
-                    email: user.email || '',
-                    password: user.password || '',
+                    email: '',
+                    password: '',
                 }}
                 onSubmit={async (values, { setSubmitting }) => {
                     dispatch(fetchLogin(values));
@@ -61,8 +64,8 @@ const LoginForm = () => {
                     <img src='/src/assets/icons/google-icon28x28.svg' className='acount-button-img' />
                     <span className='acount-button-span'>Google</span>
                 </button>
-                <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
                 <Link to="/register">Registrarse</Link>
+                <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
             </div>
         </div>
     )
