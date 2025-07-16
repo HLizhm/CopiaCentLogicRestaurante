@@ -16,13 +16,7 @@ mongoose.connect(process.env.MONGODB_URI);
 const restaurants = [
   {
     name: 'CentLogic Bistro',
-    address: {
-      street: '123 Main Street',
-      city: 'Downtown',
-      state: 'NY',
-      zipCode: '10001',
-      country: 'USA'
-    },
+    address: '123 Main Street, Downtown, NY 10001, USA',
     phone: '+1-555-0123',
     email: 'info@centlogicbistro.com',
     tables: [
@@ -38,17 +32,7 @@ const restaurants = [
     settings: {
       currency: 'USD',
       timezone: 'America/New_York',
-      taxRate: 0.1,
-      serviceCharge: 0.15,
-      operatingHours: {
-        monday: { open: '11:00', close: '22:00' },
-        tuesday: { open: '11:00', close: '22:00' },
-        wednesday: { open: '11:00', close: '22:00' },
-        thursday: { open: '11:00', close: '22:00' },
-        friday: { open: '11:00', close: '23:00' },
-        saturday: { open: '10:00', close: '23:00' },
-        sunday: { open: '10:00', close: '21:00' }
-      }
+      taxRate: 0.1
     }
   }
 ];
@@ -285,7 +269,6 @@ const importData = async () => {
           }
         ],
         status: 'served',
-        totalAmount: 41.98,
         isPaid: true,
         orderTime: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
         notes: 'Customer enjoyed the meal'
@@ -313,7 +296,6 @@ const importData = async () => {
           }
         ],
         status: 'ready',
-        totalAmount: 79.96,
         isPaid: false,
         orderTime: new Date(Date.now() - 30 * 60 * 1000), // 30 minutes ago
         notes: 'Ready for pickup'
@@ -336,7 +318,6 @@ const importData = async () => {
           }
         ],
         status: 'preparing',
-        totalAmount: 34.97,
         isPaid: false,
         orderTime: new Date(Date.now() - 15 * 60 * 1000), // 15 minutes ago
         notes: 'Pizza in oven'
@@ -352,7 +333,7 @@ const importData = async () => {
       const samplePayment = {
         orderId: paidOrder._id,
         restaurantId: createdRestaurant._id,
-        amount: paidOrder.totalAmount,
+        amount: paidOrder.total,
         paymentMethod: 'card',
         status: 'completed',
         transactionId: 'txn_' + Date.now(),
@@ -410,10 +391,16 @@ const importData = async () => {
     console.log('🔍 Health Check: http://localhost:5000/health');
     console.log('🏠 Base API URL: http://localhost:5000/api/v1');
     
-    process.exit();
+    // Don't exit when called from server
+    if (process.argv[1].includes('seeder.js')) {
+      process.exit();
+    }
   } catch (error) {
     console.error('❌ Seeding failed:', error);
-    process.exit(1);
+    if (process.argv[1].includes('seeder.js')) {
+      process.exit(1);
+    }
+    throw error;
   }
 };
 
@@ -434,8 +421,20 @@ const destroyData = async () => {
   }
 };
 
-if (process.argv[2] === '-d') {
-  destroyData();
-} else {
-  importData();
+// When run directly from command line
+if (process.argv[1].includes('seeder.js')) {
+  // Load env vars when run directly
+  dotenv.config();
+  
+  // Connect to DB when run directly
+  mongoose.connect(process.env.MONGODB_URI);
+  
+  if (process.argv[2] === '-d') {
+    destroyData();
+  } else {
+    importData();
+  }
 }
+
+// Export for use in server.js
+export default importData;

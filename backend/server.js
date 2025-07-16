@@ -5,6 +5,8 @@ import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
+import fs from 'fs';
+import path from 'path';
 
 import connectDB from './config/database.js';
 import authRoutes from './routes/authRoutes.js';
@@ -23,6 +25,40 @@ dotenv.config();
 const app = express();
 
 // Connect to MongoDB
+connectDB();
+
+// Auto-seed database in development
+if (process.env.NODE_ENV === 'development') {
+  const seedDatabase = async () => {
+    const seedFlagPath = path.join(process.cwd(), '.seeded');
+    
+    // Check if already seeded
+    if (fs.existsSync(seedFlagPath)) {
+      console.log('📊 Database already seeded, skipping...');
+      return;
+    }
+
+    try {
+      console.log('🌱 Running database seeder...');
+      
+      // Wait a bit for MongoDB to be fully ready
+      await new Promise(resolve => setTimeout(resolve, 5000));
+      
+      // Import and run seeder
+      const { default: runSeeder } = await import('./seeder.js');
+      await runSeeder();
+      
+      // Create seed flag file
+      fs.writeFileSync(seedFlagPath, new Date().toISOString());
+      console.log('✅ Database seeding completed');
+    } catch (error) {
+      console.error('❌ Database seeding failed:', error);
+    }
+  };
+
+  // Run seeder after a delay to ensure MongoDB is ready
+  setTimeout(seedDatabase, 3000);
+}
 connectDB();
 
 // Security middleware
