@@ -72,7 +72,7 @@ const userSchema = new mongoose.Schema({
   restaurantId: {
     type: mongoose.Schema.ObjectId,
     ref: 'Restaurant',
-    required: true
+    required: false
   },
   isActive: {
     type: Boolean,

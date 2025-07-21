@@ -19,7 +19,7 @@ class AuthService extends BaseService {
    * @returns {Promise<Object>} Created user with token
    */
   async register(userData) {
-    const { name, email, password, role } = userData;
+    const { name, email, password, role, restaurantId } = userData;
 
     // Check if user already exists
     const existingUser = await this.repository.findByEmail(email);
@@ -27,29 +27,43 @@ class AuthService extends BaseService {
       throw this.createError('User already exists', 400, 'DuplicateError');
     }
 
-    // Auto-assign restaurant (get the first/only restaurant in the system)
-    const restaurants = await this.restaurantRepository.find({}, { limit: 1 });
-    if (!restaurants.length) {
-      throw this.createError('No restaurant found in system. Please contact administrator.', 500, 'SystemError');
-    }
-    const restaurantId = restaurants[0]._id;
-
-    // Validate role
     const validRoles = ['manager', 'cashier', 'waiter'];
     if (!validRoles.includes(role)) {
       throw this.createError('Invalid role', 400, 'ValidationError');
     }
 
-    // Create user
-    const user = await this.repository.create({
+    let assignedRestaurantId = null;
+    
+    if (restaurantId) {
+      const restaurant = await this.restaurantRepository.findById(restaurantId);
+      if (!restaurant) {
+        throw this.createError('Restaurant not found', 404, 'NotFoundError');
+      }
+      assignedRestaurantId = restaurantId;
+    } else {
+      if (role !== 'manager') {
+        const restaurants = await this.restaurantRepository.find({}, { limit: 1 });
+        if (restaurants.length > 0) {
+          assignedRestaurantId = restaurants[0]._id;
+        } else {
+          throw this.createError('No restaurant found. Non-manager users must be assigned to a restaurant.', 400, 'ValidationError');
+        }
+      }
+    }
+
+    const userCreateData = {
       name,
       email,
       password,
-      role,
-      restaurantId
-    });
+      role
+    };
 
-    // Generate token
+    if (assignedRestaurantId) {
+      userCreateData.restaurantId = assignedRestaurantId;
+    }
+
+    const user = await this.repository.create(userCreateData);
+
     const token = user.getSignedJwtToken();
 
     return {
@@ -58,7 +72,7 @@ class AuthService extends BaseService {
         name: user.name,
         email: user.email,
         role: user.role,
-        restaurantId: user.restaurantId,
+        restaurantId: user.restaurantId || null,
         isActive: user.isActive
       },
       token
@@ -199,6 +213,35 @@ class AuthService extends BaseService {
   }
 
   /**
+   * Assign user to a restaurant
+   * @param {String} userId - User ID
+   * @param {String} restaurantId - Restaurant ID to assign
+   * @returns {Promise<Object>} Updated user data
+   */
+  async assignToRestaurant(userId, restaurantId) {
+    // Validate restaurant exists
+    const restaurant = await this.restaurantRepository.findById(restaurantId);
+    if (!restaurant) {
+      throw this.createError('Restaurant not found', 404, 'NotFoundError');
+    }
+
+    // Update user with restaurant assignment
+    const user = await this.repository.findByIdAndUpdate(userId, { restaurantId });
+    if (!user) {
+      throw this.createError('User not found', 404, 'NotFoundError');
+    }
+
+    return {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      restaurantId: user.restaurantId,
+      isActive: user.isActive
+    };
+  }
+
+  /**
    * Verify user permissions for a specific resource
    * @param {Object} user - User object
    * @param {String} requiredRole - Required role
@@ -222,8 +265,16 @@ class AuthService extends BaseService {
     }
 
     // Check restaurant permissions
-    if (resourceRestaurantId && user.restaurantId.toString() !== resourceRestaurantId.toString()) {
-      throw this.createError('Access denied to this restaurant resource', 403, 'AuthorizationError');
+    if (resourceRestaurantId) {
+      // If user doesn't have a restaurant assigned, only allow access if they're a manager
+      if (!user.restaurantId) {
+        if (user.role !== 'manager') {
+          throw this.createError('User must be assigned to a restaurant to access this resource', 403, 'AuthorizationError');
+        }
+        // Managers without restaurants can access resources (they might be setting up)
+      } else if (user.restaurantId.toString() !== resourceRestaurantId.toString()) {
+        throw this.createError('Access denied to this restaurant resource', 403, 'AuthorizationError');
+      }
     }
 
     return true;
