@@ -1,5 +1,6 @@
-import { NavLink } from '../../componentes/NavLink/NavLink';
+import { CustomLink } from '../../componentes/CustomLink/CustomLink';
 import SideBar from '../../componentes/SideBar/SideBar';
+import {MenuBlock} from '../../componentes/MenuBlock/MenuBlock'
 import './Menu.css';
 
 const categories = [
@@ -17,7 +18,7 @@ const categories = [
     }
 ]
 
-const MenuUI = () => {
+const Menu = () => {
     return (
         <div className='container'>
             <SideBar />
@@ -26,17 +27,21 @@ const MenuUI = () => {
                     <nav className='menu-header-nav'>
                         <ul className='header-nav-list'>
                             {categories.map(item => (
-                                <li className='header-nav-list-item' key={item.category}>
-                                    <NavLink text={item.category} colors='reverse'/>
+                                <li className='header-nav-list-item' key={categories.indexOf(item)}>
+                                    <CustomLink text={item.category} colors='reverse'/>
                                 </li>
                             ))}
                         </ul>
                     </nav>
                 </header>
-                <div className='menu-display' />
+                <div className='menu-display'>
+                    {categories.map((item, index) => (
+                        <MenuBlock key={index} category={item.category}/>
+                    ))}
+                </div>
             </main>
         </div>
     );
 }
 
-export default MenuUI;
+export default Menu;

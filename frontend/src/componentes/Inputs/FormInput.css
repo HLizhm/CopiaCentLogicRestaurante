@@ -1,7 +1,7 @@
 .input {
     border-radius: .5em;
-    color: var(--accent-strong);
-    border: .1em solid var(--accent-medium);
+    color: var(--text-color);
+    border: .1em solid var(--accent-color);
     background-color: var(--background);
     min-width: 100%;
     font-size: 1rem;
@@ -17,6 +17,6 @@
 }
 
 .input-label {
-    color: var(--accent-strong);
+    color: var(--text-color);
     opacity: .7;
 }

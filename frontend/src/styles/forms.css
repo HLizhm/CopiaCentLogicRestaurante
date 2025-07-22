@@ -1,7 +1,9 @@
-body {
+.form-page-container {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100dvw;
+    height: 100dvh;
 }
 
 .form-container {
@@ -36,7 +38,7 @@ body {
 
 .form-subtitle {
     text-align: center;
-    color: var(--accent-color);
+    color: var(--text-color);
     margin: 0;
 }
 
@@ -90,7 +92,7 @@ body {
 }
 
 .succes-message {
-    color: #75ff4a;
+    color: #26a100;
 }
 
 .button::after {
@@ -122,16 +124,34 @@ body {
     width: 100%;
 }
 
-.form-footer a {
-    color: var(--accent-color);
-    text-decoration: none;
-}
-
 .bottom-message {
     text-align: center;
     font-size: .8rem;
 }
 
+.input {
+    border-radius: .5em;
+    color: var(--text-color);
+    border: .1em solid var(--accent-color);
+    background-color: var(--background);
+    min-width: 100%;
+    font-size: 1rem;
+    padding: .5em;
+}
+
+.input:hover {
+    box-shadow: .5em .8em 1em var(--accent-light);
+}
+
+.input:focus {
+    outline: .15em solid var(--accent-color);
+}
+
+.input-label {
+    font-size: .8rem;
+    color: var(--text-color);
+    opacity: .7;
+}
 
 @media ((min-width: 1200px) and (min-height: 900px)) {
     .button {

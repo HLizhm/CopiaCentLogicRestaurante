@@ -1,4 +1,4 @@
-import { NavLink } from '../NavLink/NavLink';
+import { CustomLink } from '../CustomLink/CustomLink';
 import './SideBar.css'
 
 const sideBarSections = [
@@ -22,14 +22,14 @@ const sideBarSections = [
 const SideBar = () => {
     return (
         <nav className='side-bar-container'>
-            <h3 className='side-bar-title title'>CentLogic Restaurant</h3>
+            <h4 className='side-bar-title title'>CentLogic Restaurant</h4>
             {sideBarSections.map(section => (
                 <section key={section.title} className='side-bar-section'>
                     <h4 className='section-title'>{section.title}</h4>
                     <ul className='section-links-list'>
                         {section.links.map(link => (
                         <li key={link.id}>
-                            <NavLink href='#' icon={link.icon} text={link.text} />
+                            <CustomLink href='#' icon={link.icon} text={link.text} />
                         </li>
                         ))}
                     </ul>

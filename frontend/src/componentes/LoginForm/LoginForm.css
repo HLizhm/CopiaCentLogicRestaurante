@@ -3,14 +3,14 @@
     align-items: center;
     gap: .5em;
     width: 100%;
-    color: var(--accent-strong);
+    color: var(--text-color);
 }
 
 .divider::before,
 .divider::after {
     content: '';
     flex: 1;
-    border-bottom: .15em solid var(--accent-medium);
+    border-bottom: .15em solid var(--accent-color);
 }
 
 .acount-button {
@@ -19,7 +19,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--accent-light);
+    background-color: #f1f1f1;
 }
 
 .acount-button-img {

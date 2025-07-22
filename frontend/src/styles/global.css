@@ -3,19 +3,25 @@
 }
 
 :root {
-    --accent-color: #080808;
+    --accent-color: #47f36c;
     --accent-strong: hsl(from var(--accent-color) h s l / .8);
     --accent-medium: hsl(from var(--accent-color) h s l / .2);
     --accent-light: hsl(from var(--accent-color) h s l / .05);
     --background: #ffff;
+    --text-color: #000;
 }
 
 body {
     font-family: "Onest", sans-serif;
-    min-height: 100dvh;
+    height: 100dvh;
     background-color: var(--background);
     margin: 0;
     font-size: 16px;
+}
+
+a {
+    color: var(--text-color);
+    text-decoration: none;
 }
 
 @media (max-width: 300px) {

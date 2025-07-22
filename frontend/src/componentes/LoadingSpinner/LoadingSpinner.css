@@ -1,11 +1,21 @@
 .spinner {
-    width: 2em;
-    height: 100%;
     border-radius: 50%;
-    border: .5em solid var(--accent-color);
+    border: 8px solid var(--accent-color);
     border-bottom-color: var(--accent-light);
     display: inline-block;
     animation: rotation 1s linear infinite;
+}
+
+.spinner.small {
+    width: 2em;
+    height: 100%;
+}
+
+.spinner.big {
+    width: 5em;
+    height: 5em;
+    border: 12px solid var(--accent-color);
+    border-bottom-color: var(--accent-light);
 }
 
 @keyframes rotation {

@@ -1,12 +1,12 @@
 .nav-link {
     display: flex;
     align-items: center;
-    gap: 1em;
+    gap: .5em;
     padding: 2em .5em;
     color: var(--accent-color);
     background-color: transparent;
     text-decoration: none;
-    transition: background-color 150ms ease-in-out;
+    transition: 150ms;
 }
 
 .nav-link:hover {
