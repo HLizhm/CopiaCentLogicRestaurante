@@ -1,0 +1,26 @@
+.nav {
+    position: fixed;
+    left: 0;
+    width: 100%;
+}
+
+.nav__ul {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin: 0;
+    padding: 0 5px;
+    list-style-type: none;
+}
+
+.nav__li {
+    padding: 10px;
+}
+
+.nav__link:visited {
+    color: #00835c;
+}
+
+.nav__link:hover {
+    text-decoration: underline var(--accent-color) 2px;
+}

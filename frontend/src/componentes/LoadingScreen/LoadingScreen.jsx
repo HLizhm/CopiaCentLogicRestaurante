@@ -1,7 +1,7 @@
-import './LoadingPage.css'
+import './LoadingScreen.css'
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
 
-export const LoadingPage = () => {
+export const LoadingScreen = () => {
     return (
         <div className="loading-page">
             <div className="loading-page-container">

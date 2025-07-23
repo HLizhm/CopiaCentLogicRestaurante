@@ -22,7 +22,7 @@ const LoginForm = () => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            navigate(location.state?.from?.pathname || '/user_profile')
+            navigate(location.state?.from || '/profile');
         }
     }, [isAuthenticated, navigate, location.state])
 
