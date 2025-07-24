@@ -19,7 +19,7 @@ export const register = async (req, res, next) => {
 
     res.status(201).json({
       status: 'success',
-      message: 'User registered successfully',
+      message: 'Usuario registrado exitosamente',
       data: result
     });
   } catch (error) {
@@ -45,7 +45,7 @@ export const login = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Login successful',
+      message: 'Inicio de sesión exitoso',
       data: result
     });
   } catch (error) {
@@ -89,7 +89,7 @@ export const updateProfile = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Profile updated successfully',
+      message: 'Perfil actualizado exitosamente',
       data: {
         user
       }
@@ -134,7 +134,7 @@ export const logout = async (req, res, next) => {
   try {
     res.status(200).json({
       status: 'success',
-      message: 'Logged out successfully',
+      message: 'Sesión cerrada exitosamente',
       data: {}
     });
   } catch (error) {

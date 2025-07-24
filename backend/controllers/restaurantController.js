@@ -28,7 +28,7 @@ export const updateRestaurantSettings = async (req, res, next) => {
     if (req.user.role !== 'manager') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -37,7 +37,7 @@ export const updateRestaurantSettings = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Restaurant settings updated successfully',
+      message: 'Configuración del restaurante actualizada exitosamente',
       data: {
         restaurant
       }
@@ -56,7 +56,7 @@ export const getRestaurantAnalytics = async (req, res, next) => {
     if (req.user.role !== 'manager') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -81,8 +81,9 @@ export const getDashboard = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
     const userRole = req.user.role;
+    const userId = req.user._id;
     
-    const dashboardData = await RestaurantService.getDashboardData(restaurantId, userRole);
+    const dashboardData = await RestaurantService.getDashboardData(restaurantId, userRole, userId);
 
     res.status(200).json({
       status: 'success',

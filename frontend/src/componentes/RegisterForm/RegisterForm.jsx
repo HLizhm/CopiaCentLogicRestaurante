@@ -27,7 +27,7 @@ export const RegisterForm = () => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            navigate(location.state?.from || '/profile')
+            navigate(location.state?.from || '/dashboard')
         }
     }, [isAuthenticated, navigate, location.state])
 
@@ -87,7 +87,7 @@ export const RegisterForm = () => {
                                 <ErrorMessage component='div' className='error-message' name='password' />
                             </div>
                             <button type="submit" className='button form-submit-button' disabled={isLoading || isAuthenticated}>
-                                <span><strong>Ingresar</strong></span>
+                                <span><strong>Registrarse</strong></span>
                             </button>
                         </Form>
                     )}

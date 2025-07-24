@@ -24,12 +24,12 @@ class AuthService extends BaseService {
     // Check if user already exists
     const existingUser = await this.repository.findByEmail(email);
     if (existingUser) {
-      throw this.createError('User already exists', 400, 'DuplicateError');
+      throw this.createError('El usuario ya existe', 400, 'DuplicateError');
     }
 
     const validRoles = ['manager', 'cashier', 'waiter'];
     if (!validRoles.includes(role)) {
-      throw this.createError('Invalid role', 400, 'ValidationError');
+      throw this.createError('Rol inválido', 400, 'ValidationError');
     }
 
     let assignedRestaurantId = null;
@@ -88,24 +88,24 @@ class AuthService extends BaseService {
   async login(email, password) {
     // Validate input
     if (!email || !password) {
-      throw this.createError('Please provide email and password', 400, 'ValidationError');
+      throw this.createError('Por favor proporcione correo y contraseña', 400, 'ValidationError');
     }
 
     // Find user and include password
     const user = await this.repository.findOne({ email }).select('+password');
     if (!user) {
-      throw this.createError('Invalid credentials', 401, 'AuthenticationError');
+      throw this.createError('Credenciales inválidas', 401, 'AuthenticationError');
     }
 
     // Check if user is active
     if (!user.isActive) {
-      throw this.createError('Account is deactivated', 401, 'AuthenticationError');
+      throw this.createError('Cuenta desactivada', 401, 'AuthenticationError');
     }
 
     // Verify password
     const isPasswordValid = await user.matchPassword(password);
     if (!isPasswordValid) {
-      throw this.createError('Invalid credentials', 401, 'AuthenticationError');
+      throw this.createError('Credenciales inválidas', 401, 'AuthenticationError');
     }
 
     // Generate token

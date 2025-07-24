@@ -1,0 +1,240 @@
+/* Waiter Dashboard Specific Styles */
+.view-selector {
+  display: flex;
+  gap: 0.5em;
+}
+
+.view-button {
+  padding: 0.5em 1em;
+  border: none;
+  background: transparent;
+  color: var(--accent-strong);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.view-button.active,
+.view-button:hover {
+  background: var(--accent-color);
+  color: white;
+}
+
+.waiter-stats {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.waiter-main {
+  grid-template-columns: 2fr 1fr;
+  gap: 2em;
+}
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1em;
+  margin-top: 1em;
+}
+
+.table-card {
+  border: 2px solid var(--accent-medium);
+  border-radius: 8px;
+  padding: 1em;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.table-card.occupied {
+  border-color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.1);
+}
+
+.table-card:hover {
+  box-shadow: 0 4px 8px hsl(from var(--accent-color) h s l / .1);
+}
+
+.table-number {
+  font-size: 1.2em;
+  font-weight: 600;
+  color: var(--accent-color);
+  margin-bottom: 0.5em;
+}
+
+.table-status-badge {
+  display: inline-block;
+  padding: 0.25em 0.75em;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: 500;
+  margin-bottom: 0.5em;
+  background: var(--accent-light);
+  color: var(--accent-color);
+}
+
+.table-card.occupied .table-status-badge {
+  background: #ff6b6b;
+  color: white;
+}
+
+.table-capacity {
+  color: var(--accent-strong);
+  margin-bottom: 1em;
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.5em;
+  justify-content: center;
+}
+
+.table-action-btn {
+  padding: 0.5em 1em;
+  border: 1px solid var(--accent-medium);
+  background: transparent;
+  color: var(--accent-color);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.table-action-btn.primary {
+  background: var(--accent-color);
+  color: white;
+  border-color: var(--accent-color);
+}
+
+.table-action-btn:hover {
+  background: var(--accent-color);
+  color: white;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1em;
+  margin-bottom: 1.5em;
+}
+
+.action-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  padding: 1em;
+  border: 2px solid var(--accent-medium);
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--accent-color);
+}
+
+.action-button:hover {
+  background: var(--accent-light);
+  border-color: var(--accent-color);
+}
+
+.action-button img {
+  width: 24px;
+  height: 24px;
+  opacity: 0.7;
+}
+
+.restaurant-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5em 0;
+  border-bottom: 1px solid var(--accent-light);
+}
+
+.stat-item:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  color: var(--accent-strong);
+}
+
+.stat-value {
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+.available-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1em;
+  margin-top: 1em;
+}
+
+.available-table-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1em;
+  border: 2px solid var(--accent-medium);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.available-table-card:hover {
+  border-color: var(--accent-color);
+  box-shadow: 0 2px 4px hsl(from var(--accent-color) h s l / .1);
+}
+
+.table-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.assign-button {
+  padding: 0.5em 1em;
+  background: var(--accent-color);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.assign-button:hover {
+  background: var(--accent-strong);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2em;
+  color: var(--accent-strong);
+}
+
+@media (max-width: 1200px) {
+  .waiter-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .waiter-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .tables-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+  
+  .available-tables-grid {
+    grid-template-columns: 1fr;
+  }
+}
