@@ -97,7 +97,7 @@
 .input {
     border-radius: 10px;
     color: var(--text-color);
-    border: 1px solid var(--accent-color);
+    border: 1px solid var(--color-accent);
     background-color: var(--background);
     min-width: 100%;
     font-size: 1rem;
@@ -105,11 +105,11 @@
 }
 
 .input:hover {
-    box-shadow: 8px 16px 16px var(--accent-light);
+    box-shadow: 8px 16px 16px var(--color-accent-light);
 }
 
 .input:focus {
-    outline: 1px solid var(--accent-color);
+    outline: 1px solid var(--color-accent);
 }
 
 .input-label {

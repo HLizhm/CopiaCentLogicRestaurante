@@ -1,6 +1,6 @@
 .dashboard-container {
   display: flex;
-  min-height: 100vh;
+  height: 100dvh;
   background-color: var(--background);
 }
 
@@ -18,26 +18,24 @@
 
 .dashboard-title {
   margin: 0;
-  font-size: 2em;
   color: var(--accent-color);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .dashboard-content {
-  padding: 2em;
+  padding: 1em 2em;
   flex: 1;
-  overflow-y: auto;
 }
 
 .dashboard-grid {
   display: grid;
+  gap: 1em;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5em;
-  margin-bottom: 2em;
+  margin-bottom: 1.5em;
 }
 
 .dashboard-section {
-  margin-bottom: 2em;
+  margin-bottom: 1em;
 }
 
 .section-title {
@@ -52,9 +50,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2em;
+  margin-bottom: 1em;
   padding: 1em 0;
-  border-bottom: 1px solid var(--accent-light);
+  border-bottom: 1px solid var(--color-accent-light);
 }
 
 .search-container {
@@ -66,7 +64,7 @@
 .search-input {
   padding: 0.75em 1em;
   padding-right: 3em;
-  border: 2px solid var(--accent-medium);
+  border: 2px solid var(--color-accent-medium);
   border-radius: 8px;
   background: var(--background);
   color: var(--accent-color);
@@ -76,11 +74,11 @@
 
 .search-input:focus {
   outline: none;
-  border-color: var(--accent-color);
+  border-color: var(--color-accent-color);
 }
 
 .search-input::placeholder {
-  color: var(--accent-strong);
+  color: var(--text-color);
 }
 
 .search-icon {
@@ -102,7 +100,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.75em 0;
-  border-bottom: 1px solid var(--accent-medium);
+  border-bottom: 1px solid var(--color-accent-medium);
 }
 
 .recent-orders-item:last-child {
@@ -117,7 +115,7 @@
 
 .order-table {
   font-weight: 600;
-  color: var(--accent-color);
+  color: var(--color-accent);
 }
 
 .order-time {

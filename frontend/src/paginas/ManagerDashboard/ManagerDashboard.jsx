@@ -81,6 +81,7 @@ const ManagerDashboard = () => {
             type="text" 
             placeholder="Buscar..." 
             className="search-input"
+            name="search"
           />
           <img src="/src/assets/icons/search28x28.svg" alt="Search" className="search-icon" />
         </div>

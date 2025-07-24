@@ -3,10 +3,10 @@
 }
 
 :root {
-    --accent-color: #22c55e;
-    --accent-strong: hsl(from var(--accent-color) h s l / .8);
-    --accent-medium: hsl(from var(--accent-color) h s l / .2);
-    --accent-light: hsl(from var(--accent-color) h s l / .05);
+    --color-accent: #22c55e;
+    --color-accent-strong: hsl(from var(--color-accent) h s l / .8);
+    --color-accent-medium: hsl(from var(--color-accent) h s l / .2);
+    --color-accent-light: hsl(from var(--color-accent) h s l / .05);
     --background: #ffff;
     --text-color: #000;
 }
@@ -17,6 +17,12 @@ body {
     background-color: var(--background);
     margin: 0;
     font-size: 16px;
+}
+
+#root {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
 a {

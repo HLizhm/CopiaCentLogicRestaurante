@@ -76,7 +76,6 @@ const SideBar = () => {
 
   return (
     <nav className='side-bar-container'>
-      <h3 className='side-bar-title title'>CentLogic Restaurant</h3>
       {user && (
         <div className='user-info'>
           <p className='user-name'>{user.name}</p>
@@ -85,7 +84,7 @@ const SideBar = () => {
       )}
       {sideBarSections.map(section => (
         <section key={section.title} className='side-bar-section'>
-          <h4 className='section-title'>{section.title}</h4>
+          <h5 className='section-title'>{section.title}</h5>
           <ul className='section-links-list'>
             {section.links.map(link => (
             <li key={link.id}>

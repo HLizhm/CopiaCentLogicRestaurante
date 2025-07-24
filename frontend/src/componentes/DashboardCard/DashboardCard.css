@@ -1,15 +1,15 @@
 .dashboard-card {
   background: var(--background);
-  border: 2px solid var(--accent-medium);
+  border: 2px solid var(--color-accent-medium);
   border-radius: 8px;
-  padding: 1.5em;
+  padding: 1em;
   margin: 1em 0;
+  height: 100%;
   transition: box-shadow 0.2s ease;
-  height: fit-content;
 }
 
 .dashboard-card:hover {
-  box-shadow: 0 4px 8px hsl(from var(--accent-color) h s l / .1);
+  box-shadow: 0 4px 8px hsl(from var(--color-accent) h s l / .1);
 }
 
 .card-header {
@@ -26,14 +26,14 @@
 .card-title {
   margin: 0;
   font-size: 1.1em;
-  color: var(--accent-color);
+  color: var(--color-accent);
   font-weight: 600;
 }
 
 .card-subtitle {
   margin: 0.25em 0 0 0;
   font-size: 0.9em;
-  color: var(--accent-strong);
+  color: var(--color-accent-strong);
 }
 
 .card-icon {
@@ -51,7 +51,7 @@
 .card-value {
   font-size: 2em;
   font-weight: bold;
-  color: var(--accent-color);
+  color: var(--text-color);
   line-height: 1.2;
 }
 
