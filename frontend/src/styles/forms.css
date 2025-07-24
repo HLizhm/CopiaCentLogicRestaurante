@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: center;
     width: 22em;
-    gap: 1em;
+    gap: 10px;
 }
 
 .form {
@@ -20,7 +20,7 @@
     flex-direction: column;
     align-items: center;
     width: 100%;
-    gap: 1em;
+    gap: 16px;
 }
 
 .form-title {
@@ -47,31 +47,12 @@
     flex-direction: column;
     align-items: center;
     width: 100%;
-    gap: .5em;
+    gap: 5px;
 }
 
-.button {
-    font-size: 1rem;
-    border: none;
-    border-radius: .5em;
-    cursor: pointer;
-    padding-top: .5em;
-    padding-bottom: .5em;
-    width: 100%;
-    position: relative;
-    overflow: hidden;
-    transition: 150ms ease;
-}
-
-.button span {
-    position: relative;
-    z-index: 2;
-    transition: 150ms ease;
-}
 
 .form-submit-button {
-    background-color: var(--accent-color);
-    color: var(--background);
+    min-width: 100%;
 }
 
 .errors-list {
@@ -92,35 +73,15 @@
 }
 
 .succes-message {
-    color: #26a100;
-}
-
-.button::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -3em;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    background-color: var(--background);
-    transition: 150ms ease-in-out all;
-}
-
-.button:hover::after {
-    left: 0;
-    bottom: 0;
-}
-
-.button.form-submit-button:hover {
     color: var(--accent-color);
 }
+
 
 .form-footer {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .5em;
+    gap: 5px;
     width: 100%;
 }
 
@@ -130,21 +91,21 @@
 }
 
 .input {
-    border-radius: .5em;
+    border-radius: 10px;
     color: var(--text-color);
-    border: .1em solid var(--accent-color);
+    border: 1px solid var(--accent-color);
     background-color: var(--background);
     min-width: 100%;
     font-size: 1rem;
-    padding: .5em;
+    padding: 8px;
 }
 
 .input:hover {
-    box-shadow: .5em .8em 1em var(--accent-light);
+    box-shadow: 8px 16px 16px var(--accent-light);
 }
 
 .input:focus {
-    outline: .15em solid var(--accent-color);
+    outline: 1px solid var(--accent-color);
 }
 
 .input-label {

@@ -1,7 +1,7 @@
 import { isTokenExpired } from "../utils/auth";
 import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { logout } from "../contexts/authContext";
+import { logout } from "../contexts/authContext.js";
 
 // Checks every minute if the token has expired
 const CHECK_INTERVAL = 60000;

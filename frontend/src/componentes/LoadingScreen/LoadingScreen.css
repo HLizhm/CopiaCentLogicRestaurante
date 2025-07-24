@@ -14,12 +14,12 @@
     align-items: center;
     justify-content: space-evenly;
     flex-direction: column;
-    width: 8em;
+    width: 10em;
     height: 10em;
 }
 
 .loading-page-message {
-    font-weight: 600;
+    font-weight: 700;
 }
 
 @keyframes rotation {

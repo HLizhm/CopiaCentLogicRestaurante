@@ -13,19 +13,9 @@
     border-bottom: .15em solid var(--accent-color);
 }
 
-.acount-button {
-    position: relative;
+.account-button {
     width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    color: var(--text-color);
     background-color: #f1f1f1;
 }
 
-.acount-button-img {
-    position: absolute;
-    left: 1em;
-    height: 1.5em;
-    width: 1.5em;
-    z-index: 2;
-}
