@@ -23,11 +23,11 @@ import mongoose from 'mongoose';
  *           description: Payment amount
  *         paymentMethod:
  *           type: string
- *           enum: [cash, card, digital]
+ *           enum: [efectivo, tarjeta, digital]
  *           description: Payment method used
  *         status:
  *           type: string
- *           enum: [pending, completed, failed, refunded]
+ *           enum: [pendiente, completado, fallido, reembolsado]
  *           description: Payment status
  *         transactionId:
  *           type: string
@@ -65,7 +65,7 @@ const refundSchema = new mongoose.Schema({
   },
   refundMethod: {
     type: String,
-    enum: ['cash', 'card', 'digital'],
+    enum: ['efectivo', 'tarjeta', 'digital'],
     required: true
   }
 });
@@ -83,19 +83,19 @@ const paymentSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ['cash', 'card', 'digital'],
+    enum: ['efectivo', 'tarjeta', 'digital'],
     required: true
   },
   status: {
     type: String,
-    enum: ['pending', 'completed', 'failed', 'refunded', 'partially_refunded'],
-    default: 'pending'
+    enum: ['pendiente', 'completado', 'fallido', 'reembolsado', 'parcialmente_reembolsado'],
+    default: 'pendiente'
   },
   transactionId: {
     type: String,
     // Required for card and digital payments
     required: function() {
-      return this.paymentMethod !== 'cash';
+      return this.paymentMethod !== 'efectivo';
     }
   },
   cardDetails: {
@@ -143,9 +143,9 @@ paymentSchema.pre('save', function(next) {
     this.totalRefunded = this.refunds.reduce((total, refund) => total + refund.amount, 0);
     
     if (this.totalRefunded >= this.amount) {
-      this.status = 'refunded';
+      this.status = 'reembolsado';
     } else if (this.totalRefunded > 0) {
-      this.status = 'partially_refunded';
+      this.status = 'parcialmente_reembolsado';
     }
   }
   next();

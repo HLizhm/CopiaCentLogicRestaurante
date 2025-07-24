@@ -28,7 +28,7 @@ import jwt from 'jsonwebtoken';
  *           description: The user's password (hashed)
  *         role:
  *           type: string
- *           enum: [manager, cashier, waiter]
+ *           enum: [gerente, cajero, mesero]
  *           description: The user's role in the restaurant
  *         restaurantId:
  *           type: string
@@ -45,29 +45,29 @@ import jwt from 'jsonwebtoken';
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Please add a name'],
+    required: [true, 'Por favor agregue un nombre'],
     trim: true,
-    maxlength: [50, 'Name cannot be more than 50 characters']
+    maxlength: [50, 'El nombre no puede tener más de 50 caracteres']
   },
   email: {
     type: String,
-    required: [true, 'Please add an email'],
+    required: [true, 'Por favor agregue un correo electrónico'],
     unique: true,
     match: [
       /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-      'Please add a valid email'
+      'Por favor agregue un correo electrónico válido'
     ]
   },
   password: {
     type: String,
-    required: [true, 'Please add a password'],
+    required: [true, 'Por favor agregue una contraseña'],
     minlength: 6,
     select: false
   },
   role: {
     type: String,
-    enum: ['manager', 'cashier', 'waiter'],
-    required: [true, 'Please specify a role']
+    enum: ['gerente', 'cajero', 'mesero'],
+    required: [true, 'Por favor especifique un rol']
   },
   restaurantId: {
     type: mongoose.Schema.ObjectId,

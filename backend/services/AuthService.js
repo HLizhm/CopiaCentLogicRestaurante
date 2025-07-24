@@ -27,7 +27,7 @@ class AuthService extends BaseService {
       throw this.createError('El usuario ya existe', 400, 'DuplicateError');
     }
 
-    const validRoles = ['manager', 'cashier', 'waiter'];
+    const validRoles = ['gerente', 'cajero', 'mesero'];
     if (!validRoles.includes(role)) {
       throw this.createError('Rol inválido', 400, 'ValidationError');
     }
@@ -37,16 +37,16 @@ class AuthService extends BaseService {
     if (restaurantId) {
       const restaurant = await this.restaurantRepository.findById(restaurantId);
       if (!restaurant) {
-        throw this.createError('Restaurant not found', 404, 'NotFoundError');
+        throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
       }
       assignedRestaurantId = restaurantId;
     } else {
-      if (role !== 'manager') {
+      if (role !== 'gerente') {
         const restaurants = await this.restaurantRepository.find({}, { limit: 1 });
         if (restaurants.length > 0) {
           assignedRestaurantId = restaurants[0]._id;
         } else {
-          throw this.createError('No restaurant found. Non-manager users must be assigned to a restaurant.', 400, 'ValidationError');
+          throw this.createError('No se encontró restaurante. Los usuarios que no son gerentes deben estar asignados a un restaurante.', 400, 'ValidationError');
         }
       }
     }
@@ -132,7 +132,7 @@ class AuthService extends BaseService {
   async getProfile(userId) {
     const user = await this.repository.findById(userId);
     if (!user) {
-      throw this.createError('User not found', 404, 'NotFoundError');
+      throw this.createError('Usuario no encontrado', 404, 'NotFoundError');
     }
 
     return {
@@ -160,13 +160,13 @@ class AuthService extends BaseService {
     if (allowedUpdates.email) {
       const existingUser = await this.repository.findByEmail(allowedUpdates.email);
       if (existingUser && existingUser._id.toString() !== userId) {
-        throw this.createError('Email already exists', 400, 'DuplicateError');
+        throw this.createError('El correo electrónico ya existe', 400, 'DuplicateError');
       }
     }
 
     const user = await this.repository.findByIdAndUpdate(userId, allowedUpdates);
     if (!user) {
-      throw this.createError('User not found', 404, 'NotFoundError');
+      throw this.createError('Usuario no encontrado', 404, 'NotFoundError');
     }
 
     return {
@@ -251,16 +251,16 @@ class AuthService extends BaseService {
   verifyPermissions(user, requiredRole = null, resourceRestaurantId = null) {
     // Check if user is active
     if (!user.isActive) {
-      throw this.createError('Account is deactivated', 403, 'AuthorizationError');
+      throw this.createError('Cuenta desactivada', 403, 'AuthorizationError');
     }
 
     // Check role permissions
     if (requiredRole && user.role !== requiredRole) {
       // Allow managers to access cashier and waiter resources
-      if (user.role === 'manager' && ['cashier', 'waiter'].includes(requiredRole)) {
+      if (user.role === 'gerente' && ['cajero', 'mesero'].includes(requiredRole)) {
         // Manager can access, continue to restaurant check
       } else {
-        throw this.createError('Insufficient permissions', 403, 'AuthorizationError');
+        throw this.createError('Permisos insuficientes', 403, 'AuthorizationError');
       }
     }
 
@@ -268,12 +268,12 @@ class AuthService extends BaseService {
     if (resourceRestaurantId) {
       // If user doesn't have a restaurant assigned, only allow access if they're a manager
       if (!user.restaurantId) {
-        if (user.role !== 'manager') {
-          throw this.createError('User must be assigned to a restaurant to access this resource', 403, 'AuthorizationError');
+        if (user.role !== 'gerente') {
+          throw this.createError('El usuario debe estar asignado a un restaurante para acceder a este recurso', 403, 'AuthorizationError');
         }
         // Managers without restaurants can access resources (they might be setting up)
       } else if (user.restaurantId.toString() !== resourceRestaurantId.toString()) {
-        throw this.createError('Access denied to this restaurant resource', 403, 'AuthorizationError');
+        throw this.createError('Acceso denegado a este recurso del restaurante', 403, 'AuthorizationError');
       }
     }
 

@@ -51,10 +51,10 @@ export const getMenuItem = async (req, res, next) => {
 export const createMenuItem = async (req, res, next) => {
   try {
     // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -64,7 +64,7 @@ export const createMenuItem = async (req, res, next) => {
 
     res.status(201).json({
       status: 'success',
-      message: 'Menu item created successfully',
+      message: 'Elemento del menú creado exitosamente',
       data: {
         menuItem
       }
@@ -80,10 +80,10 @@ export const createMenuItem = async (req, res, next) => {
 export const updateMenuItem = async (req, res, next) => {
   try {
     // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -92,7 +92,7 @@ export const updateMenuItem = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Menu item updated successfully',
+      message: 'Elemento del menú actualizado exitosamente',
       data: {
         menuItem
       }
@@ -108,10 +108,10 @@ export const updateMenuItem = async (req, res, next) => {
 export const deleteMenuItem = async (req, res, next) => {
   try {
     // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -120,7 +120,7 @@ export const deleteMenuItem = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Menu item deleted successfully'
+      message: 'Elemento del menú eliminado exitosamente'
     });
   } catch (error) {
     next(error);
@@ -133,10 +133,10 @@ export const deleteMenuItem = async (req, res, next) => {
 export const updateMenuItemAvailability = async (req, res, next) => {
   try {
     // Check if user has permission (manager or waiter)
-    if (!['manager', 'waiter'].includes(req.user.role)) {
+    if (!['gerente', 'mesero'].includes(req.user.role)) {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager or Waiter role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente o mesero.'
       });
     }
 
@@ -147,7 +147,7 @@ export const updateMenuItemAvailability = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Menu item availability updated successfully',
+      message: 'Disponibilidad del elemento del menú actualizada exitosamente',
       data: {
         menuItem
       }
