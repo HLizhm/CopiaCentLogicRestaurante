@@ -3,9 +3,10 @@ import { loginSchema } from '../../schemas/login.js';
 import { clearErrors } from '../../contexts/authContext.js';
 import { useSelector, useDispatch } from "react-redux";
 import { login } from '../../hooks/useAuth.js'
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
+import { CustomButton } from '../../componentes/CustomButton/CustomButton.jsx';
 import '../../styles/forms.css'
 import './LoginForm.css';
 
@@ -62,10 +63,7 @@ const LoginForm = () => {
                                 <Field id='password' name='password' type='password' className='input' />
                                 <ErrorMessage component='div' className='error-message' name="password" />
                             </div>
-                            <button type="submit"
-                                className=' button form-submit-button' disabled={isLoading || isAuthenticated}>
-                                <span><strong>Ingresar</strong></span>
-                            </button>
+                            <CustomButton type='submit' text='Ingresar' extraClass='form-submit-button' />
                         </Form>
                     )}
                 </Formik>
@@ -73,11 +71,7 @@ const LoginForm = () => {
                     <div className='divider'>
                         <span className=''>O continue con</span>
                     </div>
-                    <button className='button acount-button' disabled={isLoading || isAuthenticated}>
-                        <img src='/src/assets/icons/google-icon28x28.svg' className='acount-button-img' />
-                        <span className='acount-button-span'>Google</span>
-                    </button>
-                    <Link to="/register">Registrarse</Link>
+                    <CustomButton text='Google' icon='/src/assets/icons/google-icon28x28.svg' extraClass='account-button'/>
                     <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
                 </div>
             </div>
