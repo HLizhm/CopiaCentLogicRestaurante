@@ -11,6 +11,27 @@
     text-align: center;
 }
 
+.user-info {
+    padding: 1em;
+    background: var(--accent-light);
+    border-bottom: 2px solid var(--accent-medium);
+    text-align: center;
+}
+
+.user-name {
+    margin: 0;
+    font-weight: 600;
+    color: var(--accent-color);
+    font-size: 0.9em;
+}
+
+.user-role {
+    margin: 0.25em 0 0 0;
+    font-size: 0.8em;
+    color: var(--accent-strong);
+    text-transform: capitalize;
+}
+
 .section-title {
     color: var(--accent-strong);
 }
@@ -27,6 +48,28 @@
     .side-bar-container{
         font-size: 14px;
     }
+}
+
+.logout-section {
+    margin-top: auto;
+    padding: 1em;
+    border-top: 2px solid var(--accent-medium);
+}
+
+.logout-button {
+    width: 100%;
+    padding: 1em;
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 150ms ease-in-out;
+}
+
+.logout-button:hover {
+    background: var(--accent-strong);
 }
 
 @media (max-width: 600px) {

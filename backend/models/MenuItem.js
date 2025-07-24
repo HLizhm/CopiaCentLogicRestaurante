@@ -38,23 +38,23 @@ import mongoose from 'mongoose';
 const menuItemSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Please add an item name'],
+    required: [true, 'Por favor agregue un nombre de elemento'],
     trim: true,
-    maxlength: [100, 'Name cannot be more than 100 characters']
+    maxlength: [100, 'El nombre no puede tener más de 100 caracteres']
   },
   description: {
     type: String,
-    maxlength: [500, 'Description cannot be more than 500 characters']
+    maxlength: [500, 'La descripción no puede tener más de 500 caracteres']
   },
   price: {
     type: Number,
-    required: [true, 'Please add a price'],
-    min: [0, 'Price cannot be negative']
+    required: [true, 'Por favor agregue un precio'],
+    min: [0, 'El precio no puede ser negativo']
   },
   category: {
     type: String,
-    required: [true, 'Please add a category'],
-    enum: ['appetizer', 'main', 'dessert', 'beverage', 'special']
+    required: [true, 'Por favor agregue una categoría'],
+    enum: ['entrada', 'principal', 'postre', 'bebida', 'especial']
   },
   ingredients: [{
     type: String

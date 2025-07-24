@@ -3,32 +3,32 @@ import mongoose from 'mongoose';
 const tableSchema = new mongoose.Schema({
   number: {
     type: Number,
-    required: [true, 'Table number is required'],
-    min: [1, 'Table number must be positive']
+    required: [true, 'El número de mesa es requerido'],
+    min: [1, 'El número de mesa debe ser positivo']
   },
   capacity: {
     type: Number,
-    required: [true, 'Table capacity is required'],
-    min: [1, 'Table capacity must be at least 1'],
-    max: [20, 'Table capacity cannot exceed 20']
+    required: [true, 'La capacidad de la mesa es requerida'],
+    min: [1, 'La capacidad de la mesa debe ser al menos 1'],
+    max: [20, 'La capacidad de la mesa no puede exceder 20']
   },
   status: {
     type: String,
     enum: {
-      values: ['available', 'occupied', 'reserved', 'maintenance'],
-      message: '{VALUE} is not a valid table status'
+      values: ['disponible', 'ocupada', 'reservada', 'mantenimiento'],
+      message: '{VALUE} no es un estado de mesa válido'
     },
-    default: 'available'
+    default: 'disponible'
   },
   location: {
     type: String,
     trim: true,
-    maxlength: [100, 'Location cannot exceed 100 characters']
+    maxlength: [100, 'La ubicación no puede exceder 100 caracteres']
   },
   restaurantId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Restaurant',
-    required: [true, 'Restaurant ID is required']
+    required: [true, 'El ID del restaurante es requerido']
   },
   currentOrder: {
     type: mongoose.Schema.Types.ObjectId,
@@ -72,33 +72,33 @@ tableSchema.index({ restaurantId: 1, status: 1 });
 
 // Virtual for checking if table is currently reserved
 tableSchema.virtual('isReserved').get(function() {
-  return this.status === 'reserved' && this.reservationTime && this.reservationTime > new Date();
+  return this.status === 'reservada' && this.reservationTime && this.reservationTime > new Date();
 });
 
 // Virtual for checking if reservation is expired
 tableSchema.virtual('isReservationExpired').get(function() {
-  return this.status === 'reserved' && this.reservationTime && this.reservationTime <= new Date();
+  return this.status === 'reservada' && this.reservationTime && this.reservationTime <= new Date();
 });
 
 // Pre-save middleware to validate table status changes
 tableSchema.pre('save', function(next) {
   // If setting to occupied, ensure currentOrder is provided
-  if (this.status === 'occupied' && !this.currentOrder) {
-    return next(new Error('Current order is required when table status is occupied'));
+  if (this.status === 'ocupada' && !this.currentOrder) {
+    return next(new Error('Se requiere una orden actual cuando el estado de la mesa es ocupada'));
   }
   
   // If setting to reserved, ensure reservationTime is provided
-  if (this.status === 'reserved' && !this.reservationTime) {
-    return next(new Error('Reservation time is required when table status is reserved'));
+  if (this.status === 'reservada' && !this.reservationTime) {
+    return next(new Error('Se requiere hora de reserva cuando el estado de la mesa es reservada'));
   }
   
   // Clear currentOrder when not occupied
-  if (this.status !== 'occupied') {
+  if (this.status !== 'ocupada') {
     this.currentOrder = null;
   }
   
   // Clear reservation data when not reserved
-  if (this.status !== 'reserved') {
+  if (this.status !== 'reservada') {
     this.reservationTime = null;
     this.reservationCustomer = {};
   }
@@ -110,7 +110,7 @@ tableSchema.pre('save', function(next) {
 tableSchema.statics.findAvailable = function(restaurantId, capacity = null) {
   const query = {
     restaurantId,
-    status: 'available'
+    status: 'disponible'
   };
   
   if (capacity) {
@@ -149,12 +149,12 @@ tableSchema.statics.getTableSummary = function(restaurantId) {
 
 // Instance method to check if table can be reserved
 tableSchema.methods.canReserve = function() {
-  return this.status === 'available';
+  return this.status === 'disponible';
 };
 
 // Instance method to check if table can be occupied
 tableSchema.methods.canOccupy = function() {
-  return this.status === 'available' || this.status === 'reserved';
+  return this.status === 'disponible' || this.status === 'reservada';
 };
 
 /**
@@ -182,8 +182,8 @@ tableSchema.methods.canOccupy = function() {
  *           description: Maximum seating capacity
  *         status:
  *           type: string
- *           enum: [available, occupied, reserved, maintenance]
- *           default: available
+ *           enum: [disponible, ocupada, reservada, mantenimiento]
+ *           default: disponible
  *           description: Current table status
  *         location:
  *           type: string

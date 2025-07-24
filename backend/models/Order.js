@@ -39,7 +39,7 @@ import mongoose from 'mongoose';
  *                 type: number
  *         status:
  *           type: string
- *           enum: [pending, preparing, ready, served, cancelled]
+ *           enum: [pendiente, preparando, listo, servido, cancelado]
  *         totalAmount:
  *           type: number
  *         isPaid:
@@ -63,12 +63,12 @@ const orderItemSchema = new mongoose.Schema({
   },
   specialInstructions: {
     type: String,
-    maxlength: [200, 'Special instructions cannot be more than 200 characters']
+    maxlength: [200, 'Las instrucciones especiales no pueden tener más de 200 caracteres']
   },
   status: {
     type: String,
-    enum: ['pending', 'preparing', 'ready', 'served'],
-    default: 'pending'
+    enum: ['pendiente', 'preparando', 'listo', 'servido'],
+    default: 'pendiente'
   }
 });
 
@@ -85,7 +85,7 @@ const orderSchema = new mongoose.Schema({
   },
   tableNumber: {
     type: Number,
-    required: [true, 'Please specify a table number']
+    required: [true, 'Por favor especifique un número de mesa']
   },
   waiterId: {
     type: mongoose.Schema.ObjectId,
@@ -95,8 +95,8 @@ const orderSchema = new mongoose.Schema({
   items: [orderItemSchema],
   status: {
     type: String,
-    enum: ['pending', 'preparing', 'ready', 'served', 'cancelled'],
-    default: 'pending'
+    enum: ['pendiente', 'preparando', 'listo', 'servido', 'cancelado'],
+    default: 'pendiente'
   },
   subtotal: {
     type: Number,
@@ -114,8 +114,8 @@ const orderSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ['cash', 'card', 'mobile'],
-    default: 'cash'
+    enum: ['efectivo', 'tarjeta', 'movil'],
+    default: 'efectivo'
   },
   isPaid: {
     type: Boolean,
@@ -126,7 +126,7 @@ const orderSchema = new mongoose.Schema({
   },
   notes: {
     type: String,
-    maxlength: [500, 'Notes cannot be more than 500 characters']
+    maxlength: [500, 'Las notas no pueden tener más de 500 caracteres']
   }
 }, {
   timestamps: true

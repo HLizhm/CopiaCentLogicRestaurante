@@ -73,6 +73,10 @@
 }
 
 .succes-message {
+    color: #16a34a;
+}
+
+.button.form-submit-button:hover {
     color: var(--accent-color);
 }
 

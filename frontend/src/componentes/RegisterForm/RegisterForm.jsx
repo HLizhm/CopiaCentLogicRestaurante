@@ -28,7 +28,7 @@ export const RegisterForm = () => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            navigate(location.state?.from || '/profile')
+            navigate(location.state?.from || '/dashboard')
         }
     }, [isAuthenticated, navigate, location.state])
 

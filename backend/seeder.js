@@ -20,14 +20,14 @@ const restaurants = [
     phone: '+1-555-0123',
     email: 'info@centlogicbistro.com',
     tables: [
-      { number: 1, capacity: 2, status: 'available', location: 'indoor' },
-      { number: 2, capacity: 4, status: 'available', location: 'indoor' },
-      { number: 3, capacity: 6, status: 'available', location: 'indoor' },
-      { number: 4, capacity: 2, status: 'available', location: 'outdoor' },
-      { number: 5, capacity: 4, status: 'available', location: 'outdoor' },
-      { number: 6, capacity: 8, status: 'available', location: 'private' },
-      { number: 7, capacity: 4, status: 'occupied', location: 'indoor' },
-      { number: 8, capacity: 2, status: 'reserved', location: 'indoor' }
+      { number: 1, capacity: 2, status: 'disponible', location: 'indoor' },
+      { number: 2, capacity: 4, status: 'disponible', location: 'indoor' },
+      { number: 3, capacity: 6, status: 'disponible', location: 'indoor' },
+      { number: 4, capacity: 2, status: 'disponible', location: 'outdoor' },
+      { number: 5, capacity: 4, status: 'disponible', location: 'outdoor' },
+      { number: 6, capacity: 8, status: 'disponible', location: 'private' },
+      { number: 7, capacity: 4, status: 'ocupada', location: 'indoor' },
+      { number: 8, capacity: 2, status: 'reservada', location: 'indoor' }
     ],
     settings: {
       currency: 'USD',
@@ -42,7 +42,7 @@ const users = [
     name: 'John Manager',
     email: 'manager@centlogic.com',
     password: 'password123',
-    role: 'manager',
+    role: 'gerente',
     isActive: true,
     profile: {
       firstName: 'John',
@@ -55,7 +55,7 @@ const users = [
     name: 'Sarah Cashier',
     email: 'cashier@centlogic.com',
     password: 'password123',
-    role: 'cashier',
+    role: 'cajero',
     isActive: true,
     profile: {
       firstName: 'Sarah',
@@ -68,7 +68,7 @@ const users = [
     name: 'Mike Waiter',
     email: 'waiter@centlogic.com',
     password: 'password123',
-    role: 'waiter',
+    role: 'mesero',
     isActive: true,
     profile: {
       firstName: 'Mike',
@@ -118,7 +118,7 @@ const menuItems = [
     name: 'Caesar Salad',
     description: 'Fresh romaine lettuce with Caesar dressing, croutons, and parmesan cheese',
     price: 12.99,
-    category: 'appetizer',
+    category: 'entrada',
     ingredients: ['romaine lettuce', 'caesar dressing', 'croutons', 'parmesan cheese'],
     preparationTime: 10,
     isAvailable: true
@@ -127,7 +127,7 @@ const menuItems = [
     name: 'Buffalo Wings',
     description: 'Spicy chicken wings served with celery and blue cheese dip',
     price: 14.99,
-    category: 'appetizer',
+    category: 'entrada',
     ingredients: ['chicken wings', 'buffalo sauce', 'celery', 'blue cheese'],
     preparationTime: 15,
     isAvailable: true
@@ -137,7 +137,7 @@ const menuItems = [
     name: 'Grilled Salmon',
     description: 'Fresh Atlantic salmon grilled to perfection with lemon herbs',
     price: 28.99,
-    category: 'main',
+    category: 'principal',
     ingredients: ['salmon', 'lemon', 'herbs', 'olive oil'],
     preparationTime: 20,
     isAvailable: true
@@ -146,7 +146,7 @@ const menuItems = [
     name: 'Beef Burger',
     description: 'Juicy beef patty with lettuce, tomato, onion, and fries',
     price: 18.99,
-    category: 'main',
+    category: 'principal',
     ingredients: ['beef patty', 'lettuce', 'tomato', 'onion', 'fries'],
     preparationTime: 15,
     isAvailable: true
@@ -155,7 +155,7 @@ const menuItems = [
     name: 'Margherita Pizza',
     description: 'Traditional pizza with tomato sauce, mozzarella, and fresh basil',
     price: 16.99,
-    category: 'main',
+    category: 'principal',
     ingredients: ['pizza dough', 'tomato sauce', 'mozzarella', 'basil'],
     preparationTime: 18,
     isAvailable: true
@@ -165,7 +165,7 @@ const menuItems = [
     name: 'Chocolate Cake',
     description: 'Rich chocolate cake with chocolate frosting',
     price: 8.99,
-    category: 'dessert',
+    category: 'postre',
     ingredients: ['chocolate', 'flour', 'eggs', 'sugar'],
     preparationTime: 5,
     isAvailable: true
@@ -174,7 +174,7 @@ const menuItems = [
     name: 'Tiramisu',
     description: 'Classic Italian dessert with coffee and mascarpone',
     price: 9.99,
-    category: 'dessert',
+    category: 'postre',
     ingredients: ['mascarpone', 'coffee', 'ladyfingers', 'cocoa'],
     preparationTime: 5,
     isAvailable: true
@@ -184,7 +184,7 @@ const menuItems = [
     name: 'Fresh Orange Juice',
     description: 'Freshly squeezed orange juice',
     price: 4.99,
-    category: 'beverage',
+    category: 'bebida',
     ingredients: ['fresh oranges'],
     preparationTime: 2,
     isAvailable: true
@@ -193,7 +193,7 @@ const menuItems = [
     name: 'Cappuccino',
     description: 'Espresso with steamed milk and foam',
     price: 5.99,
-    category: 'beverage',
+    category: 'bebida',
     ingredients: ['espresso', 'milk'],
     preparationTime: 3,
     isAvailable: true
@@ -202,7 +202,7 @@ const menuItems = [
     name: 'House Wine',
     description: 'Our signature red wine',
     price: 8.99,
-    category: 'beverage',
+    category: 'bebida',
     ingredients: ['red wine'],
     preparationTime: 1,
     isAvailable: true
@@ -268,7 +268,7 @@ const importData = async () => {
             specialInstructions: 'Medium well'
           }
         ],
-        status: 'served',
+        status: 'servido',
         isPaid: true,
         orderTime: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
         notes: 'Customer enjoyed the meal'
@@ -295,7 +295,7 @@ const importData = async () => {
             price: 5.99
           }
         ],
-        status: 'ready',
+        status: 'listo',
         isPaid: false,
         orderTime: new Date(Date.now() - 30 * 60 * 1000), // 30 minutes ago
         notes: 'Ready for pickup'
@@ -317,7 +317,7 @@ const importData = async () => {
             price: 8.99
           }
         ],
-        status: 'preparing',
+        status: 'preparando',
         isPaid: false,
         orderTime: new Date(Date.now() - 15 * 60 * 1000), // 15 minutes ago
         notes: 'Pizza in oven'
@@ -334,8 +334,8 @@ const importData = async () => {
         orderId: paidOrder._id,
         restaurantId: createdRestaurant._id,
         amount: paidOrder.total,
-        paymentMethod: 'card',
-        status: 'completed',
+        paymentMethod: 'tarjeta',
+        status: 'completado',
         transactionId: 'txn_' + Date.now(),
         processedBy: cashier._id,
         cardDetails: {
@@ -357,7 +357,7 @@ const importData = async () => {
       {
         number: 9,
         capacity: 6,
-        status: 'maintenance',
+        status: 'mantenimiento',
         location: 'indoor',
         restaurantId: createdRestaurant._id,
         notes: 'Chair needs repair'
@@ -365,7 +365,7 @@ const importData = async () => {
       {
         number: 10,
         capacity: 4,
-        status: 'available',
+        status: 'disponible',
         location: 'outdoor',
         restaurantId: createdRestaurant._id,
         assignedWaiter: waiter._id
