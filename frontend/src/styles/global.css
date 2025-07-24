@@ -3,7 +3,7 @@
 }
 
 :root {
-    --accent-color: #47f36c;
+    --accent-color: #22c55e;
     --accent-strong: hsl(from var(--accent-color) h s l / .8);
     --accent-medium: hsl(from var(--accent-color) h s l / .2);
     --accent-light: hsl(from var(--accent-color) h s l / .05);
