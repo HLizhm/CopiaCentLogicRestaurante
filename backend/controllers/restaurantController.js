@@ -1,8 +1,8 @@
 import RestaurantService from '../services/RestaurantService.js';
 
-// @desc    Get restaurant details with tables and menu
+// @desc    Obtener detalles del restaurante con mesas y menú
 // @route   GET /api/v1/restaurant
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getRestaurant = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -19,9 +19,9 @@ export const getRestaurant = async (req, res, next) => {
   }
 };
 
-// @desc    Update restaurant settings
+// @desc    Actualizar configuración del restaurante
 // @route   PUT /api/v1/restaurant/settings
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const updateRestaurantSettings = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -47,9 +47,9 @@ export const updateRestaurantSettings = async (req, res, next) => {
   }
 };
 
-// @desc    Get restaurant analytics/reports
+// @desc    Obtener análisis/reportes del restaurante
 // @route   GET /api/v1/restaurant/analytics
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const getRestaurantAnalytics = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -74,9 +74,9 @@ export const getRestaurantAnalytics = async (req, res, next) => {
   }
 };
 
-// @desc    Get dashboard data
+// @desc    Obtener datos del dashboard
 // @route   GET /api/v1/restaurant/dashboard
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getDashboard = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;

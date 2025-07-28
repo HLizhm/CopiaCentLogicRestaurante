@@ -1,6 +1,7 @@
 import BaseService from './BaseService.js';
 import OrderRepository from '../repositories/OrderRepository.js';
 import MenuItemRepository from '../repositories/MenuItemRepository.js';
+import IngredientRepository from '../repositories/IngredientRepository.js';
 
 /**
  * Order Service
@@ -10,6 +11,7 @@ class OrderService extends BaseService {
   constructor() {
     super(OrderRepository);
     this.menuItemRepository = MenuItemRepository;
+    this.ingredientRepository = IngredientRepository;
   }
 
   /**
@@ -52,7 +54,7 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Create new order
+   * Create new order with ingredient customization support
    * @param {Object} orderData - Order data
    * @returns {Promise<Object>} Created order
    */
@@ -88,15 +90,76 @@ class OrderService extends BaseService {
           throw this.createError(`Menu item ${menuItem.name} is not available`, 400, 'ValidationError');
         }
 
+        // Calculate base price (use calculated price if ingredients are populated)
+        const basePrice = menuItem.calculatedPrice || menuItem.basePrice || 0;
+        
+        // Process custom ingredients if provided
+        let customIngredients = [];
+        let priceAdjustment = 0;
+
+        if (item.customIngredients && Array.isArray(item.customIngredients)) {
+          for (const customIng of item.customIngredients) {
+            const ingredient = await this.ingredientRepository.findById(customIng.ingredientId);
+            
+            if (!ingredient) {
+              throw this.createError(`Ingredient ${customIng.ingredientId} not found`, 404, 'NotFoundError');
+            }
+
+            if (ingredient.restaurantId.toString() !== restaurantId) {
+              throw this.createError('Ingredient does not belong to this restaurant', 403, 'AuthorizationError');
+            }
+
+            if (!ingredient.isAvailable) {
+              throw this.createError(`Ingredient ${ingredient.name} is not available`, 400, 'ValidationError');
+            }
+
+            // Check stock availability for add/extra actions
+            if (['add', 'extra'].includes(customIng.action)) {
+              const requiredQuantity = customIng.quantity || 1;
+              if (ingredient.stockQuantity < requiredQuantity) {
+                throw this.createError(`Insufficient stock for ${ingredient.name}. Available: ${ingredient.stockQuantity}, Required: ${requiredQuantity}`, 400, 'ValidationError');
+              }
+            }
+
+            // Calculate price adjustment
+            let adjustment = 0;
+            if (customIng.action === 'add' || customIng.action === 'extra') {
+              adjustment = ingredient.basePrice * (customIng.quantity || 1) * 0.5; // 50% markup for additions
+            } else if (customIng.action === 'substitute') {
+              // Check substitute ingredient
+              if (customIng.substituteWith) {
+                const substituteIngredient = await this.ingredientRepository.findById(customIng.substituteWith);
+                if (substituteIngredient && substituteIngredient.isAvailable) {
+                  adjustment = (substituteIngredient.basePrice - ingredient.basePrice) * (customIng.quantity || 1);
+                }
+              }
+            }
+
+            customIngredients.push({
+              ingredient: ingredient._id,
+              action: customIng.action,
+              quantity: customIng.quantity || 1,
+              substituteWith: customIng.substituteWith || null,
+              priceAdjustment: adjustment,
+              notes: customIng.notes || ''
+            });
+
+            priceAdjustment += adjustment;
+          }
+        }
+
         const quantity = parseInt(item.quantity) || 1;
-        const itemTotal = menuItem.price * quantity;
+        const finalPrice = Math.round((basePrice + priceAdjustment) * 100) / 100;
+        const itemTotal = finalPrice * quantity;
         total += itemTotal;
 
         validatedItems.push({
           menuItem: menuItem._id,
           quantity,
-          price: menuItem.price,
-          notes: item.notes || ''
+          basePrice,
+          finalPrice,
+          customIngredients,
+          specialInstructions: item.specialInstructions || ''
         });
       }
 
@@ -111,10 +174,39 @@ class OrderService extends BaseService {
         status: 'pending'
       });
 
+      // Update ingredient stocks for custom additions
+      await this.processIngredientUsage(order.items);
+
       // Populate the created order
-      return await this.repository.findById(order._id, 'waiterId items.menuItem');
+      return await this.repository.findById(order._id, 'waiterId items.menuItem items.customIngredients.ingredient');
     } catch (error) {
       throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Process ingredient usage for an order
+   * @param {Array} orderItems - Order items with custom ingredients
+   * @returns {Promise<void>}
+   */
+  async processIngredientUsage(orderItems) {
+    const ingredientUsage = [];
+
+    for (const item of orderItems) {
+      if (item.customIngredients && item.customIngredients.length > 0) {
+        for (const customIng of item.customIngredients) {
+          if (['add', 'extra'].includes(customIng.action)) {
+            ingredientUsage.push({
+              ingredientId: customIng.ingredient,
+              quantity: -Math.abs(customIng.quantity * item.quantity) // Negative for usage
+            });
+          }
+        }
+      }
+    }
+
+    if (ingredientUsage.length > 0) {
+      await this.ingredientRepository.bulkUpdateStock(ingredientUsage);
     }
   }
 

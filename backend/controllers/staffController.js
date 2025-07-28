@@ -1,8 +1,8 @@
 import StaffService from '../services/StaffService.js';
 
-// @desc    Get all staff members
+// @desc    Obtener todos los miembros del personal
 // @route   GET /api/v1/restaurant/staff
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const getStaff = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -34,9 +34,9 @@ export const getStaff = async (req, res, next) => {
   }
 };
 
-// @desc    Get specific staff member
+// @desc    Obtener miembro específico del personal
 // @route   GET /api/v1/restaurant/staff/:staffId
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const getStaffMember = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -63,9 +63,9 @@ export const getStaffMember = async (req, res, next) => {
   }
 };
 
-// @desc    Create new staff member
+// @desc    Crear nuevo miembro del personal
 // @route   POST /api/v1/restaurant/staff
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const createStaffMember = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -91,9 +91,9 @@ export const createStaffMember = async (req, res, next) => {
   }
 };
 
-// @desc    Update staff member
+// @desc    Actualizar miembro del personal
 // @route   PUT /api/v1/restaurant/staff/:staffId
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const updateStaffMember = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -121,9 +121,9 @@ export const updateStaffMember = async (req, res, next) => {
   }
 };
 
-// @desc    Delete staff member
+// @desc    Eliminar miembro del personal
 // @route   DELETE /api/v1/restaurant/staff/:staffId
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const deleteStaffMember = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -148,9 +148,9 @@ export const deleteStaffMember = async (req, res, next) => {
   }
 };
 
-// @desc    Toggle staff member status
+// @desc    Cambiar estado del miembro del personal
 // @route   PATCH /api/v1/restaurant/staff/:staffId/status
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const updateStaffStatus = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -178,9 +178,9 @@ export const updateStaffStatus = async (req, res, next) => {
   }
 };
 
-// @desc    Get staff schedule
+// @desc    Obtener horario del personal
 // @route   GET /api/v1/restaurant/staff/:staffId/schedule
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const getStaffSchedule = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -207,9 +207,9 @@ export const getStaffSchedule = async (req, res, next) => {
   }
 };
 
-// @desc    Update staff schedule
+// @desc    Actualizar horario del personal
 // @route   PUT /api/v1/restaurant/staff/:staffId/schedule
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const updateStaffSchedule = async (req, res, next) => {
   try {
     // Check if user is manager

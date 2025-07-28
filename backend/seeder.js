@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import Restaurant from './models/Restaurant.js';
 import User from './models/User.js';
 import MenuItem from './models/MenuItem.js';
+import Ingredient from './models/Ingredient.js';
 import Order from './models/Order.js';
 import Payment from './models/Payment.js';
 import Table from './models/Table.js';
@@ -238,14 +239,212 @@ const importData = async () => {
     const waiter = createdUsers.find(u => u.role === 'waiter');
     const cashier = createdUsers.find(u => u.role === 'cashier');
 
+    // Create ingredients with restaurant reference
+    const ingredients = [
+      // Proteins
+      { name: 'Chicken Breast', category: 'protein', basePrice: 8.50, unit: 'piece', stockQuantity: 50, minStockLevel: 10, allergens: [], nutritionalInfo: { calories: 165, protein: 31, carbs: 0, fat: 3.6 } },
+      { name: 'Salmon Fillet', category: 'seafood', basePrice: 12.00, unit: 'piece', stockQuantity: 30, minStockLevel: 5, allergens: ['fish'], nutritionalInfo: { calories: 206, protein: 22, carbs: 0, fat: 12 } },
+      { name: 'Ground Beef', category: 'meat', basePrice: 6.00, unit: 'gram', stockQuantity: 2000, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 250, protein: 17, carbs: 0, fat: 20 } },
+      { name: 'Shrimp', category: 'seafood', basePrice: 0.15, unit: 'gram', stockQuantity: 1000, minStockLevel: 100, allergens: ['shellfish'], nutritionalInfo: { calories: 85, protein: 20, carbs: 0, fat: 1 } },
+      
+      // Vegetables
+      { name: 'Romaine Lettuce', category: 'vegetable', basePrice: 0.02, unit: 'gram', stockQuantity: 3000, minStockLevel: 500, allergens: [], nutritionalInfo: { calories: 8, protein: 0.6, carbs: 1.5, fat: 0.1 } },
+      { name: 'Tomatoes', category: 'vegetable', basePrice: 0.03, unit: 'gram', stockQuantity: 2500, minStockLevel: 300, allergens: [], nutritionalInfo: { calories: 18, protein: 0.9, carbs: 3.9, fat: 0.2 } },
+      { name: 'Red Onions', category: 'vegetable', basePrice: 0.01, unit: 'gram', stockQuantity: 2000, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 40, protein: 1.1, carbs: 9.3, fat: 0.1 } },
+      { name: 'Bell Peppers', category: 'vegetable', basePrice: 0.04, unit: 'gram', stockQuantity: 1500, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 31, protein: 1, carbs: 7, fat: 0.3 } },
+      { name: 'Mushrooms', category: 'vegetable', basePrice: 0.06, unit: 'gram', stockQuantity: 1000, minStockLevel: 100, allergens: [], nutritionalInfo: { calories: 22, protein: 3.1, carbs: 3.3, fat: 0.3 } },
+      { name: 'Avocado', category: 'fruit', basePrice: 2.50, unit: 'piece', stockQuantity: 40, minStockLevel: 8, allergens: [], nutritionalInfo: { calories: 234, protein: 2.9, carbs: 12, fat: 21 } },
+      
+      // Dairy
+      { name: 'Mozzarella Cheese', category: 'dairy', basePrice: 0.08, unit: 'gram', stockQuantity: 1500, minStockLevel: 200, allergens: ['dairy'], nutritionalInfo: { calories: 85, protein: 6.3, carbs: 1, fat: 6.3 } },
+      { name: 'Parmesan Cheese', category: 'dairy', basePrice: 0.12, unit: 'gram', stockQuantity: 800, minStockLevel: 100, allergens: ['dairy'], nutritionalInfo: { calories: 110, protein: 10, carbs: 1, fat: 7.3 } },
+      { name: 'Heavy Cream', category: 'dairy', basePrice: 0.01, unit: 'ml', stockQuantity: 2000, minStockLevel: 300, allergens: ['dairy'], nutritionalInfo: { calories: 52, protein: 0.4, carbs: 0.4, fat: 5.5 } },
+      { name: 'Butter', category: 'dairy', basePrice: 0.03, unit: 'gram', stockQuantity: 1000, minStockLevel: 150, allergens: ['dairy'], nutritionalInfo: { calories: 102, protein: 0.1, carbs: 0, fat: 11.5 } },
+      
+      // Grains & Starches
+      { name: 'Pasta', category: 'grain', basePrice: 0.02, unit: 'gram', stockQuantity: 3000, minStockLevel: 500, allergens: ['gluten'], nutritionalInfo: { calories: 131, protein: 5, carbs: 25, fat: 1.1 } },
+      { name: 'Rice', category: 'grain', basePrice: 0.01, unit: 'gram', stockQuantity: 4000, minStockLevel: 600, allergens: [], nutritionalInfo: { calories: 130, protein: 2.7, carbs: 28, fat: 0.3 } },
+      { name: 'Bread Crumbs', category: 'grain', basePrice: 0.03, unit: 'gram', stockQuantity: 800, minStockLevel: 100, allergens: ['gluten'], nutritionalInfo: { calories: 395, protein: 13, carbs: 72, fat: 5.3 } },
+      
+      // Herbs & Spices
+      { name: 'Basil', category: 'herb', basePrice: 0.10, unit: 'gram', stockQuantity: 200, minStockLevel: 20, allergens: [], nutritionalInfo: { calories: 1, protein: 0.1, carbs: 0.1, fat: 0 } },
+      { name: 'Oregano', category: 'herb', basePrice: 0.08, unit: 'gram', stockQuantity: 150, minStockLevel: 15, allergens: [], nutritionalInfo: { calories: 3, protein: 0.1, carbs: 0.7, fat: 0.1 } },
+      { name: 'Garlic', category: 'spice', basePrice: 0.05, unit: 'gram', stockQuantity: 500, minStockLevel: 50, allergens: [], nutritionalInfo: { calories: 4, protein: 0.2, carbs: 1, fat: 0 } },
+      { name: 'Black Pepper', category: 'spice', basePrice: 0.20, unit: 'gram', stockQuantity: 100, minStockLevel: 10, allergens: [], nutritionalInfo: { calories: 6, protein: 0.2, carbs: 1.5, fat: 0.1 } },
+      { name: 'Salt', category: 'spice', basePrice: 0.01, unit: 'gram', stockQuantity: 1000, minStockLevel: 100, allergens: [], nutritionalInfo: { calories: 0, protein: 0, carbs: 0, fat: 0 } },
+      
+      // Sauces & Oils
+      { name: 'Olive Oil', category: 'oil', basePrice: 0.05, unit: 'ml', stockQuantity: 2000, minStockLevel: 300, allergens: [], nutritionalInfo: { calories: 40, protein: 0, carbs: 0, fat: 4.5 } },
+      { name: 'Balsamic Vinegar', category: 'sauce', basePrice: 0.08, unit: 'ml', stockQuantity: 500, minStockLevel: 50, allergens: [], nutritionalInfo: { calories: 5, protein: 0, carbs: 1, fat: 0 } },
+      { name: 'Caesar Dressing', category: 'sauce', basePrice: 0.06, unit: 'ml', stockQuantity: 800, minStockLevel: 100, allergens: ['dairy', 'eggs'], nutritionalInfo: { calories: 17, protein: 0.4, carbs: 0.5, fat: 1.8 } },
+      { name: 'Marinara Sauce', category: 'sauce', basePrice: 0.03, unit: 'ml', stockQuantity: 1500, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 7, protein: 0.4, carbs: 1.4, fat: 0.2 } },
+      
+      // Nuts & Others
+      { name: 'Pine Nuts', category: 'nuts', basePrice: 0.25, unit: 'gram', stockQuantity: 300, minStockLevel: 30, allergens: ['tree_nuts'], nutritionalInfo: { calories: 31, protein: 1.4, carbs: 0.4, fat: 3.1 } },
+      { name: 'Croutons', category: 'garnish', basePrice: 0.05, unit: 'gram', stockQuantity: 600, minStockLevel: 60, allergens: ['gluten'], nutritionalInfo: { calories: 49, protein: 1.5, carbs: 7.8, fat: 1.6 } },
+      { name: 'Lemon', category: 'fruit', basePrice: 0.50, unit: 'piece', stockQuantity: 50, minStockLevel: 10, allergens: [], nutritionalInfo: { calories: 17, protein: 0.6, carbs: 5.4, fat: 0.2 } }
+    ];
+
+    const ingredientsWithRestaurant = ingredients.map(ingredient => ({
+      ...ingredient,
+      restaurantId: createdRestaurant._id,
+      isAvailable: true,
+      isActive: true
+    }));
+    
+    const createdIngredients = await Ingredient.create(ingredientsWithRestaurant);
+    console.log('🥕 Ingredients created');
+
+    // Create menu items with ingredient composition
+    const enhancedMenuItems = [
+      {
+        name: 'Caesar Salad',
+        description: 'Fresh romaine lettuce with parmesan, croutons, and caesar dressing',
+        basePrice: 5.00,
+        category: 'appetizer',
+        preparationTime: 10,
+        customizationOptions: {
+          allowExtraIngredients: true,
+          allowIngredientRemoval: true,
+          allowIngredientSubstitution: false,
+          maxExtraIngredients: 3,
+          availableToppings: [
+            { 
+              ingredient: createdIngredients.find(i => i.name === 'Chicken Breast')._id, 
+              defaultPrice: 5.00, 
+              isPopular: true 
+            },
+            { 
+              ingredient: createdIngredients.find(i => i.name === 'Avocado')._id, 
+              defaultPrice: 2.50, 
+              isPopular: true 
+            },
+            { 
+              ingredient: createdIngredients.find(i => i.name === 'Shrimp')._id, 
+              defaultPrice: 4.00, 
+              isPopular: false 
+            }
+          ]
+        },
+        ingredients: [
+          { ingredient: createdIngredients.find(i => i.name === 'Romaine Lettuce')._id, quantity: 150, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Parmesan Cheese')._id, quantity: 30, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Croutons')._id, quantity: 25, isOptional: true },
+          { ingredient: createdIngredients.find(i => i.name === 'Caesar Dressing')._id, quantity: 40, isOptional: false }
+        ]
+      },
+      {
+        name: 'Grilled Salmon',
+        description: 'Fresh Atlantic salmon grilled to perfection with herbs',
+        basePrice: 12.00,
+        category: 'main',
+        preparationTime: 20,
+        customizationOptions: {
+          allowExtraIngredients: true,
+          allowIngredientRemoval: true,
+          allowIngredientSubstitution: true,
+          maxExtraIngredients: 5
+        },
+        ingredients: [
+          { ingredient: createdIngredients.find(i => i.name === 'Salmon Fillet')._id, quantity: 1, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Olive Oil')._id, quantity: 15, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Garlic')._id, quantity: 5, isOptional: true },
+          { ingredient: createdIngredients.find(i => i.name === 'Lemon')._id, quantity: 0.5, isOptional: true },
+          { ingredient: createdIngredients.find(i => i.name === 'Salt')._id, quantity: 2, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Black Pepper')._id, quantity: 1, isOptional: false }
+        ]
+      },
+      {
+        name: 'Margherita Pizza',
+        description: 'Classic pizza with tomato sauce, mozzarella, and fresh basil',
+        basePrice: 8.00,
+        category: 'main',
+        preparationTime: 15,
+        customizationOptions: {
+          allowExtraIngredients: true,
+          allowIngredientRemoval: true,
+          allowIngredientSubstitution: false,
+          maxExtraIngredients: 4,
+          availableToppings: [
+            { 
+              ingredient: createdIngredients.find(i => i.name === 'Mushrooms')._id, 
+              defaultPrice: 1.50, 
+              isPopular: true 
+            },
+            { 
+              ingredient: createdIngredients.find(i => i.name === 'Bell Peppers')._id, 
+              defaultPrice: 1.00, 
+              isPopular: true 
+            },
+            { 
+              ingredient: createdIngredients.find(i => i.name === 'Red Onions')._id, 
+              defaultPrice: 0.75, 
+              isPopular: false 
+            },
+            { 
+              ingredient: createdIngredients.find(i => i.name === 'Pine Nuts')._id, 
+              defaultPrice: 2.00, 
+              isPopular: false 
+            }
+          ]
+        },
+        ingredients: [
+          { ingredient: createdIngredients.find(i => i.name === 'Marinara Sauce')._id, quantity: 80, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Mozzarella Cheese')._id, quantity: 120, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Basil')._id, quantity: 5, isOptional: true },
+          { ingredient: createdIngredients.find(i => i.name === 'Tomatoes')._id, quantity: 50, isOptional: true }
+        ]
+      },
+      {
+        name: 'Chicken Pasta',
+        description: 'Tender chicken breast with pasta in creamy sauce',
+        basePrice: 6.00,
+        category: 'main',
+        preparationTime: 18,
+        customizationOptions: {
+          allowExtraIngredients: true,
+          allowIngredientRemoval: true,
+          allowIngredientSubstitution: true,
+          maxExtraIngredients: 3
+        },
+        ingredients: [
+          { ingredient: createdIngredients.find(i => i.name === 'Chicken Breast')._id, quantity: 1, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Pasta')._id, quantity: 120, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Heavy Cream')._id, quantity: 100, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Parmesan Cheese')._id, quantity: 40, isOptional: true },
+          { ingredient: createdIngredients.find(i => i.name === 'Garlic')._id, quantity: 3, isOptional: true }
+        ]
+      },
+      {
+        name: 'Avocado Toast',
+        description: 'Toasted bread topped with fresh avocado and seasonings',
+        basePrice: 3.00,
+        category: 'appetizer',
+        preparationTime: 8,
+        customizationOptions: {
+          allowExtraIngredients: true,
+          allowIngredientRemoval: true,
+          allowIngredientSubstitution: false,
+          maxExtraIngredients: 3
+        },
+        ingredients: [
+          { ingredient: createdIngredients.find(i => i.name === 'Avocado')._id, quantity: 1, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Salt')._id, quantity: 1, isOptional: false },
+          { ingredient: createdIngredients.find(i => i.name === 'Black Pepper')._id, quantity: 0.5, isOptional: true },
+          { ingredient: createdIngredients.find(i => i.name === 'Lemon')._id, quantity: 0.25, isOptional: true }
+        ]
+      }
+    ];
+
     // Create menu items with restaurant reference
-    const menuItemsWithRestaurant = menuItems.map(item => ({
+    // Create menu items with restaurant reference
+    const menuItemsWithRestaurant = enhancedMenuItems.map(item => ({
       ...item,
       restaurantId: createdRestaurant._id
     }));
     
     const createdMenuItems = await MenuItem.create(menuItemsWithRestaurant);
-    console.log('🍽️  Menu items created');
+    console.log('🍽️  Enhanced menu items with ingredients created');
 
     // Create sample orders
     const sampleOrders = [

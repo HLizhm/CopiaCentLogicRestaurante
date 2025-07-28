@@ -1,8 +1,8 @@
 import OrderService from '../services/OrderService.js';
 
-// @desc    Get all orders for restaurant
+// @desc    Obtener todas las órdenes del restaurante
 // @route   GET /api/v1/orders
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getOrders = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -32,9 +32,9 @@ export const getOrders = async (req, res, next) => {
   }
 };
 
-// @desc    Get a specific order
+// @desc    Obtener una orden específica
 // @route   GET /api/v1/orders/:id
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getOrder = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -51,9 +51,9 @@ export const getOrder = async (req, res, next) => {
   }
 };
 
-// @desc    Create new order
+// @desc    Crear nueva orden
 // @route   POST /api/v1/orders
-// @access  Private (Waiter only)
+// @access  Privado (Solo meseros)
 export const createOrder = async (req, res, next) => {
   try {
     // Check if user is waiter
@@ -85,9 +85,9 @@ export const createOrder = async (req, res, next) => {
   }
 };
 
-// @desc    Update order
+// @desc    Actualizar orden
 // @route   PUT /api/v1/orders/:id
-// @access  Private (Waiter only)
+// @access  Privado (Solo meseros)
 export const updateOrder = async (req, res, next) => {
   try {
     // Check if user is waiter
@@ -113,9 +113,9 @@ export const updateOrder = async (req, res, next) => {
   }
 };
 
-// @desc    Cancel order
+// @desc    Cancelar orden
 // @route   DELETE /api/v1/orders/:id
-// @access  Private (Manager and Waiter)
+// @access  Privado (Gerente y meseros)
 export const deleteOrder = async (req, res, next) => {
   try {
     // Check if user has permission
@@ -138,9 +138,9 @@ export const deleteOrder = async (req, res, next) => {
   }
 };
 
-// @desc    Update order status
+// @desc    Actualizar estado de orden
 // @route   PATCH /api/v1/orders/:id/status
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const updateOrderStatus = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -160,9 +160,9 @@ export const updateOrderStatus = async (req, res, next) => {
   }
 };
 
-// @desc    Add item to order
+// @desc    Agregar elemento a la orden
 // @route   POST /api/v1/orders/:id/items
-// @access  Private (Waiter only)
+// @access  Privado (Solo meseros)
 export const addOrderItem = async (req, res, next) => {
   try {
     // Check if user is waiter
@@ -188,9 +188,9 @@ export const addOrderItem = async (req, res, next) => {
   }
 };
 
-// @desc    Update order item
+// @desc    Actualizar elemento de orden
 // @route   PUT /api/v1/orders/:id/items/:itemId
-// @access  Private (Waiter only)
+// @access  Privado (Solo meseros)
 export const updateOrderItem = async (req, res, next) => {
   try {
     // Check if user is waiter
@@ -221,9 +221,9 @@ export const updateOrderItem = async (req, res, next) => {
   }
 };
 
-// @desc    Remove item from order
+// @desc    Eliminar elemento de la orden
 // @route   DELETE /api/v1/orders/:id/items/:itemId
-// @access  Private (Waiter only)
+// @access  Privado (Solo meseros)
 export const removeOrderItem = async (req, res, next) => {
   try {
     // Check if user is waiter
@@ -253,9 +253,9 @@ export const removeOrderItem = async (req, res, next) => {
   }
 };
 
-// @desc    Get orders for a specific table
+// @desc    Obtener órdenes de una mesa específica
 // @route   GET /api/v1/orders/table/:tableId
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getOrdersByTable = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -273,9 +273,9 @@ export const getOrdersByTable = async (req, res, next) => {
   }
 };
 
-// @desc    Get all active orders
+// @desc    Obtener todas las órdenes activas
 // @route   GET /api/v1/orders/active
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getActiveOrders = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;

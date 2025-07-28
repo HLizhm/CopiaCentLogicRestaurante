@@ -1,40 +1,5 @@
 import mongoose from 'mongoose';
 
-/**
- * @swagger
- * components:
- *   schemas:
- *     Restaurant:
- *       type: object
- *       required:
- *         - name
- *         - address
- *         - phone
- *       properties:
- *         id:
- *           type: string
- *           description: The auto-generated id of the restaurant
- *         name:
- *           type: string
- *           description: The restaurant's name
- *         address:
- *           type: string
- *           description: The restaurant's address
- *         phone:
- *           type: string
- *           description: The restaurant's phone number
- *         email:
- *           type: string
- *           description: The restaurant's email
- *         tables:
- *           type: array
- *           items:
- *             $ref: '#/components/schemas/Table'
- *         isActive:
- *           type: boolean
- *           description: Whether the restaurant is active
- */
-
 const tableSchema = new mongoose.Schema({
   number: {
     type: Number,

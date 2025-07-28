@@ -1,8 +1,8 @@
 import PaymentService from '../services/PaymentService.js';
 
-// @desc    Get all payments for restaurant
+// @desc    Obtener todos los pagos del restaurante
 // @route   GET /api/v1/payments
-// @access  Private (Manager and Cashier)
+// @access  Privado (Manager y Cajero)
 export const getPayments = async (req, res, next) => {
   try {
     // Check if user has permission
@@ -41,9 +41,9 @@ export const getPayments = async (req, res, next) => {
   }
 };
 
-// @desc    Get a specific payment
+// @desc    Obtener un pago específico
 // @route   GET /api/v1/payments/:id
-// @access  Private (Manager and Cashier)
+// @access  Privado (Manager y Cajero)
 export const getPayment = async (req, res, next) => {
   try {
     // Check if user has permission
@@ -68,9 +68,9 @@ export const getPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Process a payment
+// @desc    Procesar un pago
 // @route   POST /api/v1/payments/process
-// @access  Private (Cashier only)
+// @access  Privado (Solo cajero)
 export const processPayment = async (req, res, next) => {
   try {
     // Check if user is cashier
@@ -102,9 +102,9 @@ export const processPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Process a refund
+// @desc    Procesar un reembolso
 // @route   POST /api/v1/payments/:id/refund
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const refundPayment = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -136,9 +136,9 @@ export const refundPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Get available payment methods
+// @desc    Obtener métodos de pago disponibles
 // @route   GET /api/v1/payments/methods
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getPaymentMethods = async (req, res, next) => {
   try {
     const methods = await PaymentService.getPaymentMethods();
@@ -154,9 +154,9 @@ export const getPaymentMethods = async (req, res, next) => {
   }
 };
 
-// @desc    Get daily payment summary
+// @desc    Obtener resumen diario de pagos
 // @route   GET /api/v1/payments/daily-summary
-// @access  Private (Manager and Cashier)
+// @access  Privado (Manager y Cajero)
 export const getDailyPaymentSummary = async (req, res, next) => {
   try {
     // Check if user has permission

@@ -24,8 +24,8 @@ RUN adduser -S nodejs -u 1001
 RUN chown -R nodejs:nodejs /app
 USER nodejs
 
-# Expose ports
-EXPOSE 5000
+# Expose ports - PORT will be set by environment variable
+EXPOSE ${PORT:-5000}
 EXPOSE 9229
 
 # Health check

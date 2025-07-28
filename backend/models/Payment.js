@@ -1,49 +1,5 @@
 import mongoose from 'mongoose';
 
-/**
- * @swagger
- * components:
- *   schemas:
- *     Payment:
- *       type: object
- *       required:
- *         - orderId
- *         - amount
- *         - paymentMethod
- *         - restaurantId
- *       properties:
- *         id:
- *           type: string
- *           description: The auto-generated id of the payment
- *         orderId:
- *           type: string
- *           description: Reference to the order
- *         amount:
- *           type: number
- *           description: Payment amount
- *         paymentMethod:
- *           type: string
- *           enum: [efectivo, tarjeta, digital]
- *           description: Payment method used
- *         status:
- *           type: string
- *           enum: [pendiente, completado, fallido, reembolsado]
- *           description: Payment status
- *         transactionId:
- *           type: string
- *           description: External transaction ID (for card/digital payments)
- *         restaurantId:
- *           type: string
- *           description: Reference to the restaurant
- *         processedBy:
- *           type: string
- *           description: ID of staff member who processed the payment
- *         refunds:
- *           type: array
- *           items:
- *             $ref: '#/components/schemas/Refund'
- */
-
 const refundSchema = new mongoose.Schema({
   amount: {
     type: Number,

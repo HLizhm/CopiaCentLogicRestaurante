@@ -1,8 +1,8 @@
 import TableService from '../services/TableService.js';
 
-// @desc    Get all tables for restaurant
+// @desc    Obtener todas las mesas del restaurante
 // @route   GET /api/v1/tables
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getTables = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -26,9 +26,9 @@ export const getTables = async (req, res, next) => {
   }
 };
 
-// @desc    Get a specific table
+// @desc    Obtener una mesa específica
 // @route   GET /api/v1/tables/:id
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getTable = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -45,9 +45,9 @@ export const getTable = async (req, res, next) => {
   }
 };
 
-// @desc    Create new table
+// @desc    Crear nueva mesa
 // @route   POST /api/v1/tables
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const createTable = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -74,9 +74,9 @@ export const createTable = async (req, res, next) => {
   }
 };
 
-// @desc    Update table
+// @desc    Actualizar mesa
 // @route   PUT /api/v1/tables/:id
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const updateTable = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -102,9 +102,9 @@ export const updateTable = async (req, res, next) => {
   }
 };
 
-// @desc    Delete table
+// @desc    Eliminar mesa
 // @route   DELETE /api/v1/tables/:id
-// @access  Private (Manager only)
+// @access  Privado (Solo manager)
 export const deleteTable = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -127,9 +127,9 @@ export const deleteTable = async (req, res, next) => {
   }
 };
 
-// @desc    Update table status
+// @desc    Actualizar estado de mesa
 // @route   PATCH /api/v1/tables/:id/status
-// @access  Private (Waiter and Manager)
+// @access  Privado (Mesero y Manager)
 export const updateTableStatus = async (req, res, next) => {
   try {
     // Check if user has permission (waiter or manager)

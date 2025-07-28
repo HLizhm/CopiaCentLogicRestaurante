@@ -6,6 +6,7 @@ import OrderRepository from './OrderRepository.js';
 import MenuItemRepository from './MenuItemRepository.js';
 import PaymentRepository from './PaymentRepository.js';
 import TableRepository from './TableRepository.js';
+import IngredientRepository from './IngredientRepository.js';
 
 export {
   BaseRepository,
@@ -14,5 +15,6 @@ export {
   OrderRepository,
   MenuItemRepository,
   PaymentRepository,
-  TableRepository
+  TableRepository,
+  IngredientRepository
 };

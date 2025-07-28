@@ -3,8 +3,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
-import swaggerJSDoc from 'swagger-jsdoc';
-import swaggerUi from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 
@@ -16,7 +14,9 @@ import menuRoutes from './routes/menuRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import staffRoutes from './routes/staffRoutes.js';
+import ingredientRoutes from './routes/ingredientRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { setupSwagger } from './docs/swagger.js';
 
 // Load environment variables
 dotenv.config();
@@ -81,51 +81,6 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Swagger configuration
-const swaggerOptions = {
-  definition: {
-    openapi: '3.0.0',
-    info: {
-      title: 'CentLogic Restaurant Management API',
-      version: '1.0.0',
-      description: 'A comprehensive restaurant management SaaS API',
-      contact: {
-        name: 'CentLogic Restaurant Team',
-        email: 'support@centlogicrestaurant.com'
-      }
-    },
-    servers: [
-      {
-        url: `http://localhost:${process.env.PORT || 5000}/api/${process.env.API_VERSION || 'v1'}`,
-        description: 'Development server'
-      }
-    ],
-    components: {
-      securitySchemes: {
-        bearerAuth: {
-          type: 'http',
-          scheme: 'bearer',
-          bearerFormat: 'JWT'
-        }
-      }
-    },
-    security: [
-      {
-        bearerAuth: []
-      }
-    ]
-  },
-  apis: ['./routes/*.js', './models/*.js'] // paths to files containing OpenAPI definitions
-};
-
-const swaggerSpec = swaggerJSDoc(swaggerOptions);
-
-// Swagger UI
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'CentLogic Restaurant API Docs'
-}));
-
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.status(200).json({
@@ -145,6 +100,15 @@ app.use(`/api/${apiVersion}/menu`, menuRoutes);
 app.use(`/api/${apiVersion}/orders`, orderRoutes);
 app.use(`/api/${apiVersion}/payments`, paymentRoutes);
 app.use(`/api/${apiVersion}/staff`, staffRoutes);
+app.use(`/api/${apiVersion}/restaurants/:restaurantId/ingredients`, ingredientRoutes);
+
+// Define PORT before using it
+const PORT = process.env.PORT || 5000;
+
+// Configurar Swagger - Solo en desarrollo o si está explícitamente habilitado
+if (process.env.NODE_ENV === 'development' || process.env.ENABLE_SWAGGER === 'true') {
+  setupSwagger(app, PORT);
+}
 
 // Handle undefined routes
 app.use('*', (req, res) => {
@@ -157,11 +121,8 @@ app.use('*', (req, res) => {
 // Error handling middleware
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📚 API Documentation available at http://localhost:${PORT}/api-docs`);
   console.log(`🏥 Health check at http://localhost:${PORT}/health`);
 });
 

@@ -1,9 +1,9 @@
 import { validationResult } from 'express-validator';
 import AuthService from '../services/AuthService.js';
 
-// @desc    Register user
+// @desc    Registrar usuario
 // @route   POST /api/v1/auth/register
-// @access  Public
+// @access  Público
 export const register = async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -27,9 +27,9 @@ export const register = async (req, res, next) => {
   }
 };
 
-// @desc    Login user
+// @desc    Iniciar sesión
 // @route   POST /api/v1/auth/login
-// @access  Public
+// @access  Público
 export const login = async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -53,9 +53,9 @@ export const login = async (req, res, next) => {
   }
 };
 
-// @desc    Get current logged in user
+// @desc    Obtener usuario actual logueado
 // @route   GET /api/v1/auth/me
-// @access  Private
+// @access  Privado
 export const getMe = async (req, res, next) => {
   try {
     const user = await AuthService.getProfile(req.user.id);
@@ -71,9 +71,9 @@ export const getMe = async (req, res, next) => {
   }
 };
 
-// @desc    Update user profile
+// @desc    Actualizar perfil de usuario
 // @route   PUT /api/v1/auth/me
-// @access  Private
+// @access  Privado
 export const updateProfile = async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -99,9 +99,9 @@ export const updateProfile = async (req, res, next) => {
   }
 };
 
-// @desc    Change password
+// @desc    Cambiar contraseña
 // @route   PUT /api/v1/auth/password
-// @access  Private
+// @access  Privado
 export const changePassword = async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -125,11 +125,11 @@ export const changePassword = async (req, res, next) => {
   }
 };
 
-// @desc    Log user out / clear cookie
+// @desc    Cerrar sesión de usuario
 // @route   POST /api/v1/auth/logout
-// @access  Private
-//TODO Logout functionality may vary based on how sessions are managed
-// For example, if using JWT, you might just need to clear the token from the client
+// @access  Privado
+//TODO La funcionalidad de logout puede variar según como se manejen las sesiones
+// Por ejemplo, si se usa JWT, solo necesitas limpiar el token del cliente
 export const logout = async (req, res, next) => {
   try {
     res.status(200).json({

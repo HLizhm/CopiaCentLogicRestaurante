@@ -1,50 +1,35 @@
 import mongoose from 'mongoose';
 
-/**
- * @swagger
- * components:
- *   schemas:
- *     Order:
- *       type: object
- *       required:
- *         - tableNumber
- *         - items
- *         - status
- *       properties:
- *         id:
- *           type: string
- *           description: The auto-generated id of the order
- *         orderNumber:
- *           type: string
- *           description: The order number
- *         tableNumber:
- *           type: number
- *           description: The table number
- *         waiterId:
- *           type: string
- *           description: The waiter assigned to this order
- *         items:
- *           type: array
- *           items:
- *             type: object
- *             properties:
- *               menuItem:
- *                 type: string
- *                 description: Menu item ID
- *               quantity:
- *                 type: number
- *               specialInstructions:
- *                 type: string
- *               price:
- *                 type: number
- *         status:
- *           type: string
- *           enum: [pendiente, preparando, listo, servido, cancelado]
- *         totalAmount:
- *           type: number
- *         isPaid:
- *           type: boolean
- */
+// Esquema para modificaciones personalizadas de ingredientes en elementos de orden
+const customIngredientSchema = new mongoose.Schema({
+  ingredient: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'Ingredient',
+    required: true
+  },
+  action: {
+    type: String,
+    enum: ['add', 'remove', 'substitute', 'extra'],
+    required: true
+  },
+  quantity: {
+    type: Number,
+    min: 0,
+    default: 1
+  },
+  substituteWith: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'Ingredient'
+  },
+  priceAdjustment: {
+    type: Number,
+    default: 0
+  },
+  notes: {
+    type: String,
+    maxlength: [100, 'Las notas no pueden tener más de 100 caracteres']
+  }
+});
 
 const orderItemSchema = new mongoose.Schema({
   menuItem: {
@@ -57,10 +42,15 @@ const orderItemSchema = new mongoose.Schema({
     required: true,
     min: 1
   },
-  price: {
+  basePrice: {
     type: Number,
     required: true
   },
+  finalPrice: {
+    type: Number,
+    required: true
+  },
+  customIngredients: [customIngredientSchema],
   specialInstructions: {
     type: String,
     maxlength: [200, 'Las instrucciones especiales no pueden tener más de 200 caracteres']
@@ -85,7 +75,7 @@ const orderSchema = new mongoose.Schema({
   },
   tableNumber: {
     type: Number,
-    required: [true, 'Por favor especifique un número de mesa']
+    required: [true, 'Por favor especifica un número de mesa']
   },
   waiterId: {
     type: mongoose.Schema.ObjectId,
@@ -144,7 +134,7 @@ orderSchema.pre('save', async function(next) {
 // Calculate totals before saving
 orderSchema.pre('save', function(next) {
   this.subtotal = this.items.reduce((total, item) => {
-    return total + (item.price * item.quantity);
+    return total + (item.finalPrice * item.quantity);
   }, 0);
   
   this.tax = this.subtotal * 0.1; // 10% tax rate (should come from restaurant settings)
@@ -152,5 +142,18 @@ orderSchema.pre('save', function(next) {
   
   next();
 });
+
+// Method to calculate item price with customizations
+orderSchema.methods.calculateItemPrice = function(basePrice, customIngredients = []) {
+  let priceAdjustment = 0;
+  
+  customIngredients.forEach(custom => {
+    if (custom.priceAdjustment) {
+      priceAdjustment += custom.priceAdjustment * custom.quantity;
+    }
+  });
+  
+  return Math.round((basePrice + priceAdjustment) * 100) / 100;
+};
 
 export default mongoose.model('Order', orderSchema);

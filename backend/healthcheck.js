@@ -2,7 +2,7 @@ import http from 'http';
 
 const options = {
   host: 'localhost',
-  port: 5000,
+  port: process.env.PORT || 5000,
   path: '/health',
   timeout: 2000,
   method: 'GET'

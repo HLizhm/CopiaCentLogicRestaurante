@@ -1,8 +1,8 @@
 import MenuService from '../services/MenuService.js';
 
-// @desc    Get all menu items for restaurant
+// @desc    Obtener todos los elementos del menú para el restaurante
 // @route   GET /api/v1/menu
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getMenuItems = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -26,9 +26,9 @@ export const getMenuItems = async (req, res, next) => {
   }
 };
 
-// @desc    Get a specific menu item
+// @desc    Obtener un elemento específico del menú
 // @route   GET /api/v1/menu/:id
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getMenuItem = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -45,9 +45,9 @@ export const getMenuItem = async (req, res, next) => {
   }
 };
 
-// @desc    Create new menu item
+// @desc    Crear nuevo elemento del menú
 // @route   POST /api/v1/menu
-// @access  Private (Manager only)
+// @access  Privado (Solo gerente)
 export const createMenuItem = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -74,9 +74,9 @@ export const createMenuItem = async (req, res, next) => {
   }
 };
 
-// @desc    Update menu item
+// @desc    Actualizar elemento del menú
 // @route   PUT /api/v1/menu/:id
-// @access  Private (Manager only)
+// @access  Privado (Solo gerente)
 export const updateMenuItem = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -102,9 +102,9 @@ export const updateMenuItem = async (req, res, next) => {
   }
 };
 
-// @desc    Delete menu item
+// @desc    Eliminar elemento del menú
 // @route   DELETE /api/v1/menu/:id
-// @access  Private (Manager only)
+// @access  Privado (Solo gerente)
 export const deleteMenuItem = async (req, res, next) => {
   try {
     // Check if user is manager
@@ -157,9 +157,9 @@ export const updateMenuItemAvailability = async (req, res, next) => {
   }
 };
 
-// @desc    Get menu categories
+// @desc    Obtener categorías del menú
 // @route   GET /api/v1/menu/categories
-// @access  Private (All staff)
+// @access  Privado (Todo el personal)
 export const getMenuCategories = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
