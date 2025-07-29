@@ -12,36 +12,36 @@ const tableSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['available', 'occupied', 'reserved', 'maintenance'],
-    default: 'available'
+    enum: ['disponible', 'ocupada', 'reservada', 'mantenimiento'],
+    default: 'disponible'
   },
   location: {
     type: String,
-    enum: ['indoor', 'outdoor', 'private'],
-    default: 'indoor'
+    enum: ['interior', 'exterior', 'privado'],
+    default: 'interior'
   }
 });
 
 const restaurantSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Please add a restaurant name'],
+    required: [true, 'Por favor agregue un nombre de restaurante'],
     trim: true,
-    maxlength: [100, 'Name cannot be more than 100 characters']
+    maxlength: [100, 'El nombre no puede tener más de 100 caracteres']
   },
   address: {
     type: String,
-    required: [true, 'Please add an address']
+    required: [true, 'Por favor agregue una dirección']
   },
   phone: {
     type: String,
-    required: [true, 'Please add a phone number']
+    required: [true, 'Por favor agregue un número de teléfono']
   },
   email: {
     type: String,
     match: [
       /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-      'Please add a valid email'
+      'Por favor agregue un correo electrónico válido'
     ]
   },
   tables: [tableSchema],

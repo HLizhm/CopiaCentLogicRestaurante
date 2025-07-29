@@ -23,7 +23,7 @@ class RestaurantRepository extends BaseRepository {
    * Update table status
    * @param {String} restaurantId - Restaurant ID
    * @param {String} tableId - Table ID
-   * @param {String} status - New status (available, occupied, reserved)
+   * @param {String} status - New status (disponible, ocupada, reservada)
    * @returns {Promise<Object|null>} Updated restaurant or null
    */
   async updateTableStatus(restaurantId, tableId, status) {
@@ -58,7 +58,7 @@ class RestaurantRepository extends BaseRepository {
     const restaurant = await this.model.findById(restaurantId);
     if (!restaurant) return [];
     
-    return restaurant.tables.filter(table => table.status === 'available');
+    return restaurant.tables.filter(table => table.status === 'disponible');
   }
 
   /**
@@ -70,7 +70,7 @@ class RestaurantRepository extends BaseRepository {
     const restaurant = await this.model.findById(restaurantId);
     if (!restaurant) return 0;
     
-    return restaurant.tables.filter(table => table.status === 'occupied').length;
+    return restaurant.tables.filter(table => table.status === 'ocupada').length;
   }
 
   /**

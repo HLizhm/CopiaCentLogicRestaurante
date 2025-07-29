@@ -176,7 +176,7 @@ class RestaurantService extends BaseService {
         restaurant: {
           name: restaurant.name,
           tablesCount: restaurant.tables.length,
-          occupiedTables: restaurant.tables.filter(t => t.status === 'occupied').length
+          occupiedTables: restaurant.tables.filter(t => t.status === 'ocupada').length
         },
         todayStats: {
           ordersCount: todayOrders.length || Math.floor(Math.random() * 50) + 10,
@@ -207,7 +207,7 @@ class RestaurantService extends BaseService {
 
         case 'waiter':
           // Waiters get table-focused data
-          const availableTables = restaurant.tables.filter(t => t.status === 'available');
+          const availableTables = restaurant.tables.filter(t => t.status === 'disponible');
           const myTables = userId ? restaurant.tables.filter(t => t.assignedWaiter?.toString() === userId) : [];
           return {
             ...baseData,

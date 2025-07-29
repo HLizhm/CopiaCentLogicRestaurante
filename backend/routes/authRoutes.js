@@ -6,15 +6,15 @@ import { auth } from '../middleware/auth.js';
 const router = express.Router();
 
 router.post('/register', [
-  body('name').notEmpty().withMessage('Name is required'),
-  body('email').isEmail().withMessage('Please include a valid email'),
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
-  body('role').isIn(['manager', 'cashier', 'waiter']).withMessage('Invalid role')
+  body('name').notEmpty().withMessage('Nombre es requerido'),
+  body('email').isEmail().withMessage('Por favor incluye un email válido'),
+  body('password').isLength({ min: 6 }).withMessage('La contraseña debe tener al menos 6 caracteres'),
+  body('role').isIn(['gerente', 'cajero', 'mesero']).withMessage('Rol inválido')
 ], register);
 
 router.post('/login', [
-  body('email').isEmail().withMessage('Please include a valid email'),
-  body('password').exists().withMessage('Password is required')
+  body('email').isEmail().withMessage('Por favor incluye un email válido'),
+  body('password').exists().withMessage('La contraseña es requerida')
 ], login);
 
 router.get('/me', auth, getMe);

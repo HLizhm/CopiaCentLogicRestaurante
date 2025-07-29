@@ -9,7 +9,7 @@ const customIngredientSchema = new mongoose.Schema({
   },
   action: {
     type: String,
-    enum: ['add', 'remove', 'substitute', 'extra'],
+    enum: ['agregar', 'quitar', 'sustituir', 'extra'],
     required: true
   },
   quantity: {

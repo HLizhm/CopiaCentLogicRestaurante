@@ -110,8 +110,8 @@ class TableService extends BaseService {
     try {
       const table = await this.getTableById(tableId, restaurantId);
       
-      // Don't allow deletion of occupied tables
-      if (table.status === 'occupied') {
+      // Don't allow deletion of ocupada tables
+      if (table.status === 'ocupada') {
         throw this.createError('Cannot delete occupied table', 400, 'ValidationError');
       }
 
@@ -190,10 +190,10 @@ class TableService extends BaseService {
    */
   validateStatusTransition(currentStatus, newStatus) {
     const validTransitions = {
-      'available': ['occupied', 'reserved', 'maintenance'],
-      'occupied': ['available'],
-      'reserved': ['available', 'occupied'],
-      'maintenance': ['available']
+      'disponible': ['ocupada', 'reservada', 'mantenimiento'],
+      'ocupada': ['disponible'],
+      'reservada': ['disponible', 'ocupada'],
+      'mantenimiento': ['disponible']
     };
 
     if (!validTransitions[currentStatus]?.includes(newStatus)) {

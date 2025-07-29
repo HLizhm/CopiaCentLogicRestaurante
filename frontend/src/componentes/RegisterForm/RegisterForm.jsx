@@ -12,9 +12,9 @@ import './RegisterForm.css';
 import '../../styles/forms.css'
 
 const roles = [
-    { value: 'manager', label: 'Administrador' },
-    { value: 'cashier', label: 'Cajero' },
-    { value: 'waiter', label: 'Mesero' },
+    { value: 'gerente', label: 'Administrador' },
+    { value: 'cajero', label: 'Cajero' },
+    { value: 'mesero', label: 'Mesero' },
 ];
 
 export const RegisterForm = () => {

@@ -12,11 +12,11 @@ const DashboardRouter = () => {
   }
 
   switch (user?.role) {
-    case 'manager':
+    case 'gerente':
       return <ManagerDashboard />;
-    case 'waiter':
+    case 'mesero':
       return <WaiterDashboard />;
-    case 'cashier':
+    case 'cajero':
       return <CashierDashboard />;
     default:
       return <Navigate to="/" replace />;

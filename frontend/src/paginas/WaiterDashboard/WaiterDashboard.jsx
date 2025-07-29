@@ -83,7 +83,7 @@ const WaiterDashboard = () => {
           />
           <DashboardCard
             title="Mis Mesas Activas"
-            value={waiterData?.myTables?.filter(t => t.status === 'occupied').length || 0}
+            value={waiterData?.myTables?.filter(t => t.status === 'ocupada').length || 0}
             subtitle="Mesas bajo mi responsabilidad"
           />
           <DashboardCard
@@ -106,12 +106,12 @@ const WaiterDashboard = () => {
                     <div key={table._id} className={`table-card ${table.status}`}>
                       <div className="table-number">Mesa {table.number}</div>
                       <div className="table-status-badge">
-                        {table.status === 'occupied' ? 'Ocupada' : 'Disponible'}
+                        {table.status === 'ocupada' ? 'Ocupada' : 'Disponible'}
                       </div>
                       <div className="table-capacity">{table.capacity} personas</div>
                       <div className="table-actions">
                         <button className="table-action-btn">Ver Orden</button>
-                        {table.status === 'occupied' && (
+                        {table.status === 'ocupada' && (
                           <button className="table-action-btn primary">Atender</button>
                         )}
                       </div>

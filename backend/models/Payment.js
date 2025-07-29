@@ -49,7 +49,6 @@ const paymentSchema = new mongoose.Schema({
   },
   transactionId: {
     type: String,
-    // Required for card and digital payments
     required: function() {
       return this.paymentMethod !== 'efectivo';
     }
@@ -88,12 +87,10 @@ const paymentSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Index for efficient querying
 paymentSchema.index({ restaurantId: 1, createdAt: -1 });
 paymentSchema.index({ orderId: 1 });
 paymentSchema.index({ status: 1 });
 
-// Calculate total refunded amount
 paymentSchema.pre('save', function(next) {
   if (this.refunds && this.refunds.length > 0) {
     this.totalRefunded = this.refunds.reduce((total, refund) => total + refund.amount, 0);

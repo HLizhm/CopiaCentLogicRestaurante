@@ -15,8 +15,8 @@ const ingredientSchema = new mongoose.Schema({
     type: String,
     required: true,
     enum: [
-      'protein', 'vegetable', 'fruit', 'grain', 'dairy', 'spice', 'sauce', 
-      'oil', 'nuts', 'seafood', 'meat', 'herb', 'beverage', 'garnish'
+      'proteina', 'verdura', 'fruta', 'grano', 'lacteo', 'especia', 'salsa', 
+      'aceite', 'frutos_secos', 'mariscos', 'carne', 'hierba', 'bebida', 'guarnicion'
     ]
   },
   basePrice: {
@@ -27,13 +27,13 @@ const ingredientSchema = new mongoose.Schema({
   unit: {
     type: String,
     required: true,
-    enum: ['gram', 'kg', 'piece', 'ml', 'liter', 'cup', 'tablespoon', 'teaspoon', 'slice']
+    enum: ['gramo', 'kg', 'pieza', 'ml', 'litro', 'taza', 'cucharada', 'cucharadita', 'rebanada']
   },
   allergens: [{
     type: String,
     enum: [
-      'gluten', 'dairy', 'eggs', 'fish', 'shellfish', 'tree_nuts', 
-      'peanuts', 'soy', 'sesame', 'mustard', 'celery', 'lupin'
+      'gluten', 'lacteo', 'huevos', 'pescado', 'mariscos', 'frutos_secos', 
+      'cacahuetes', 'soja', 'sesamo', 'mostaza', 'apio', 'lupino'
     ]
   }],
   nutritionalInfo: {

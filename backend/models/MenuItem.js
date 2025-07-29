@@ -107,7 +107,6 @@ const menuItemSchema = new mongoose.Schema({
   toObject: { virtuals: true }
 });
 
-// Virtual for calculated price based on ingredients
 menuItemSchema.virtual('calculatedPrice').get(function() {
   if (!this.ingredients || this.ingredients.length === 0) {
     return this.basePrice;
@@ -120,11 +119,9 @@ menuItemSchema.virtual('calculatedPrice').get(function() {
     return total;
   }, 0);
   
-  // Add markup (30% over ingredient cost + base price)
   return Math.round((this.basePrice + ingredientCost * 1.3) * 100) / 100;
 });
 
-// Virtual for allergens from ingredients
 menuItemSchema.virtual('allergens').get(function() {
   if (!this.ingredients || this.ingredients.length === 0) {
     return [];
@@ -140,7 +137,6 @@ menuItemSchema.virtual('allergens').get(function() {
   return Array.from(allergens);
 });
 
-// Virtual for nutritional info from ingredients
 menuItemSchema.virtual('nutritionalInfo').get(function() {
   if (!this.ingredients || this.ingredients.length === 0) {
     return { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 };
@@ -149,7 +145,7 @@ menuItemSchema.virtual('nutritionalInfo').get(function() {
   return this.ingredients.reduce((total, item) => {
     if (item.ingredient && item.ingredient.nutritionalInfo) {
       const nutrition = item.ingredient.nutritionalInfo;
-      const multiplier = item.quantity / 100; // Assuming nutrition per 100g
+      const multiplier = item.quantity / 100; 
       
       return {
         calories: total.calories + (nutrition.calories * multiplier || 0),
@@ -164,7 +160,6 @@ menuItemSchema.virtual('nutritionalInfo').get(function() {
   }, { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 });
 });
 
-// Check if menu item can be prepared (all required ingredients available)
 menuItemSchema.virtual('canBePrepared').get(function() {
   if (!this.ingredients || this.ingredients.length === 0) {
     return this.isAvailable;
@@ -179,13 +174,10 @@ menuItemSchema.virtual('canBePrepared').get(function() {
   });
 });
 
-// Index for performance
 menuItemSchema.index({ restaurantId: 1, category: 1 });
 menuItemSchema.index({ restaurantId: 1, isAvailable: 1 });
 
-// Pre-save middleware to update availability
 menuItemSchema.pre('save', function(next) {
-  // Auto-disable if required ingredients are not available
   if (this.ingredients && this.ingredients.length > 0) {
     const requiredIngredientsAvailable = this.ingredients.every(item => {
       if (item.isOptional) return true;

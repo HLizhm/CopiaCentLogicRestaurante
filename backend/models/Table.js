@@ -22,8 +22,12 @@ const tableSchema = new mongoose.Schema({
   },
   location: {
     type: String,
-    trim: true,
-    maxlength: [100, 'La ubicación no puede exceder 100 caracteres']
+    enum: {
+      values: ['interior', 'exterior', 'privado'],
+      message: '{VALUE} no es una ubicación válida'
+    },
+    default: 'interior',
+    trim: true
   },
   restaurantId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -82,22 +86,22 @@ tableSchema.virtual('isReservationExpired').get(function() {
 
 // Pre-save middleware to validate table status changes
 tableSchema.pre('save', function(next) {
-  // If setting to occupied, ensure currentOrder is provided
+  // If setting to ocupada, ensure currentOrder is provided
   if (this.status === 'ocupada' && !this.currentOrder) {
     return next(new Error('Se requiere una orden actual cuando el estado de la mesa es ocupada'));
   }
   
-  // If setting to reserved, ensure reservationTime is provided
+  // If setting to reservada, ensure reservationTime is provided
   if (this.status === 'reservada' && !this.reservationTime) {
     return next(new Error('Se requiere hora de reserva cuando el estado de la mesa es reservada'));
   }
   
-  // Clear currentOrder when not occupied
+  // Clear currentOrder when not ocupada
   if (this.status !== 'ocupada') {
     this.currentOrder = null;
   }
   
-  // Clear reservation data when not reserved
+  // Clear reservation data when not reservada
   if (this.status !== 'reservada') {
     this.reservationTime = null;
     this.reservationCustomer = {};
@@ -106,7 +110,7 @@ tableSchema.pre('save', function(next) {
   next();
 });
 
-// Static method to find available tables
+// Static method to find disponible tables
 tableSchema.statics.findAvailable = function(restaurantId, capacity = null) {
   const query = {
     restaurantId,
@@ -147,12 +151,12 @@ tableSchema.statics.getTableSummary = function(restaurantId) {
   ]);
 };
 
-// Instance method to check if table can be reserved
+// Instance method to check if table can be reservada
 tableSchema.methods.canReserve = function() {
   return this.status === 'disponible';
 };
 
-// Instance method to check if table can be occupied
+// Instance method to check if table can be ocupada
 tableSchema.methods.canOccupy = function() {
   return this.status === 'disponible' || this.status === 'reservada';
 };

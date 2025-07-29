@@ -16,7 +16,7 @@ const getSideBarSections = (userRole) => {
   ];
 
   const roleSections = {
-    manager: [
+    gerente: [
       {
         title: 'Gestión',
         links: [
@@ -34,7 +34,7 @@ const getSideBarSections = (userRole) => {
         ],
       },
     ],
-    waiter: [
+    mesero: [
       {
         title: 'Mesero',
         links: [
@@ -45,7 +45,7 @@ const getSideBarSections = (userRole) => {
         ],
       },
     ],
-    cashier: [
+    cajero: [
       {
         title: 'Caja',
         links: [
@@ -65,7 +65,7 @@ const SideBar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
-  const userRole = user?.role || 'waiter';
+  const userRole = user?.role || 'mesero';
   const sideBarSections = getSideBarSections(userRole);
 
   const handleLogout = () => {
@@ -79,7 +79,7 @@ const SideBar = () => {
       {user && (
         <div className='user-info'>
           <p className='user-name'>{user.name}</p>
-          <p className='user-role'>{userRole === 'manager' ? 'Gerente' : userRole === 'waiter' ? 'Mesero' : userRole === 'cashier' ? 'Cajero' : userRole.charAt(0).toUpperCase() + userRole.slice(1)}</p>
+          <p className='user-role'>{userRole === 'gerente' ? 'Gerente' : userRole === 'mesero' ? 'Mesero' : userRole === 'cajero' ? 'Cajero' : userRole.charAt(0).toUpperCase() + userRole.slice(1)}</p>
         </div>
       )}
       {sideBarSections.map(section => (

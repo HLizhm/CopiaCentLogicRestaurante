@@ -90,35 +90,35 @@ class TableRepository extends BaseRepository {
   }
 
   /**
-   * Set table as occupied with order
+   * Set table as ocupada with order
    * @param {string} tableId - Table ID
    * @param {string} orderId - Order ID
    * @returns {Promise<Object>} Updated table
    */
   async setOccupied(tableId, orderId) {
     try {
-      return await this.updateStatus(tableId, 'occupied', { 
+      return await this.updateStatus(tableId, 'ocupada', { 
         currentOrder: orderId 
       });
     } catch (error) {
-      throw new Error(`Failed to set table as occupied: ${error.message}`);
+      throw new Error(`Failed to set table as ocupada: ${error.message}`);
     }
   }
 
   /**
-   * Set table as available (clear current order and reservation)
+   * Set table as disponible (clear current order and reservation)
    * @param {string} tableId - Table ID
    * @returns {Promise<Object>} Updated table
    */
   async setAvailable(tableId) {
     try {
-      return await this.updateStatus(tableId, 'available', {
+      return await this.updateStatus(tableId, 'disponible', {
         currentOrder: null,
         reservationTime: null,
         reservationCustomer: {}
       });
     } catch (error) {
-      throw new Error(`Failed to set table as available: ${error.message}`);
+      throw new Error(`Failed to set table as disponible: ${error.message}`);
     }
   }
 
@@ -131,7 +131,7 @@ class TableRepository extends BaseRepository {
    */
   async createReservation(tableId, reservationTime, customerInfo) {
     try {
-      return await this.updateStatus(tableId, 'reserved', {
+      return await this.updateStatus(tableId, 'reservada', {
         reservationTime,
         reservationCustomer: customerInfo
       });
@@ -149,7 +149,7 @@ class TableRepository extends BaseRepository {
     try {
       return await this.model.find({
         restaurantId,
-        status: 'reserved',
+        status: 'reservada',
         reservationTime: { $lte: new Date() }
       });
     } catch (error) {
@@ -158,7 +158,7 @@ class TableRepository extends BaseRepository {
   }
 
   /**
-   * Clean up expired reservations (set to available)
+   * Clean up expired reservations (set to disponible)
    * @param {string} restaurantId - Restaurant ID
    * @returns {Promise<Object>} Update result
    */
@@ -167,12 +167,12 @@ class TableRepository extends BaseRepository {
       return await this.model.updateMany(
         {
           restaurantId,
-          status: 'reserved',
+          status: 'reservada',
           reservationTime: { $lte: new Date() }
         },
         {
           $set: {
-            status: 'available',
+            status: 'disponible',
             reservationTime: null,
             reservationCustomer: {}
           }
