@@ -4,7 +4,7 @@ import { fetchDashboard } from '../../stores/dashboardStore';
 import DashboardLayout from '../../componentes/DashboardLayout/DashboardLayout';
 import DashboardCard from '../../componentes/DashboardCard/DashboardCard';
 import Chart from '../../componentes/Chart/Chart';
-import { LoadingSpinner } from '../../componentes/LoadingSpinner/LoadingSpinner';
+import { LoadingScreen } from '../../componentes/LoadingScreen/LoadingScreen';
 import './ManagerDashboard.css';
 
 const ManagerDashboard = () => {
@@ -23,7 +23,7 @@ const ManagerDashboard = () => {
     return (
       <DashboardLayout title="Panel del Gerente">
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-          <LoadingSpinner />
+          <LoadingScreen />
         </div>
       </DashboardLayout>
     );

@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { LoadingScreen } from "../componentes/LoadingScreen/LoadingScreen";
-import { isTokenExpired } from "../utils/auth";
+import { isTokenExpired } from "../utils/tokenUtils.js";
 import { useEffect, useState } from "react";
 import { useLocation, Navigate, Outlet } from 'react-router-dom';
 

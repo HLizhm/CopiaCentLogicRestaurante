@@ -1,22 +1,36 @@
-.input {
-    border-radius: .5em;
+.form-input-field {
+    border-radius: 10px;
     color: var(--text-color);
-    border: .1em solid var(--accent-color);
+    border: 1px solid var(--color-accent);
     background-color: var(--background);
     min-width: 100%;
     font-size: 1rem;
-    padding: .5em;
+    padding: .5em 2em;
+    box-shadow: 0 6px 5px var(--color-accent);
 }
 
-.input:hover {
-    box-shadow: .5em .8em 1em var(--accent-light);
+.form-input-field::placeholder {
+    text-transform: uppercase;
+    font-family: "Bungee", sans-serif;
+    font-size: .7rem;
 }
 
-.input:focus {
-    outline: .15em solid var(--accent-color);
+.form-input-field:focus {
+    outline: 1px solid var(--color-accent);
 }
 
-.input-label {
-    color: var(--text-color);
-    opacity: .7;
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    width: 80%;
+    position: relative;
+}
+
+.input-wrapper svg {
+    stroke: var(--text-color);
+    position: absolute;
+    margin-left: 8px;
+    z-index: 1000;
+    width: 20px;
+    height: 20px;
 }

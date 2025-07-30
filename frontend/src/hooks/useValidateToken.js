@@ -1,4 +1,4 @@
-import { isTokenExpired } from "../utils/auth";
+import { isTokenExpired } from "../utils/tokenUtils.js";
 import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../contexts/authContext.js";

@@ -3,7 +3,7 @@
     flex-direction: column;
     padding: .5em;
     width: 12em;
-    height: fit-content;
+    height: 100dvh;
     border: 2px solid var(--color-accent-light);
 }
 

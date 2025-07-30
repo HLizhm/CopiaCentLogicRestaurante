@@ -1,4 +1,4 @@
-import { Formik, Form, Field, ErrorMessage } from 'formik';
+import { Formik, Form, ErrorMessage } from 'formik';
 import { useSelector, useDispatch } from 'react-redux';
 import { clearErrors } from '../../contexts/authContext.js';
 import { register } from '../../hooks/useAuth.js';
@@ -8,6 +8,10 @@ import { useEffect } from 'react';
 
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
 import { CustomButton } from '../CustomButton/CustomButton.jsx';
+import { FormInput } from '../Inputs/FormInput.jsx';
+import { FaRegUser, FaPencilAlt } from 'react-icons/fa';
+import { FiLock } from 'react-icons/fi';
+import { CiMail } from 'react-icons/ci';
 import './RegisterForm.css';
 import '../../styles/forms.css'
 
@@ -55,41 +59,66 @@ export const RegisterForm = () => {
                     onSubmit={handleSubmit}
 
                 >
-                    {({ }) => (
-                        <Form className='form'>
-                            <h2 className='form-title'>CentLogic Restaurant</h2>
-                            <div className='top-container'>
-                                {isLoading && <LoadingSpinner size='small' />}
-                                {(Array.isArray(error) && !isLoading) &&
-                                    <ul className='errors-list'>
-                                        {error.map((error, index) => <li className='error-message' key={index}>{error}</li>)}
-                                    </ul>}
-                                {(!Array.isArray(error) && !isLoading) && <span className='error-message'>{error}</span>}
-                                {(isAuthenticated && !isLoading) && <span className='succes-message'>¡Registro exitoso!</span>}
-                            </div>
-                            <h3 className='form-subtitle'>Registrarse</h3>
-                            <div className='form-group'>
-                                <label htmlFor='role' className='input-label'>Ingrese su rol: </label>
-                                <Field id='role' className='input' name='role' as='select'>
-                                    <option value='' key='select-disabled' disabled></option>
-                                    {roles.map((role, index) => (
-                                        <option key={'select-'+ index} value={role.value}>{role.label}</option>
-                                    ))}
-                                </Field>
-                                <ErrorMessage component='div' className='error-message' name='role' />
-                                <label htmlFor='name' className='input-label'>Ingrese su nombre: </label>
-                                <Field id='name' className='input' name='name'/>
-                                <ErrorMessage component='div' className='error-message' name='name' />
-                                <label htmlFor='email' className='input-label'>Ingrese su correo electrónico: </label>
-                                <Field id='email' className='input' name='email' type='email' autoComplete='email' />
-                                <ErrorMessage component='div' className='error-message' name='email' />
-                                <label htmlFor='password' className='input-label'>Ingrese su contraseña: </label>
-                                <Field id='password' className='input' name='password' type='password' />
-                                <ErrorMessage component='div' className='error-message' name='password' />
-                            </div>
-                            <CustomButton text='Ingresar' type='submit' extraClass='form-submit-button' />
-                        </Form>
-                    )}
+                    {({ handleChange, handleBlur }) => {
+
+                        const handleFieldChange = (e) => {
+                            handleChange(e);
+                            dispatch(clearErrors());
+                        }
+
+                        return (
+                            <Form className='form'>
+                                <h2 className='form-title'>¡BIENVENIDO!</h2>
+                                <h5>Cree su cuenta</h5>
+                                <div className='top-container'>
+                                    {isLoading && <LoadingSpinner size='small' />}
+
+                                    {(Array.isArray(error) && !isLoading) ?
+                                        <ul className='errors-list'>
+                                            {error.map((error, index) => <li className='error-message' key={index}>{error}</li>)}
+                                        </ul> : <span className='error-message'>{error}</span>}
+
+                                    <ErrorMessage component='div' className='error-message' name="role" />
+                                    <ErrorMessage component='div' className='error-message' name="name" />
+                                    <ErrorMessage component='div' className='error-message' name="email" />
+                                    <ErrorMessage component='div' className='error-message' name="password" />
+
+                                    {(isAuthenticated && !isLoading) && <span className='succes-message'>¡Registro exitoso!</span>}
+                                </div>
+                                <div className='form-group'>
+                                    <FormInput
+                                        icon={<FaRegUser />}
+                                        name="role"
+                                        type="select"
+                                        options={roles}
+                                        onChange={handleFieldChange}
+                                    />
+                                    <FormInput
+                                        name="name"
+                                        icon={<FaPencilAlt />}
+                                        type="text"
+                                        placeholder="NOMBRE"
+                                        onChange={handleFieldChange}
+                                    />
+                                    <FormInput
+                                        name="password"
+                                        type="password"
+                                        icon={<FiLock />}
+                                        placeholder="CONTRASEÑA"
+                                        onChange={handleFieldChange}
+                                    />
+                                    <FormInput
+                                        name="email"
+                                        type="email"
+                                        icon={<CiMail />}
+                                        placeholder="CORREO ELECTRÓNICO"
+                                        onChange={handleFieldChange}
+                                    />
+                                </div>
+                                <CustomButton text='Ingresar' type='submit' extraClass='form-submit-button' disabled={error} />
+                            </Form>
+                        )
+                    }}
                 </Formik>
                 <div className='form-footer'>
                     <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>

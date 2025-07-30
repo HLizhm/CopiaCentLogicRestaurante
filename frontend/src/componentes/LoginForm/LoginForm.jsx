@@ -1,4 +1,4 @@
-import { Formik, Form, Field, ErrorMessage } from 'formik';
+import { Formik, Form, ErrorMessage } from 'formik';
 import { loginSchema } from '../../schemas/login.js';
 import { clearErrors } from '../../contexts/authContext.js';
 import { useSelector, useDispatch } from "react-redux";
@@ -7,6 +7,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { LoadingSpinner } from '../LoadingSpinner/LoadingSpinner.jsx';
 import { CustomButton } from '../../componentes/CustomButton/CustomButton.jsx';
+import { FormInput } from '../Inputs/FormInput.jsx';
+import { CiMail } from "react-icons/ci";
+import { FiLock } from "react-icons/fi";
 import '../../styles/forms.css'
 import './LoginForm.css';
 
@@ -42,37 +45,54 @@ const LoginForm = () => {
                     }}
                     onSubmit={handleSubmit} >
 
-                    {({ }) => (
-                        <Form className='form'>
-                            <h2 className='form-title'>CentLogic Restaurant</h2>
-                            <div className='top-container'>
-                                {isLoading ? <LoadingSpinner size={'small'} /> : null}
-                                {(Array.isArray(error) && !isLoading) &&
-                                    <ul className='errors-list'>
-                                        {error.map((err, index) => <li className='error-message' key={index}>{err}</li>)}
-                                    </ul>}
-                                {(!Array.isArray(error) && !isLoading) && <span className='error-message'>{error}</span>}
-                                {(isAuthenticated && !isLoading) && <span className='succes-message'>¡Inicio de sesión exitoso!</span>}
-                            </div>
-                            <h3 className='form-subtitle'>Iniciar sesión</h3>
-                            <div className='form-group'>
-                                <label htmlFor='email' className='input-label'>Ingrese su correo electrónico:</label>
-                                <Field id='email' name='email' type='email' className='input' autoComplete='email' />
-                                <ErrorMessage component='div' className='error-message' name="email" />
-                                <label htmlFor='password' className='input-label'>Ingrese su contraseña:</label>
-                                <Field id='password' name='password' type='password' className='input' />
-                                <ErrorMessage component='div' className='error-message' name="password" />
-                            </div>
-                            <CustomButton type='submit' text='Ingresar' extraClass='form-submit-button' />
-                        </Form>
-                    )}
+                    {({ handleChange }) => {
+
+                        const handleFieldChange = (e) => {
+                            handleChange(e);
+                            dispatch(clearErrors());
+                        }
+
+                        return (
+                            <Form className='form'>
+                                <h2 className='form-title'>¡BIENVENIDO DE NUEVO!</h2>
+                                <h5>INGRESA A TU CUENTA</h5>
+                                <div className='top-container'>
+                                    {isLoading ? <LoadingSpinner size={'small'} /> : null}
+                                    {(Array.isArray(error) && !isLoading) ?
+                                        <ul className='errors-list'>
+                                            {error.map((err, index) => <li className='error-message' key={index}>{err}</li>)}
+                                        </ul> : null}
+                                    {(!Array.isArray(error) && !isLoading) ? <span className='error-message'>{error}</span> : null}
+                                    {(isAuthenticated && !isLoading) && <span className='succes-message'>¡Inicio de sesión exitoso!</span>}
+                                    <ErrorMessage component='div' className='error-message' name="email" />
+                                    <ErrorMessage component='div' className='error-message' name="password" />
+                                </div>
+                                <div className='form-group'>
+                                    <FormInput 
+                                    placeholder="CORREO ELECTRÓNICO"
+                                    name="email"
+                                    type="email"
+                                    icon={<CiMail />}
+                                    onChange={handleFieldChange}
+                                    />
+                                    <FormInput 
+                                    placeholder="CONTRASEÑA"
+                                    name="password"
+                                    type="password"
+                                    icon={<FiLock />}
+                                    onChange={handleFieldChange}
+                                    />
+                                </div>
+                                <CustomButton type='submit' text='Ingresar' extraClass='form-submit-button' disabled={error} />
+                            </Form>
+                        );
+                    }}
                 </Formik>
                 <div className='form-footer'>
-                    <div className='divider'>
-                        <span className=''>O continue con</span>
-                    </div>
-                    <CustomButton text='Google' icon='/src/assets/icons/google-icon28x28.svg' extraClass='account-button'/>
+                    <span className=''>continuar con</span>
+                    <CustomButton icon='/src/assets/icons/google-icon28x28.svg' extraClass='account-button' />
                     <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
+                    <span className='bottom-title'>CentLogicRestaurant</span>
                 </div>
             </div>
         </div>

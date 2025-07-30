@@ -16,7 +16,6 @@ const AppRouter = () => {
     useValidateToken();
     return (
         <>
-            <Navbar />
             <Router>
                 <Routes>
                     <Route path='/login' element={<LoginPage />} />

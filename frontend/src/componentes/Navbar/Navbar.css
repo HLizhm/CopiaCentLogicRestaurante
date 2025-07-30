@@ -3,30 +3,31 @@
     top: 0;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     width: 100%;
-    padding: .5em 1em;
+    padding: 1em;
     background-color: var(--background);
     box-shadow: 0 0 10px var(--color-accent-medium);
     z-index: 1000;
 }
 
-.header__nav {
-    width: 100%;
-}
 
 .header__span {
     color: var(--color-accent);
     font-weight: 700;
 }
 
-.nav__ul {
+.nav__ul, .wrapper__ul {
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
     margin: 0;
     padding: 0;
     list-style-type: none;
-    gap: 15px;
+    gap: 20px;
+}
+
+.nav__ul {
+    justify-content: flex-end;
+    align-items: center;
 }
 
 .nav__link {
@@ -39,4 +40,67 @@
 
 .nav__button {
     width: fit-content;
+}
+
+.header__wrapper {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100dvh;
+    width: 22em;
+    padding: 1em 0 0 1em;
+    background-color: #fff;
+    box-shadow: 0 -10px 15px var(--color-accent-medium);
+}
+
+.header__wrapper.opened {
+    display: inline-block;
+}
+
+.wrapper__ul {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 2em;
+}
+
+
+.toggle-button {
+    background-color: #fff;
+    border-radius: 0;
+    transition: 150ms;
+}
+
+.toggle-button:hover {
+    background-color: var(--color-accent-light);
+}
+
+.header__wrapper .toggle-button {
+    margin-bottom: 2em;
+}
+
+.toggle-button img {
+    position: relative;
+    margin: 0;
+}
+
+@media (max-width: 800px) {
+    .header__nav {
+        display: none;
+    }
+}
+
+@media (min-width: 801px) {
+    .header__wrapper {
+        display: none;
+    }
+
+    .header__wrapper.opened {
+        display: none;
+    }
+
+    .header .toggle-button {
+        display: none;
+    }
 }

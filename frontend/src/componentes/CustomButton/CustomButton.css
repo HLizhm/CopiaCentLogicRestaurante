@@ -2,12 +2,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    align-items: center;
-    font-size: 1rem;
     border: none;
-    border-radius: 20px;
+    border-radius: 10px;
     cursor: pointer;
-    padding: .8em;
     position: relative;
     overflow: hidden;
     color: #fff;
@@ -23,7 +20,8 @@
 
 .button__span {
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: bolder;
+    font-family: "Inter", sans-serif;
 }
 
 .button:hover {

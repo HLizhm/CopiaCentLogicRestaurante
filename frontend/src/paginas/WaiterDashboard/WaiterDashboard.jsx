@@ -64,9 +64,9 @@ const WaiterDashboard = () => {
           ))}
         </div>
         <div className="search-container">
-          <input 
-            type="text" 
-            placeholder="Buscar mesa..." 
+          <input
+            type="text"
+            placeholder="Buscar mesa..."
             className="search-input"
           />
           <img src="/src/assets/icons/search28x28.svg" alt="Search" className="search-icon" />
@@ -148,50 +148,51 @@ const WaiterDashboard = () => {
                 </button>
               </div>
             </DashboardCard>
-
-            <DashboardCard title="Estado del Restaurante">
-              <div className="restaurant-stats">
-                <div className="stat-item">
-                  <span className="stat-label">Ocupación Total</span>
-                  <span className="stat-value">{restaurant.occupiedTables}/{restaurant.tablesCount}</span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-label">Porcentaje</span>
-                  <span className="stat-value">
-                    {Math.round((restaurant.occupiedTables / restaurant.tablesCount) * 100)}%
-                  </span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-label">Órdenes Hoy</span>
-                  <span className="stat-value">{todayStats.ordersCount}</span>
-                </div>
-              </div>
-            </DashboardCard>
           </div>
         </div>
       </div>
 
       {/* Available Tables Section */}
       <div className="dashboard-section">
-        <DashboardCard title="Mesas Disponibles para Asignar">
-          <div className="available-tables-grid">
-            {waiterData?.availableTables && waiterData.availableTables.length > 0 ? (
-              waiterData.availableTables.map((table) => (
-                <div key={table._id} className="available-table-card">
-                  <div className="table-info">
-                    <span className="table-number">Mesa {table.number}</span>
-                    <span className="table-capacity">{table.capacity} personas</span>
+        <div className="dashboard-grid tables-main">
+          <DashboardCard title="Mesas Disponibles para Asignar">
+            <div className="available-tables-grid">
+              {waiterData?.availableTables && waiterData.availableTables.length > 0 ? (
+                waiterData.availableTables.map((table) => (
+                  <div key={table._id} className="available-table-card">
+                    <div className="table-info">
+                      <span className="table-number">Mesa {table.number}</span>
+                      <span className="table-capacity">{table.capacity} personas</span>
+                    </div>
+                    <button className="assign-button">Asignar</button>
                   </div>
-                  <button className="assign-button">Asignar</button>
+                ))
+              ) : (
+                <div className="empty-state">
+                  <p>No hay mesas disponibles en este momento</p>
                 </div>
-              ))
-            ) : (
-              <div className="empty-state">
-                <p>No hay mesas disponibles en este momento</p>
+              )}
+            </div>
+          </DashboardCard>
+          <DashboardCard title="Estado del Restaurante">
+            <div className="restaurant-stats">
+              <div className="stat-item">
+                <span className="stat-label">Ocupación Total</span>
+                <span className="stat-value">{restaurant.occupiedTables}/{restaurant.tablesCount}</span>
               </div>
-            )}
-          </div>
-        </DashboardCard>
+              <div className="stat-item">
+                <span className="stat-label">Porcentaje</span>
+                <span className="stat-value">
+                  {Math.round((restaurant.occupiedTables / restaurant.tablesCount) * 100)}%
+                </span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">Órdenes Hoy</span>
+                <span className="stat-value">{todayStats.ordersCount}</span>
+              </div>
+            </div>
+          </DashboardCard>
+        </div>
       </div>
     </DashboardLayout>
   );

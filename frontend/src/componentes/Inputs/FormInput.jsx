@@ -1,34 +1,59 @@
-import { useDispatch } from 'react-redux';
-import { clearErrors } from '../../contexts/authContext';
+import { Field } from 'formik';
+import React from 'react';
+import { FaEye, FaEyeSlash} from 'react-icons/fa';
+import { useState } from 'react';
 import './FormInput.css';
 
-export const FormInput = ({ field, type = 'text', label = '', name = '', options=[], autoComplete='', ...props}) => {
+export const FormInput = ({name, type = "text", icon, options, ...rest}) => {
+    const [pwrdVisible, setPswrdVisible] = useState(false);
 
-    const dispatch = useDispatch();
+    function handleClick() {
+        setPswrdVisible(prev => !prev);
+    }
 
-    if (type === 'text' || type === 'password' || type === 'email') {
+    let eyeIcon = null;
+    let currentType = type;
+    const eyeIconStyles = {right: '10px', cursor: 'pointer'};
+
+    if (type === 'password') {
+        if (pwrdVisible) {
+            eyeIcon = <FaEye style={eyeIconStyles} onClick={handleClick} />
+            currentType = 'text'
+        } else {
+            eyeIcon = <FaEyeSlash style={eyeIconStyles} onClick={handleClick} />
+            currentType = 'password'
+        }
+    }
+
+    if (type !== 'select') {
         return (
-        <>
-            {label && <label htmlFor={name} className='input-label'>{label}</label>}
-            <input {...field} {...props} key={name} id={name} className='input' type={type} name={name} autoComplete={autoComplete} onChange={(e) => {
-                field.onChange(e);
-                dispatch(clearErrors())}} />
-        </>
-        )
-    } else if (type === 'select') {
-        return (
-            <>
-                {label && <label htmlFor={name} className='input-label'>{label}</label>}
-                <select {...field} {...props} key={name} id={name} className='input' name={name} onChange={(e) => {
-                field.onChange(e);
-                dispatch(clearErrors())}}>
-                    <option key='empty-option' value={''} disabled></option>
-                    {options.map(option => (
-                        <option key={option.value} value={option.value} >{option.label}</option>
-                    ))}
-                </select>
-            </>
+            <div className='input-wrapper'>
+                {icon}
+                <Field
+                id={name}
+                name={name}
+                type={currentType}
+                className="form-input-field"
+                {...rest}
+                />
+                {eyeIcon}
+            </div>
         )
     }
-    return null;
+    else {
+        return (
+            <div className='input-wrapper'>
+                {icon}
+                <Field
+                id={name}
+                name={name}
+                as='select'
+                className="form-input-field"
+                {...rest}
+                >
+                    {options.map((option, index) => <option value={option.value} key={'option-'+index}>{option.label}</option>)}
+                </Field>
+            </div>
+        )
+    }
 }
