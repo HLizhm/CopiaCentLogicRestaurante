@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux';
 import { LoadingScreen } from "../componentes/LoadingScreen/LoadingScreen";
 import { isTokenExpired } from "../utils/tokenUtils.js";
+import { Navbar } from '../componentes/Navbar/Navbar.jsx';
 import { useEffect, useState } from "react";
 import { useLocation, Navigate, Outlet } from 'react-router-dom';
 
@@ -20,14 +21,17 @@ const ProtectedRoute = () => {
     }, [isAuthenticated, token]);
 
     if (loading) {
-        return <LoadingScreen />
+        return <LoadingScreen />;
     }
 
     if (isAuthenticated && !isTokenExpired(token)) {
-        return <Outlet />;
+        return <>
+            <Navbar />
+            <Outlet />
+        </>;
     }
     
-    return <Navigate to='/login' replace state={{ from: location.pathname }} />
+    return <Navigate to='/auth' replace state={{ from: location.pathname }} />
 }
 
 export default ProtectedRoute;

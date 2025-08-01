@@ -10,6 +10,7 @@
   background: transparent;
   color: var(--color-accent-strong);
   cursor: pointer;
+  font-weight: 700;
   border-radius: 4px;
   transition: all 0.2s ease;
 }
@@ -17,7 +18,7 @@
 .view-button.active,
 .view-button:hover {
   background: var(--color-accent);
-  color: white;
+  color: var(--color-secondary);
 }
 
 .waiter-stats {
@@ -77,7 +78,7 @@
 }
 
 .table-capacity {
-  color: var(--text-color);
+  color: var(--color-secondary);
   margin-bottom: 1em;
 }
 
@@ -160,12 +161,12 @@
 }
 
 .stat-label {
-  color: var(--text-color);
+  color: var(--color-secondary);
 }
 
 .stat-value {
   font-weight: 600;
-  color: var(--text-color);
+  color: var(--color-secondary);
 }
 
 .available-tables-grid {

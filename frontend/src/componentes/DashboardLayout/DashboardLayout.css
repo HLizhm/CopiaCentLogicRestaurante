@@ -1,6 +1,6 @@
 .dashboard-container {
   display: flex;
-  height: 100dvh;
+  overflow: hidden;
   background-color: var(--background);
 }
 
@@ -79,7 +79,7 @@
 }
 
 .search-input::placeholder {
-  color: var(--text-color);
+  color: var(--color-secondary);
 }
 
 .search-icon {

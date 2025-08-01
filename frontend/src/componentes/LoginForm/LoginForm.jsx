@@ -10,6 +10,7 @@ import { CustomButton } from '../../componentes/CustomButton/CustomButton.jsx';
 import { FormInput } from '../Inputs/FormInput.jsx';
 import { CiMail } from "react-icons/ci";
 import { FiLock } from "react-icons/fi";
+import { FcGoogle } from 'react-icons/fc';
 import '../../styles/forms.css'
 import './LoginForm.css';
 
@@ -26,7 +27,7 @@ const LoginForm = () => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            navigate(location.state?.from || '/dashboard');
+            navigate(location.state?.from || '/principal-page');
         }
     }, [isAuthenticated, navigate, location.state])
 
@@ -35,7 +36,7 @@ const LoginForm = () => {
     }
 
     return (
-        <div className='form-page-container'>
+        <div className='form-page-container login-form'>
             <div className='form-container'>
                 <Formik
                     validationSchema={loginSchema}
@@ -68,19 +69,21 @@ const LoginForm = () => {
                                     <ErrorMessage component='div' className='error-message' name="password" />
                                 </div>
                                 <div className='form-group'>
-                                    <FormInput 
-                                    placeholder="CORREO ELECTRÓNICO"
-                                    name="email"
-                                    type="email"
-                                    icon={<CiMail />}
-                                    onChange={handleFieldChange}
+                                    <FormInput
+                                        placeholder="CORREO ELECTRÓNICO"
+                                        name="email"
+                                        type="email"
+                                        id="login-email"
+                                        icon={<CiMail />}
+                                        onChange={handleFieldChange}
                                     />
-                                    <FormInput 
-                                    placeholder="CONTRASEÑA"
-                                    name="password"
-                                    type="password"
-                                    icon={<FiLock />}
-                                    onChange={handleFieldChange}
+                                    <FormInput
+                                        placeholder="CONTRASEÑA"
+                                        name="password"
+                                        id="login-password"
+                                        type="password"
+                                        icon={<FiLock />}
+                                        onChange={handleFieldChange}
                                     />
                                 </div>
                                 <CustomButton type='submit' text='Ingresar' extraClass='form-submit-button' disabled={error} />
@@ -90,7 +93,7 @@ const LoginForm = () => {
                 </Formik>
                 <div className='form-footer'>
                     <span className=''>continuar con</span>
-                    <CustomButton icon='/src/assets/icons/google-icon28x28.svg' extraClass='account-button' />
+                    <CustomButton icon={<FcGoogle />} extraClass='account-button' />
                     <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
                     <span className='bottom-title'>CentLogicRestaurant</span>
                 </div>

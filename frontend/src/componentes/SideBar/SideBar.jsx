@@ -1,16 +1,32 @@
-import { useSelector, useDispatch } from 'react-redux';
-import { logout } from '../../contexts/authContext.js';
-import { clearDashboard } from '../../stores/dashboardStore';
-import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { CustomLink } from '../CustomLink/CustomLink';
+import {
+  MdDomain,
+  MdPersonalVideo,
+  MdOutlineManageSearch,
+  MdOutlineEdit,
+  MdAirplay,
+  MdOutlinePaid,
+} from 'react-icons/md';
+import {
+  TbAlertCircle,
+  TbChartInfographic,
+  TbReportMoney,
+  TbReportSearch,
+} from 'react-icons/tb';
+import { FaBook, FaMoneyBill } from 'react-icons/fa';
+import { FaGear } from 'react-icons/fa6';
+import { 
+  HiOutlineBookOpen,
+  HiScissors,
+} from 'react-icons/hi';
 import './SideBar.css'
 
 const getSideBarSections = (userRole) => {
   const commonSections = [
     {
-      title: 'Navegación',
       links: [
-        { id: 'dashboard', text: 'Panel Principal', icon: 'src/assets/icons/settings28x28.svg'},
+        { id: 'principal-page', text: 'Página Principal', icon: <MdDomain />, href:'/principal-page' },
       ],
     },
   ];
@@ -18,41 +34,37 @@ const getSideBarSections = (userRole) => {
   const roleSections = {
     gerente: [
       {
-        title: 'Gestión',
         links: [
-          { id: 'analytics', text: 'Análisis', icon: 'src/assets/icons/cash-count28x28.svg'},
-          { id: 'staff', text: 'Personal', icon: 'src/assets/icons/settings28x28.svg'},
-          { id: 'restaurant-settings', text: 'Configuración', icon: 'src/assets/icons/settings28x28.svg'},
+          { id: 'analytics', text: 'Análisis', icon: <TbChartInfographic />, href: '#'},
+          { id: 'staff', text: 'Personal', icon: <MdPersonalVideo />, href:'#' },
+          { id: 'restaurant-settings', text: 'Configuración', icon: <FaGear />, href:'#' },
         ],
       },
       {
-        title: 'Operaciones',
         links: [
-          { id: 'orders-management', text: 'Gestión de Órdenes', icon: 'src/assets/icons/notes28x28.svg'},
-          { id: 'menu-management', text: 'Gestión de Menú', icon: 'src/assets/icons/search28x28.svg'},
-          { id: 'reports', text: 'Reportes', icon: 'src/assets/icons/history28x28.svg'},
+          { id: 'orders-management', text: 'Gestión de Órdenes', icon: <MdOutlineManageSearch />, href:'#' },
+          { id: 'menu-management', text: 'Gestión de Menú', icon: <FaBook />, href:'#' },
+          { id: 'reports', text: 'Reportes', icon: <TbReportMoney />, href:'#' },
         ],
       },
     ],
     mesero: [
       {
-        title: 'Mesero',
         links: [
-          { id: 'take-order', text: 'Tomar Orden', icon: 'src/assets/icons/notes28x28.svg'},
-          { id: 'active-orders', text: 'Órdenes Activas', icon: 'src/assets/icons/search28x28.svg'},
-          { id: 'my-tables', text: 'Mis Mesas', icon: 'src/assets/icons/settings28x28.svg'},
-          { id: 'orders-historial', text: 'Historial de Pedidos', icon: 'src/assets/icons/history28x28.svg'},
+          { id: 'take-order', text: 'Tomar Orden', icon: <MdOutlineEdit />, href:'#' },
+          { id: 'active-orders', text: 'Órdenes Activas', icon: <TbAlertCircle />, href:'#' },
+          { id: 'my-tables', text: 'Mis Mesas', icon: <MdAirplay />, href:'#' },
+          { id: 'orders-historial', text: 'Historial de Pedidos', icon: <HiOutlineBookOpen />, href:'#' },
         ],
       },
     ],
     cajero: [
       {
-        title: 'Caja',
         links: [
-          { id: 'billing', text: 'Facturación', icon: 'src/assets/icons/notes28x28.svg'},
-          { id: 'payments', text: 'Pagos', icon: 'src/assets/icons/cash-count28x28.svg'},
-          { id: 'cash-count', text: 'Corte de Caja', icon: 'src/assets/icons/cash-count28x28.svg'},
-          { id: 'daily-reports', text: 'Reportes Diarios', icon: 'src/assets/icons/history28x28.svg'},
+          { id: 'billing', text: 'Facturación', icon: <FaMoneyBill />, href:'#' },
+          { id: 'payments', text: 'Pagos', icon: <MdOutlinePaid />, href:'#' },
+          { id: 'cash-count', text: 'Corte de Caja', icon: <HiScissors />, href:'#' },
+          { id: 'daily-reports', text: 'Reportes Diarios', icon: <TbReportSearch />, href:'#' },
         ],
       },
     ],
@@ -62,42 +74,30 @@ const getSideBarSections = (userRole) => {
 };
 
 const SideBar = () => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const userRole = user?.role || 'mesero';
   const sideBarSections = getSideBarSections(userRole);
 
-  const handleLogout = () => {
-    dispatch(logout());
-    dispatch(clearDashboard());
-    navigate('/');
-  };
-
   return (
     <nav className='side-bar-container'>
-      {user && (
-        <div className='user-info'>
-          <p className='user-name'>{user.name}</p>
-          <p className='user-role'>{userRole === 'gerente' ? 'Gerente' : userRole === 'mesero' ? 'Mesero' : userRole === 'cajero' ? 'Cajero' : userRole.charAt(0).toUpperCase() + userRole.slice(1)}</p>
-        </div>
-      )}
-      {sideBarSections.map(section => (
-        <section key={section.title} className='side-bar-section'>
-          <h5 className='section-title'>{section.title}</h5>
-          <ul className='section-links-list'>
-            {section.links.map(link => (
-            <li key={link.id}>
-              <CustomLink href='#' icon={link.icon} text={link.text} />
-            </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <div className='logout-section'>
-        <button onClick={handleLogout} className='logout-button'>
-          <span>Cerrar Sesión</span>
-        </button>
+      <section className='side-bar-top-section'>
+        <ul className='section-links-list'>
+          {sideBarSections.map(section => (
+            section.links.map(link => (
+              <li key={link.id}>
+                <CustomLink key={'link-' + link.id} href={link.href} icon={link.icon} text={link.text} />
+              </li>
+            ))
+          ))}
+        </ul>
+      </section>
+      <div className='side-bar-bottom-section'>
+        {user && (
+          <div className='user-info'>
+            <p className='user-name'>{user.name}</p>
+            <p className='user-role'>{userRole === 'gerente' ? 'Gerente' : userRole === 'mesero' ? 'Mesero' : userRole === 'cajero' ? 'Cajero' : userRole.charAt(0).toUpperCase() + userRole.slice(1)}</p>
+          </div>
+        )}
       </div>
     </nav>
   )

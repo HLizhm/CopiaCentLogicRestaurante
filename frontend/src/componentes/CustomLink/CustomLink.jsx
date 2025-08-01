@@ -1,9 +1,9 @@
 import './CustomLink.css'
 
-export const CustomLink = ({ href = '#', icon, text = 'Enlace', colors = 'default'}) => {
+export const CustomLink = ({ href = '#', icon, text = 'Enlace'}) => {
     return (
-        <a href={href} className={`nav-link ${colors}`}>
-            {icon && <img src={icon} alt={text} />}
+        <a href={href} className='nav-link'>
+            {icon}
             <span>{text}</span>
         </a>
     )

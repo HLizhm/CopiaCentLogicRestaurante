@@ -21,7 +21,7 @@ const roles = [
     { value: 'mesero', label: 'Mesero' },
 ];
 
-export const RegisterForm = () => {
+export const RegisterForm = ({ toggleButton }) => {
     const location = useLocation();
     const dispatch = useDispatch();
     // To clean the errors when the user access to the page
@@ -32,7 +32,7 @@ export const RegisterForm = () => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            navigate(location.state?.from || '/dashboard')
+            navigate(location.state?.from || '/principal-page')
         }
     }, [isAuthenticated, navigate, location.state])
 
@@ -41,7 +41,7 @@ export const RegisterForm = () => {
     }
 
     return (
-        <div className='form-page-container'>
+        <div className='form-page-container register-form disabled'>
             <div className='form-container'>
                 <Formik
 
@@ -59,7 +59,7 @@ export const RegisterForm = () => {
                     onSubmit={handleSubmit}
 
                 >
-                    {({ handleChange, handleBlur }) => {
+                    {({ handleChange }) => {
 
                         const handleFieldChange = (e) => {
                             handleChange(e);
@@ -68,8 +68,7 @@ export const RegisterForm = () => {
 
                         return (
                             <Form className='form'>
-                                <h2 className='form-title'>¡BIENVENIDO!</h2>
-                                <h5>Cree su cuenta</h5>
+                                <h2 className='form-title'>Ingresa para una <br /> experiencia deliciosa</h2>
                                 <div className='top-container'>
                                     {isLoading && <LoadingSpinner size='small' />}
 
@@ -89,12 +88,14 @@ export const RegisterForm = () => {
                                     <FormInput
                                         icon={<FaRegUser />}
                                         name="role"
+                                        id="register-role"
                                         type="select"
                                         options={roles}
                                         onChange={handleFieldChange}
                                     />
                                     <FormInput
                                         name="name"
+                                        id="register-name"
                                         icon={<FaPencilAlt />}
                                         type="text"
                                         placeholder="NOMBRE"
@@ -102,6 +103,7 @@ export const RegisterForm = () => {
                                     />
                                     <FormInput
                                         name="password"
+                                        id="register-password"
                                         type="password"
                                         icon={<FiLock />}
                                         placeholder="CONTRASEÑA"
@@ -109,6 +111,7 @@ export const RegisterForm = () => {
                                     />
                                     <FormInput
                                         name="email"
+                                        id="register-email"
                                         type="email"
                                         icon={<CiMail />}
                                         placeholder="CORREO ELECTRÓNICO"
@@ -122,6 +125,7 @@ export const RegisterForm = () => {
                 </Formik>
                 <div className='form-footer'>
                     <span className='bottom-message'>Al ingresar acepta los términos y condiciones</span>
+                    {toggleButton}
                 </div>
             </div>
         </div>

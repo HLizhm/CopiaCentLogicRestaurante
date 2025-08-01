@@ -32,7 +32,7 @@
 
 .chart-label {
   font-size: 0.8em;
-  color: var(--text-color);
+  color: var(--color-secondary);
   text-align: center;
 }
 

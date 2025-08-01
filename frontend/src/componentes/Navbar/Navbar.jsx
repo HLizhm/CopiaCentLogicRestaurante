@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { CustomButton } from '../CustomButton/CustomButton.jsx';
 import { logout } from '../../contexts/authContext.js';
+import { IoIosMenu } from 'react-icons/io';
 import './Navbar.css'
 
 export const Navbar = () => {
@@ -21,7 +22,7 @@ export const Navbar = () => {
     return (
         <header className="header">
             <span className="header__span">CentLogicRestaurant</span>
-            <CustomButton action={toggleWrapper} icon='/src/assets/icons/menu-icon28x28.svg' extraClass='toggle-button' />
+            <CustomButton action={toggleWrapper} icon={<IoIosMenu /> } extraClass='toggle-button' />
             <nav className="header__nav">
                 <ul className="nav__ul">
                     <li className="nav__li">
@@ -34,17 +35,13 @@ export const Navbar = () => {
                         <li className="nav__li">
                             <a href="/login" className="nav__link">Iniciar Sesión</a>
                         </li> : null}
-                    {!isAuthenticated ?
-                        <li className="nav__li">
-                            <a href="/register" className="nav__link">Registrarse</a>
-                        </li> : null}
                     {isAuthenticated ?
                         <CustomButton action={handleLogout} text="Cerrar Sesión" extraClass='nav__button' /> : null}
                 </ul>
             </nav>
             <div id="header__wrapper" className="header__wrapper">
                 <div className='toggle-buttton-container'>
-                    <CustomButton action={toggleWrapper} icon='/src/assets/icons/menu-icon28x28.svg' extraClass='toggle-button' />
+                    <CustomButton action={toggleWrapper} icon={<IoIosMenu />} extraClass='toggle-button' />
                 </div>
                 <nav className='wrapper__nav'>
                     <ul className="wrapper__ul">

@@ -6,7 +6,6 @@ export const LoadingScreen = () => {
         <div className="loading-page">
             <div className="loading-page-container">
                 <LoadingSpinner size='big'/>
-                <div className="loading-page-message">CentLogicRestaurant</div>
             </div>
         </div>
     )

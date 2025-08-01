@@ -1,6 +1,6 @@
 .form-input-field {
     border-radius: 10px;
-    color: var(--text-color);
+    color: var(--color-secondary);
     border: 1px solid var(--color-accent);
     background-color: var(--background);
     min-width: 100%;
@@ -22,12 +22,12 @@
 .input-wrapper {
     display: flex;
     align-items: center;
-    width: 80%;
+    width: 100%;
     position: relative;
 }
 
 .input-wrapper svg {
-    stroke: var(--text-color);
+    stroke: var(--color-secondary);
     position: absolute;
     margin-left: 8px;
     z-index: 1000;

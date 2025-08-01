@@ -1,0 +1,9 @@
+.register-form .form-container{
+    height: 90%;
+    width: 100%;
+}
+
+.register-form .form,
+.register-form .form-group {
+    width: 80%;
+}

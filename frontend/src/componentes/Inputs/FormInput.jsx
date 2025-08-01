@@ -1,10 +1,9 @@
 import { Field } from 'formik';
-import React from 'react';
 import { FaEye, FaEyeSlash} from 'react-icons/fa';
 import { useState } from 'react';
 import './FormInput.css';
 
-export const FormInput = ({name, type = "text", icon, options, ...rest}) => {
+export const FormInput = ({name, type = "text", icon, options, id, ...rest}) => {
     const [pwrdVisible, setPswrdVisible] = useState(false);
 
     function handleClick() {
@@ -30,7 +29,7 @@ export const FormInput = ({name, type = "text", icon, options, ...rest}) => {
             <div className='input-wrapper'>
                 {icon}
                 <Field
-                id={name}
+                id={id}
                 name={name}
                 type={currentType}
                 className="form-input-field"
@@ -45,7 +44,7 @@ export const FormInput = ({name, type = "text", icon, options, ...rest}) => {
             <div className='input-wrapper'>
                 {icon}
                 <Field
-                id={name}
+                id={id}
                 name={name}
                 as='select'
                 className="form-input-field"

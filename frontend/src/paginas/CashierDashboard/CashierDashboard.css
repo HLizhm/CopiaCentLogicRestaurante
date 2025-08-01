@@ -8,7 +8,8 @@
   padding: 0.5em 1em;
   border: none;
   background: transparent;
-  color: var(--accent-strong);
+  color: var(--color-accent-strong);
+  font-weight: 600;
   cursor: pointer;
   border-radius: 4px;
   transition: all 0.2s ease;
@@ -16,8 +17,8 @@
 
 .filter-button.active,
 .filter-button:hover {
-  background: var(--accent-color);
-  color: white;
+  background: var(--color-accent);
+  color: var(--color-secondary);
 }
 
 .cashier-stats {
@@ -38,15 +39,15 @@
 }
 
 .order-card {
-  border: 2px solid var(--accent-medium);
+  border: 2px solid var(--color-accent-medium);
   border-radius: 8px;
   padding: 1em;
   transition: all 0.2s ease;
 }
 
 .order-card:hover {
-  border-color: var(--accent-color);
-  box-shadow: 0 2px 4px hsl(from var(--accent-color) h s l / .1);
+  border-color: var(--color-accent);
+  box-shadow: 0 2px 4px hsl(from var(--color-accent) h s l / .1);
 }
 
 .order-header {
@@ -58,13 +59,13 @@
 
 .order-id {
   font-weight: 600;
-  color: var(--accent-color);
+  color: var(--color-accent);
 }
 
 .order-total {
   font-size: 1.2em;
   font-weight: bold;
-  color: var(--accent-color);
+  color: var(--color-accent);
 }
 
 .order-details {
@@ -82,12 +83,12 @@
 
 .table-info {
   font-weight: 500;
-  color: var(--accent-color);
+  color: var(--color-accent);
 }
 
 .order-time {
   font-size: 0.9em;
-  color: var(--accent-strong);
+  color: var(--color-accent-strong);
 }
 
 .status-badge {
@@ -96,7 +97,7 @@
   font-size: 0.8em;
   font-weight: 500;
   background: var(--accent-light);
-  color: var(--accent-color);
+  color: var(--color-accent);
 }
 
 .status-badge.completed {
@@ -116,18 +117,18 @@
 
 .action-btn {
   padding: 0.5em 1em;
-  border: 1px solid var(--accent-medium);
+  border: 1px solid var(--color-accent-medium);
   background: transparent;
-  color: var(--accent-color);
+  color: var(--color-accent);
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .action-btn.primary {
-  background: var(--accent-color);
+  background: var(--color-accent);
   color: white;
-  border-color: var(--accent-color);
+  border-color: var(--color-accent);
 }
 
 .action-btn.secondary:hover {
@@ -135,7 +136,7 @@
 }
 
 .action-btn.primary:hover {
-  background: var(--accent-strong);
+  background: var(--color-accent-strong);
 }
 
 .cashier-tools {
@@ -151,17 +152,17 @@
   align-items: center;
   gap: 0.5em;
   padding: 1em;
-  border: 2px solid var(--accent-medium);
+  border: 2px solid var(--color-accent-medium);
   background: transparent;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: var(--accent-color);
+  color: var(--color-accent);
 }
 
 .tool-button:hover {
   background: var(--accent-light);
-  border-color: var(--accent-color);
+  border-color: var(--color-accent);
 }
 
 .tool-button img {
@@ -185,7 +186,7 @@
 }
 
 .summary-item.total {
-  border-top: 2px solid var(--accent-medium);
+  border-top: 2px solid var(--color-accent-medium);
   border-bottom: none;
   padding-top: 0.75em;
   margin-top: 0.5em;
@@ -193,12 +194,12 @@
 }
 
 .summary-label {
-  color: var(--accent-strong);
+  color: var(--color-accent-strong);
 }
 
 .summary-value {
   font-weight: 600;
-  color: var(--accent-color);
+  color: var(--color-accent);
 }
 
 .summary-item.total .summary-value {
@@ -218,12 +219,12 @@
 }
 
 .status-label {
-  color: var(--accent-strong);
+  color: var(--color-accent-strong);
 }
 
 .status-value {
   font-weight: 600;
-  color: var(--accent-color);
+  color: var(--color-accent);
 }
 
 .transactions-table {
@@ -238,8 +239,8 @@
   gap: 1em;
   padding: 0.75em 0;
   font-weight: 600;
-  color: var(--accent-color);
-  border-bottom: 2px solid var(--accent-medium);
+  color: var(--color-accent);
+  border-bottom: 2px solid var(--color-accent-medium);
 }
 
 .table-row {
@@ -260,7 +261,7 @@
   flex-direction: column;
   align-items: center;
   padding: 3em 1em;
-  color: var(--accent-strong);
+  color: var(--color-accent-strong);
 }
 
 .empty-icon {
@@ -299,4 +300,19 @@
   .table-row span {
     text-align: left;
   }
+}
+
+.orders-section .dashboard-card {
+  margin: 0;
+}
+
+.tools-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.tools-section .dashboard-card {
+  margin: 0;
+  flex-grow: 1;
 }
