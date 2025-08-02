@@ -4,6 +4,9 @@ import {
   getOrders,
   getOrder,
   createOrder,
+  createCustomMenu,
+  calculateCustomMenuCost,
+  getAvailableIngredients,
   updateOrder,
   deleteOrder,
   updateOrderStatus,
@@ -19,6 +22,10 @@ const router = express.Router();
 router.route('/')
   .get(protect, getOrders)
   .post(protect, createOrder);
+
+router.post('/custom-menu', protect, createCustomMenu);
+router.post('/custom-menu/calculate', protect, calculateCustomMenuCost);
+router.get('/custom-menu/ingredients', protect, getAvailableIngredients);
 
 router.get('/active', protect, getActiveOrders);
 

@@ -242,47 +242,55 @@ const importData = async () => {
     // Create ingredients with restaurant reference
     const ingredients = [
       // Proteins
-      { name: 'Chicken Breast', category: 'proteina', basePrice: 8.50, unit: 'pieza', stockQuantity: 50, minStockLevel: 10, allergens: [], nutritionalInfo: { calories: 165, protein: 31, carbs: 0, fat: 3.6 } },
-      { name: 'Salmon Fillet', category: 'mariscos', basePrice: 12.00, unit: 'pieza', stockQuantity: 30, minStockLevel: 5, allergens: ['pescado'], nutritionalInfo: { calories: 206, protein: 22, carbs: 0, fat: 12 } },
-      { name: 'Ground Beef', category: 'carne', basePrice: 6.00, unit: 'gramo', stockQuantity: 2000, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 250, protein: 17, carbs: 0, fat: 20 } },
-      { name: 'Shrimp', category: 'mariscos', basePrice: 0.15, unit: 'gramo', stockQuantity: 1000, minStockLevel: 100, allergens: ['mariscos'], nutritionalInfo: { calories: 85, protein: 20, carbs: 0, fat: 1 } },
+      { name: 'Chicken Breast', category: 'proteina', basePrice: 0.05, unit: 'gramo', stockQuantity: 5000, minStockLevel: 500, allergens: [], nutritionalInfo: { calories: 1.65, protein: 0.31, carbs: 0, fat: 0.036 } },
+      { name: 'Salmon Fillet', category: 'mariscos', basePrice: 0.12, unit: 'gramo', stockQuantity: 2000, minStockLevel: 200, allergens: ['pescado'], nutritionalInfo: { calories: 2.08, protein: 0.25, carbs: 0, fat: 0.12 } },
+      { name: 'Ground Beef', category: 'carne', basePrice: 0.08, unit: 'gramo', stockQuantity: 3000, minStockLevel: 300, allergens: [], nutritionalInfo: { calories: 2.5, protein: 0.26, carbs: 0, fat: 0.17 } },
+      { name: 'Shrimp', category: 'mariscos', basePrice: 0.15, unit: 'gramo', stockQuantity: 1000, minStockLevel: 100, allergens: ['mariscos'], nutritionalInfo: { calories: 0.85, protein: 0.20, carbs: 0, fat: 0.01 } },
+      { name: 'Turkey Breast', category: 'proteina', basePrice: 0.06, unit: 'gramo', stockQuantity: 2500, minStockLevel: 250, allergens: [], nutritionalInfo: { calories: 1.35, protein: 0.29, carbs: 0, fat: 0.02 } },
       
       // Vegetables
-      { name: 'Romaine Lettuce', category: 'verdura', basePrice: 0.02, unit: 'gramo', stockQuantity: 3000, minStockLevel: 500, allergens: [], nutritionalInfo: { calories: 8, protein: 0.6, carbs: 1.5, fat: 0.1 } },
-      { name: 'Tomatoes', category: 'verdura', basePrice: 0.03, unit: 'gramo', stockQuantity: 2500, minStockLevel: 300, allergens: [], nutritionalInfo: { calories: 18, protein: 0.9, carbs: 3.9, fat: 0.2 } },
-      { name: 'Red Onions', category: 'verdura', basePrice: 0.01, unit: 'gramo', stockQuantity: 2000, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 40, protein: 1.1, carbs: 9.3, fat: 0.1 } },
-      { name: 'Bell Peppers', category: 'verdura', basePrice: 0.04, unit: 'gramo', stockQuantity: 1500, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 31, protein: 1, carbs: 7, fat: 0.3 } },
-      { name: 'Mushrooms', category: 'verdura', basePrice: 0.06, unit: 'gramo', stockQuantity: 1000, minStockLevel: 100, allergens: [], nutritionalInfo: { calories: 22, protein: 3.1, carbs: 3.3, fat: 0.3 } },
-      { name: 'Avocado', category: 'fruta', basePrice: 2.50, unit: 'pieza', stockQuantity: 40, minStockLevel: 8, allergens: [], nutritionalInfo: { calories: 234, protein: 2.9, carbs: 12, fat: 21 } },
+      { name: 'Romaine Lettuce', category: 'verdura', basePrice: 0.008, unit: 'gramo', stockQuantity: 3000, minStockLevel: 300, allergens: [], nutritionalInfo: { calories: 0.17, protein: 0.013, carbs: 0.033, fat: 0.003 } },
+      { name: 'Tomatoes', category: 'verdura', basePrice: 0.01, unit: 'gramo', stockQuantity: 4000, minStockLevel: 400, allergens: [], nutritionalInfo: { calories: 0.18, protein: 0.009, carbs: 0.039, fat: 0.002 } },
+      { name: 'Red Onions', category: 'verdura', basePrice: 0.006, unit: 'gramo', stockQuantity: 2500, minStockLevel: 250, allergens: [], nutritionalInfo: { calories: 0.4, protein: 0.011, carbs: 0.093, fat: 0.001 } },
+      { name: 'Bell Peppers', category: 'verdura', basePrice: 0.015, unit: 'gramo', stockQuantity: 2000, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 0.31, protein: 0.01, carbs: 0.07, fat: 0.003 } },
+      { name: 'Mushrooms', category: 'verdura', basePrice: 0.025, unit: 'gramo', stockQuantity: 1500, minStockLevel: 150, allergens: [], nutritionalInfo: { calories: 0.22, protein: 0.031, carbs: 0.033, fat: 0.003 } },
+      { name: 'Avocado', category: 'fruta', basePrice: 0.035, unit: 'gramo', stockQuantity: 1000, minStockLevel: 100, allergens: [], nutritionalInfo: { calories: 1.6, protein: 0.02, carbs: 0.085, fat: 0.147 } },
+      { name: 'Spinach', category: 'verdura', basePrice: 0.012, unit: 'gramo', stockQuantity: 2000, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 0.23, protein: 0.029, carbs: 0.036, fat: 0.004 } },
       
       // Dairy
-      { name: 'Mozzarella Cheese', category: 'lacteo', basePrice: 0.08, unit: 'gramo', stockQuantity: 1500, minStockLevel: 200, allergens: ['lacteo'], nutritionalInfo: { calories: 85, protein: 6.3, carbs: 1, fat: 6.3 } },
-      { name: 'Parmesan Cheese', category: 'lacteo', basePrice: 0.12, unit: 'gramo', stockQuantity: 800, minStockLevel: 100, allergens: ['lacteo'], nutritionalInfo: { calories: 110, protein: 10, carbs: 1, fat: 7.3 } },
-      { name: 'Heavy Cream', category: 'lacteo', basePrice: 0.01, unit: 'ml', stockQuantity: 2000, minStockLevel: 300, allergens: ['lacteo'], nutritionalInfo: { calories: 52, protein: 0.4, carbs: 0.4, fat: 5.5 } },
-      { name: 'Butter', category: 'lacteo', basePrice: 0.03, unit: 'gramo', stockQuantity: 1000, minStockLevel: 150, allergens: ['lacteo'], nutritionalInfo: { calories: 102, protein: 0.1, carbs: 0, fat: 11.5 } },
+      { name: 'Mozzarella Cheese', category: 'lacteo', basePrice: 0.055, unit: 'gramo', stockQuantity: 1500, minStockLevel: 150, allergens: ['lacteo'], nutritionalInfo: { calories: 2.8, protein: 0.25, carbs: 0.02, fat: 0.22 } },
+      { name: 'Parmesan Cheese', category: 'lacteo', basePrice: 0.08, unit: 'gramo', stockQuantity: 800, minStockLevel: 80, allergens: ['lacteo'], nutritionalInfo: { calories: 4.31, protein: 0.38, carbs: 0.04, fat: 0.29 } },
+      { name: 'Cheddar Cheese', category: 'lacteo', basePrice: 0.06, unit: 'gramo', stockQuantity: 1200, minStockLevel: 120, allergens: ['lacteo'], nutritionalInfo: { calories: 4.03, protein: 0.25, carbs: 0.013, fat: 0.33 } },
+      { name: 'Heavy Cream', category: 'lacteo', basePrice: 0.01, unit: 'ml', stockQuantity: 2000, minStockLevel: 300, allergens: ['lacteo'], nutritionalInfo: { calories: 3.45, protein: 0.024, carbs: 0.028, fat: 0.37 } },
+      { name: 'Butter', category: 'lacteo', basePrice: 0.03, unit: 'gramo', stockQuantity: 1000, minStockLevel: 150, allergens: ['lacteo'], nutritionalInfo: { calories: 7.17, protein: 0.009, carbs: 0.006, fat: 0.81 } },
       
       // Grains & Starches
-      { name: 'Pasta', category: 'grano', basePrice: 0.02, unit: 'gramo', stockQuantity: 3000, minStockLevel: 500, allergens: ['gluten'], nutritionalInfo: { calories: 131, protein: 5, carbs: 25, fat: 1.1 } },
-      { name: 'Rice', category: 'grano', basePrice: 0.01, unit: 'gramo', stockQuantity: 4000, minStockLevel: 600, allergens: [], nutritionalInfo: { calories: 130, protein: 2.7, carbs: 28, fat: 0.3 } },
-      { name: 'Bread Crumbs', category: 'grano', basePrice: 0.03, unit: 'gramo', stockQuantity: 800, minStockLevel: 100, allergens: ['gluten'], nutritionalInfo: { calories: 395, protein: 13, carbs: 72, fat: 5.3 } },
+      { name: 'Pasta', category: 'grano', basePrice: 0.004, unit: 'gramo', stockQuantity: 4500, minStockLevel: 450, allergens: ['gluten'], nutritionalInfo: { calories: 1.31, protein: 0.05, carbs: 0.25, fat: 0.009 } },
+      { name: 'Rice', category: 'grano', basePrice: 0.003, unit: 'gramo', stockQuantity: 6000, minStockLevel: 600, allergens: [], nutritionalInfo: { calories: 1.3, protein: 0.027, carbs: 0.28, fat: 0.003 } },
+      { name: 'Quinoa', category: 'grano', basePrice: 0.008, unit: 'gramo', stockQuantity: 2000, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 1.2, protein: 0.044, carbs: 0.22, fat: 0.019 } },
+      { name: 'Bread Crumbs', category: 'grano', basePrice: 0.03, unit: 'gramo', stockQuantity: 800, minStockLevel: 100, allergens: ['gluten'], nutritionalInfo: { calories: 3.95, protein: 0.13, carbs: 0.72, fat: 0.053 } },
       
       // Herbs & Spices
-      { name: 'Basil', category: 'hierba', basePrice: 0.10, unit: 'gramo', stockQuantity: 200, minStockLevel: 20, allergens: [], nutritionalInfo: { calories: 1, protein: 0.1, carbs: 0.1, fat: 0 } },
-      { name: 'Oregano', category: 'hierba', basePrice: 0.08, unit: 'gramo', stockQuantity: 150, minStockLevel: 15, allergens: [], nutritionalInfo: { calories: 3, protein: 0.1, carbs: 0.7, fat: 0.1 } },
-      { name: 'Garlic', category: 'especia', basePrice: 0.05, unit: 'gramo', stockQuantity: 500, minStockLevel: 50, allergens: [], nutritionalInfo: { calories: 4, protein: 0.2, carbs: 1, fat: 0 } },
-      { name: 'Black Pepper', category: 'especia', basePrice: 0.20, unit: 'gramo', stockQuantity: 100, minStockLevel: 10, allergens: [], nutritionalInfo: { calories: 6, protein: 0.2, carbs: 1.5, fat: 0.1 } },
+      { name: 'Basil', category: 'hierba', basePrice: 0.10, unit: 'gramo', stockQuantity: 200, minStockLevel: 20, allergens: [], nutritionalInfo: { calories: 0.22, protein: 0.031, carbs: 0.026, fat: 0.006 } },
+      { name: 'Oregano', category: 'hierba', basePrice: 0.08, unit: 'gramo', stockQuantity: 150, minStockLevel: 15, allergens: [], nutritionalInfo: { calories: 2.65, protein: 0.09, carbs: 0.69, fat: 0.043 } },
+      { name: 'Garlic', category: 'especia', basePrice: 0.02, unit: 'gramo', stockQuantity: 800, minStockLevel: 80, allergens: [], nutritionalInfo: { calories: 1.49, protein: 0.064, carbs: 0.33, fat: 0.005 } },
+      { name: 'Black Pepper', category: 'especia', basePrice: 0.20, unit: 'gramo', stockQuantity: 100, minStockLevel: 10, allergens: [], nutritionalInfo: { calories: 2.51, protein: 0.104, carbs: 0.641, fat: 0.033 } },
       { name: 'Salt', category: 'especia', basePrice: 0.01, unit: 'gramo', stockQuantity: 1000, minStockLevel: 100, allergens: [], nutritionalInfo: { calories: 0, protein: 0, carbs: 0, fat: 0 } },
+      { name: 'Cilantro', category: 'hierba', basePrice: 0.12, unit: 'gramo', stockQuantity: 300, minStockLevel: 30, allergens: [], nutritionalInfo: { calories: 0.23, protein: 0.021, carbs: 0.037, fat: 0.005 } },
       
       // Sauces & Oils
-      { name: 'Olive Oil', category: 'aceite', basePrice: 0.05, unit: 'ml', stockQuantity: 2000, minStockLevel: 300, allergens: [], nutritionalInfo: { calories: 40, protein: 0, carbs: 0, fat: 4.5 } },
-      { name: 'Balsamic Vinegar', category: 'salsa', basePrice: 0.08, unit: 'ml', stockQuantity: 500, minStockLevel: 50, allergens: [], nutritionalInfo: { calories: 5, protein: 0, carbs: 1, fat: 0 } },
-      { name: 'Caesar Dressing', category: 'salsa', basePrice: 0.06, unit: 'ml', stockQuantity: 800, minStockLevel: 100, allergens: ['lacteo', 'huevos'], nutritionalInfo: { calories: 17, protein: 0.4, carbs: 0.5, fat: 1.8 } },
-      { name: 'Marinara Sauce', category: 'salsa', basePrice: 0.03, unit: 'ml', stockQuantity: 1500, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 7, protein: 0.4, carbs: 1.4, fat: 0.2 } },
+      { name: 'Olive Oil', category: 'aceite', basePrice: 0.02, unit: 'ml', stockQuantity: 2000, minStockLevel: 200, allergens: [], nutritionalInfo: { calories: 8.84, protein: 0, carbs: 0, fat: 1 } },
+      { name: 'Balsamic Vinegar', category: 'salsa', basePrice: 0.08, unit: 'ml', stockQuantity: 500, minStockLevel: 50, allergens: [], nutritionalInfo: { calories: 0.88, protein: 0.049, carbs: 0.17, fat: 0 } },
+      { name: 'Caesar Dressing', category: 'salsa', basePrice: 0.06, unit: 'ml', stockQuantity: 800, minStockLevel: 100, allergens: ['lacteo', 'huevos'], nutritionalInfo: { calories: 1.68, protein: 0.04, carbs: 0.05, fat: 0.18 } },
+      { name: 'Marinara Sauce', category: 'salsa', basePrice: 0.012, unit: 'ml', stockQuantity: 3000, minStockLevel: 300, allergens: [], nutritionalInfo: { calories: 0.29, protein: 0.016, carbs: 0.07, fat: 0.002 } },
+      { name: 'Hot Sauce', category: 'salsa', basePrice: 0.05, unit: 'ml', stockQuantity: 600, minStockLevel: 60, allergens: [], nutritionalInfo: { calories: 0.05, protein: 0.002, carbs: 0.009, fat: 0.001 } },
       
       // Nuts & Others
-      { name: 'Pine Nuts', category: 'frutos_secos', basePrice: 0.25, unit: 'gramo', stockQuantity: 300, minStockLevel: 30, allergens: ['frutos_secos'], nutritionalInfo: { calories: 31, protein: 1.4, carbs: 0.4, fat: 3.1 } },
-      { name: 'Croutons', category: 'guarnicion', basePrice: 0.05, unit: 'gramo', stockQuantity: 600, minStockLevel: 60, allergens: ['gluten'], nutritionalInfo: { calories: 49, protein: 1.5, carbs: 7.8, fat: 1.6 } },
-      { name: 'Lemon', category: 'fruta', basePrice: 0.50, unit: 'pieza', stockQuantity: 50, minStockLevel: 10, allergens: [], nutritionalInfo: { calories: 17, protein: 0.6, carbs: 5.4, fat: 0.2 } }
+      { name: 'Pine Nuts', category: 'frutos_secos', basePrice: 0.25, unit: 'gramo', stockQuantity: 300, minStockLevel: 30, allergens: ['frutos_secos'], nutritionalInfo: { calories: 6.73, protein: 0.137, carbs: 0.134, fat: 0.684 } },
+      { name: 'Walnuts', category: 'frutos_secos', basePrice: 0.18, unit: 'gramo', stockQuantity: 400, minStockLevel: 40, allergens: ['frutos_secos'], nutritionalInfo: { calories: 6.54, protein: 0.154, carbs: 0.137, fat: 0.654 } },
+      { name: 'Croutons', category: 'guarnicion', basePrice: 0.05, unit: 'gramo', stockQuantity: 600, minStockLevel: 60, allergens: ['gluten'], nutritionalInfo: { calories: 4.07, protein: 0.127, carbs: 0.653, fat: 0.135 } },
+      { name: 'Lemon', category: 'fruta', basePrice: 0.015, unit: 'gramo', stockQuantity: 1500, minStockLevel: 150, allergens: [], nutritionalInfo: { calories: 0.29, protein: 0.011, carbs: 0.092, fat: 0.003 } },
+      { name: 'Lime', category: 'fruta', basePrice: 0.012, unit: 'gramo', stockQuantity: 1200, minStockLevel: 120, allergens: [], nutritionalInfo: { calories: 0.3, protein: 0.007, carbs: 0.106, fat: 0.002 } }
     ];
 
     const ingredientsWithRestaurant = ingredients.map(ingredient => ({

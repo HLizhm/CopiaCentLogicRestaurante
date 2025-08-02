@@ -1461,6 +1461,312 @@ const swaggerOptions = {
           }
         }
       },
+      '/orders/custom-menu/ingredients': {
+        get: {
+          tags: ['Menú Personalizado'],
+          summary: 'Obtener ingredientes disponibles',
+          description: 'Lista todos los ingredientes disponibles para crear menús personalizados',
+          security: [
+            {
+              bearerAuth: []
+            }
+          ],
+          parameters: [
+            {
+              in: 'query',
+              name: 'category',
+              schema: {
+                type: 'string',
+                enum: ['proteina', 'verdura', 'fruta', 'grano', 'lacteo', 'especia', 'salsa', 'aceite', 'frutos_secos', 'mariscos', 'carne', 'hierba', 'bebida', 'guarnicion']
+              },
+              description: 'Filtrar por categoría de ingrediente'
+            },
+            {
+              in: 'query',
+              name: 'search',
+              schema: {
+                type: 'string'
+              },
+              description: 'Buscar por nombre o descripción'
+            }
+          ],
+          responses: {
+            200: {
+              description: 'Lista de ingredientes disponibles',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      status: {
+                        type: 'string',
+                        example: 'success'
+                      },
+                      count: {
+                        type: 'integer'
+                      },
+                      data: {
+                        type: 'object',
+                        properties: {
+                          ingredients: {
+                            type: 'array',
+                            items: {
+                              $ref: '#/components/schemas/Ingredient'
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      '/orders/custom-menu/calculate': {
+        post: {
+          tags: ['Menú Personalizado'],
+          summary: 'Calcular costo de menú personalizado',
+          description: 'Calcula el costo total de un menú personalizado sin crear la orden',
+          security: [
+            {
+              bearerAuth: []
+            }
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['ingredients'],
+                  properties: {
+                    ingredients: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        required: ['quantity'],
+                        properties: {
+                          ingredientId: {
+                            type: 'string',
+                            description: 'ID del ingrediente (opcional si se proporciona ingredientName)'
+                          },
+                          ingredientName: {
+                            type: 'string',
+                            description: 'Nombre del ingrediente (opcional si se proporciona ingredientId)'
+                          },
+                          quantity: {
+                            type: 'number',
+                            minimum: 1,
+                            description: 'Cantidad del ingrediente'
+                          }
+                        },
+                        description: 'Debe proporcionar ya sea ingredientId o ingredientName'
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            200: {
+              description: 'Cálculo de costo exitoso',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      status: {
+                        type: 'string',
+                        example: 'success'
+                      },
+                      data: {
+                        type: 'object',
+                        properties: {
+                          totalCost: {
+                            type: 'number',
+                            description: 'Costo total calculado'
+                          },
+                          breakdown: {
+                            type: 'array',
+                            items: {
+                              type: 'object',
+                              properties: {
+                                id: {
+                                  type: 'string'
+                                },
+                                name: {
+                                  type: 'string'
+                                },
+                                quantity: {
+                                  type: 'number'
+                                },
+                                unit: {
+                                  type: 'string'
+                                },
+                                unitPrice: {
+                                  type: 'number'
+                                },
+                                totalPrice: {
+                                  type: 'number'
+                                },
+                                category: {
+                                  type: 'string'
+                                },
+                                allergens: {
+                                  type: 'array',
+                                  items: {
+                                    type: 'string'
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          summary: {
+                            type: 'object',
+                            properties: {
+                              totalIngredients: {
+                                type: 'integer'
+                              },
+                              estimatedPreparationTime: {
+                                type: 'integer'
+                              },
+                              allergens: {
+                                type: 'array',
+                                items: {
+                                  type: 'string'
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      '/orders/custom-menu': {
+        post: {
+          tags: ['Menú Personalizado'],
+          summary: 'Crear orden de menú personalizado',
+          description: 'Crea una orden con un menú completamente personalizado usando ingredientes individuales',
+          security: [
+            {
+              bearerAuth: []
+            }
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['tableNumber', 'ingredients'],
+                  properties: {
+                    tableNumber: {
+                      type: 'integer',
+                      minimum: 1,
+                      description: 'Número de mesa'
+                    },
+                    customMenuName: {
+                      type: 'string',
+                      description: 'Nombre personalizado del menú',
+                      default: 'Menú Personalizado'
+                    },
+                    ingredients: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        required: ['quantity'],
+                        properties: {
+                          ingredientId: {
+                            type: 'string',
+                            description: 'ID del ingrediente (opcional si se proporciona ingredientName)'
+                          },
+                          ingredientName: {
+                            type: 'string',
+                            description: 'Nombre del ingrediente (opcional si se proporciona ingredientId)'
+                          },
+                          quantity: {
+                            type: 'number',
+                            minimum: 1,
+                            description: 'Cantidad del ingrediente'
+                          },
+                          notes: {
+                            type: 'string',
+                            description: 'Notas especiales para el ingrediente'
+                          }
+                        }
+                      }
+                    },
+                    notes: {
+                      type: 'string',
+                      description: 'Notas adicionales para la orden'
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            201: {
+              description: 'Orden de menú personalizado creada exitosamente',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      status: {
+                        type: 'string',
+                        example: 'success'
+                      },
+                      message: {
+                        type: 'string',
+                        example: 'Custom menu order created successfully'
+                      },
+                      data: {
+                        type: 'object',
+                        properties: {
+                          order: {
+                            $ref: '#/components/schemas/Order'
+                          },
+                          totalCost: {
+                            type: 'number'
+                          },
+                          breakdown: {
+                            type: 'array',
+                            items: {
+                              type: 'object'
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            400: {
+              description: 'Datos de entrada inválidos'
+            },
+            403: {
+              description: 'Sin permisos (no es mesero o ingrediente de otro restaurante)'
+            },
+            404: {
+              description: 'Ingrediente no encontrado'
+            },
+            422: {
+              description: 'Stock insuficiente o ingrediente no disponible'
+            }
+          }
+        }
+      },
       '/orders/{id}': {
         get: {
           tags: ['Órdenes'],

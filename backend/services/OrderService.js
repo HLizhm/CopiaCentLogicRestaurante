@@ -567,6 +567,322 @@ class OrderService extends BaseService {
       throw this.handleError(error);
     }
   }
+
+  /**
+   * Calculate custom menu cost without creating order
+   * @param {String} restaurantId - Restaurant ID
+   * @returns {Promise<Object>} Cost calculation breakdown
+   */
+  async calculateCustomMenuCost(restaurantId, ingredients) {
+    try {
+      if (!ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
+        throw this.createError('Se requiere un array de ingredientes para el cálculo de costo', 400, 'ValidationError');
+      }
+
+      let totalCost = 0;
+      const breakdown = [];
+
+      for (const ingredientItem of ingredients) {
+        const { ingredientId, ingredientName, quantity } = ingredientItem;
+
+        if ((!ingredientId && !ingredientName) || !quantity || quantity <= 0) {
+          throw this.createError('Cada ingrediente debe tener un ID o nombre válido y cantidad positiva', 400, 'ValidationError');
+        }
+
+        let ingredient;
+        
+        if (ingredientId) {
+          ingredient = await this.ingredientRepository.findById(ingredientId);
+        } else if (ingredientName) {
+          ingredient = await this.ingredientRepository.findByNameAndRestaurant(ingredientName, restaurantId);
+        }
+        
+        if (!ingredient) {
+          const identifier = ingredientId || ingredientName;
+          throw this.createError(`Ingrediente "${identifier}" no encontrado`, 404, 'NotFoundError');
+        }
+
+        if (ingredient.restaurantId.toString() !== restaurantId) {
+          throw this.createError('El ingrediente no pertenece a este restaurante', 403, 'AuthorizationError');
+        }
+
+        if (!ingredient.isAvailable) {
+          throw this.createError(`El ingrediente ${ingredient.name} no está disponible`, 400, 'ValidationError');
+        }
+
+        if (ingredient.stockQuantity < quantity) {
+          throw this.createError(`Stock insuficiente para ${ingredient.name}. Disponible: ${ingredient.stockQuantity}, Requerido: ${quantity}`, 400, 'ValidationError');
+        }
+
+        const ingredientCost = ingredient.basePrice * quantity;
+        totalCost += ingredientCost;
+
+        breakdown.push({
+          id: ingredient._id,
+          name: ingredient.name,
+          quantity: quantity,
+          unit: ingredient.unit,
+          unitPrice: ingredient.basePrice,
+          totalPrice: ingredientCost,
+          category: ingredient.category,
+          allergens: ingredient.allergens
+        });
+      }
+
+      return {
+        totalCost: Math.round(totalCost * 100) / 100,
+        breakdown,
+        summary: {
+          totalIngredients: ingredients.length,
+          estimatedPreparationTime: this.calculatePreparationTime(ingredients.length),
+          allergens: await this.getAllergensFromIngredients(ingredients.map(i => i.ingredientId))
+        }
+      };
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Get available ingredients for custom menu creation
+   * @param {String} restaurantId - Restaurant ID
+   * @param {Object} filters - Filter options
+   * @returns {Promise<Array>} Available ingredients
+   */
+  async getAvailableIngredients(restaurantId, filters = {}) {
+    try {
+      const ingredients = await this.ingredientRepository.findByRestaurant(
+        restaurantId, 
+        {
+          isAvailable: true,
+          ...filters
+        },
+        { sort: { category: 1, name: 1 } }
+      );
+
+      // Format ingredients for custom menu use
+      return ingredients.map(ingredient => ({
+        id: ingredient._id,
+        name: ingredient.name,
+        description: ingredient.description,
+        category: ingredient.category,
+        basePrice: ingredient.basePrice,
+        unit: ingredient.unit,
+        stockQuantity: ingredient.stockQuantity,
+        allergens: ingredient.allergens,
+        nutritionalInfo: ingredient.nutritionalInfo,
+        image: ingredient.image,
+        isLowStock: ingredient.isLowStock
+      }));
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Create custom menu order using individual ingredients
+   * @param {Object} customMenuData - Custom menu data
+   * @returns {Promise<Object>} Created order with cost breakdown
+   */
+  async createCustomMenuOrder(customMenuData) {
+    try {
+      const { 
+        ingredients, 
+        tableNumber, 
+        restaurantId, 
+        waiterId, 
+        notes,
+        customMenuName = 'Menú Personalizado'
+      } = customMenuData;
+
+      if (!ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
+        throw this.createError('El menú personalizado debe contener al menos un ingrediente', 400, 'ValidationError');
+      }
+
+      if (!tableNumber) {
+        throw this.createError('El número de mesa es requerido', 400, 'ValidationError');
+      }
+
+      let totalCost = 0;
+      const breakdown = [];
+      const validatedIngredients = [];
+
+      for (const ingredientItem of ingredients) {
+        const { ingredientId, ingredientName, quantity, notes: ingredientNotes } = ingredientItem;
+
+        if ((!ingredientId && !ingredientName) || !quantity || quantity <= 0) {
+          throw this.createError('Cada ingrediente debe tener un ID o nombre válido y cantidad positiva', 400, 'ValidationError');
+        }
+
+        let ingredient;
+        
+        if (ingredientId) {
+          ingredient = await this.ingredientRepository.findById(ingredientId);
+        } else if (ingredientName) {
+          ingredient = await this.ingredientRepository.findByNameAndRestaurant(ingredientName, restaurantId);
+        }
+        
+        if (!ingredient) {
+          const identifier = ingredientId || ingredientName;
+          throw this.createError(`Ingrediente "${identifier}" no encontrado`, 404, 'NotFoundError');
+        }
+
+        if (ingredient.restaurantId.toString() !== restaurantId) {
+          throw this.createError('El ingrediente no pertenece a este restaurante', 403, 'AuthorizationError');
+        }
+
+        if (!ingredient.isAvailable) {
+          throw this.createError(`El ingrediente ${ingredient.name} no está disponible`, 400, 'ValidationError');
+        }
+
+        if (ingredient.stockQuantity < quantity) {
+          throw this.createError(`Stock insuficiente para ${ingredient.name}. Disponible: ${ingredient.stockQuantity}, Requerido: ${quantity}`, 400, 'ValidationError');
+        }
+
+        const ingredientCost = ingredient.basePrice * quantity;
+        totalCost += ingredientCost;
+
+        breakdown.push({
+          name: ingredient.name,
+          quantity: quantity,
+          unit: ingredient.unit,
+          unitPrice: ingredient.basePrice,
+          totalPrice: ingredientCost,
+          category: ingredient.category
+        });
+
+        validatedIngredients.push({
+          ingredient: ingredient._id,
+          action: 'agregar',
+          quantity: quantity,
+          priceAdjustment: ingredient.basePrice * quantity,
+          notes: ingredientNotes
+        });
+      }
+
+      const orderItem = {
+        menuItem: null,
+        quantity: 1,
+        basePrice: 0,
+        finalPrice: totalCost,
+        customIngredients: validatedIngredients,
+        specialInstructions: `Menú personalizado: ${customMenuName}. ${notes || ''}`.trim(),
+        status: 'pendiente'
+      };
+
+      const orderData = {
+        restaurantId,
+        tableNumber,
+        waiterId,
+        items: [orderItem],
+        notes: `Orden de menú personalizado: ${customMenuName}`
+      };
+
+      const order = await this.repository.create(orderData);
+
+      for (let i = 0; i < ingredients.length; i++) {
+        const ingredientItem = ingredients[i];
+        const ingredientId = validatedIngredients[i].ingredient;
+        await this.ingredientRepository.updateStock(
+          ingredientId, 
+          -ingredientItem.quantity
+        );
+      }
+
+      return {
+        order,
+        totalCost: Math.round(totalCost * 100) / 100,
+        breakdown,
+        summary: {
+          totalIngredients: ingredients.length,
+          estimatedPreparationTime: this.calculatePreparationTime(ingredients.length),
+          allergens: await this.getAllergensFromIngredients(ingredients.map(i => i.ingredientId))
+        }
+      };
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Get available ingredients for custom menu creation
+   * @param {String} restaurantId - Restaurant ID
+   * @param {Object} filters - Filter options
+   * @returns {Promise<Array>} Available ingredients
+   */
+  async getAvailableIngredients(restaurantId, filters = {}) {
+    try {
+      const { category, search } = filters;
+      
+      const queryFilters = {
+        isAvailable: true,
+        stockQuantity: { $gt: 0 }
+      };
+      
+      if (category) {
+        queryFilters.category = category;
+      }
+      
+      if (search) {
+        queryFilters.search = search;
+      }
+
+      const ingredients = await this.ingredientRepository.findByRestaurant(
+        restaurantId, 
+        queryFilters,
+        { sort: { category: 1, name: 1 } }
+      );
+
+      // Format ingredients for API response
+      return ingredients.map(ingredient => ({
+        id: ingredient._id,
+        name: ingredient.name,
+        description: ingredient.description,
+        category: ingredient.category,
+        basePrice: ingredient.basePrice,
+        unit: ingredient.unit,
+        stockQuantity: ingredient.stockQuantity,
+        allergens: ingredient.allergens,
+        nutritionalInfo: ingredient.nutritionalInfo,
+        isLowStock: ingredient.isLowStock
+      }));
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Calculate estimated preparation time based on number of ingredients
+   * @param {Number} ingredientCount - Number of ingredients
+   * @returns {Number} Estimated time in minutes
+   */
+  calculatePreparationTime(ingredientCount) {
+    const baseTime = 10;
+    const timePerIngredient = 2;
+    return baseTime + (ingredientCount * timePerIngredient);
+  }
+
+  /**
+   * Get all allergens from a list of ingredient IDs
+   * @param {Array} ingredientIds - Array of ingredient IDs
+   * @returns {Promise<Array>} Array of unique allergens
+   */
+  async getAllergensFromIngredients(ingredientIds) {
+    try {
+      const ingredients = await this.ingredientRepository.findByIds(ingredientIds);
+      const allergens = new Set();
+      
+      ingredients.forEach(ingredient => {
+        if (ingredient.allergens && ingredient.allergens.length > 0) {
+          ingredient.allergens.forEach(allergen => allergens.add(allergen));
+        }
+      });
+      
+      return Array.from(allergens);
+    } catch (error) {
+      return [];
+    }
+  }
 }
 
 export default new OrderService();

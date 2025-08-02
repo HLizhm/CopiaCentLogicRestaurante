@@ -1,8 +1,76 @@
 import OrderService from '../services/OrderService.js';
 
-// @desc    Obtener todas las órdenes del restaurante
-// @route   GET /api/v1/orders
-// @access  Privado (Todo el personal)
+export const calculateCustomMenuCost = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId;
+    const { ingredients } = req.body;
+
+    const result = await OrderService.calculateCustomMenuCost(restaurantId, ingredients);
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        totalCost: result.totalCost,
+        breakdown: result.breakdown,
+        summary: result.summary
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAvailableIngredients = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId;
+    const { category, search } = req.query;
+
+    const result = await OrderService.getAvailableIngredients(restaurantId, { category, search });
+
+    res.status(200).json({
+      status: 'success',
+      count: result.length,
+      data: {
+        ingredients: result
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createCustomMenu = async (req, res, next) => {
+  try {
+    if (req.user.role !== 'waiter') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Acceso denegado. Se requiere rol de mesero.'
+      });
+    }
+
+    const restaurantId = req.user.restaurantId;
+    const customMenuData = {
+      ...req.body,
+      restaurantId,
+      waiterId: req.user._id
+    };
+
+    const result = await OrderService.createCustomMenuOrder(customMenuData);
+
+    res.status(201).json({
+      status: 'success',
+      message: 'Orden de menú personalizado creada exitosamente',
+      data: {
+        order: result.order,
+        totalCost: result.totalCost,
+        breakdown: result.breakdown
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getOrders = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -32,9 +100,6 @@ export const getOrders = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener una orden específica
-// @route   GET /api/v1/orders/:id
-// @access  Privado (Todo el personal)
 export const getOrder = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -51,16 +116,12 @@ export const getOrder = async (req, res, next) => {
   }
 };
 
-// @desc    Crear nueva orden
-// @route   POST /api/v1/orders
-// @access  Privado (Solo meseros)
 export const createOrder = async (req, res, next) => {
   try {
-    // Check if user is waiter
     if (req.user.role !== 'waiter') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Waiter role required.'
+        message: 'Acceso denegado. Se requiere rol de mesero.'
       });
     }
 
@@ -86,15 +147,12 @@ export const createOrder = async (req, res, next) => {
 };
 
 // @desc    Actualizar orden
-// @route   PUT /api/v1/orders/:id
-// @access  Privado (Solo meseros)
 export const updateOrder = async (req, res, next) => {
   try {
-    // Check if user is waiter
     if (req.user.role !== 'waiter') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Waiter role required.'
+        message: 'Acceso denegado. Se requiere rol de mesero.'
       });
     }
 
@@ -103,7 +161,7 @@ export const updateOrder = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Order updated successfully',
+      message: 'Orden actualizada exitosamente',
       data: {
         order
       }
@@ -113,16 +171,12 @@ export const updateOrder = async (req, res, next) => {
   }
 };
 
-// @desc    Cancelar orden
-// @route   DELETE /api/v1/orders/:id
-// @access  Privado (Gerente y meseros)
 export const deleteOrder = async (req, res, next) => {
   try {
-    // Check if user has permission
     if (!['manager', 'waiter'].includes(req.user.role)) {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager or Waiter role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente o mesero.'
       });
     }
 
@@ -131,7 +185,7 @@ export const deleteOrder = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Order cancelled successfully'
+      message: 'Orden cancelada exitosamente'
     });
   } catch (error) {
     next(error);

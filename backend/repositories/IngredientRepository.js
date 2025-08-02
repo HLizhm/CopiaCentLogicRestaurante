@@ -60,6 +60,31 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
+   * Find ingredient by name and restaurant
+   * @param {String} name - Ingredient name (case insensitive)
+   * @returns {Promise<Object>} Ingredient or null
+   */
+  async findByNameAndRestaurant(name, restaurantId) {
+    return await this.model.findOne({
+      name: { $regex: new RegExp(`^${name}$`, 'i') },
+      restaurantId,
+      isActive: true
+    }).exec();
+  }
+
+  /**
+   * Find multiple ingredients by IDs
+   * @param {Array} ingredientIds - Array of ingredient IDs
+   * @returns {Promise<Array>} Array of ingredients
+   */
+  async findByIds(ingredientIds) {
+    return await this.model.find({
+      _id: { $in: ingredientIds },
+      isActive: true
+    }).exec();
+  }
+
+  /**
    * Get low stock ingredients
    * @param {String} restaurantId - Restaurant ID
    * @returns {Promise<Array>} Array of low stock ingredients
@@ -163,6 +188,20 @@ class IngredientRepository extends BaseRepository {
       unavailable,
       lowStock
     };
+  }
+
+  /**
+   * Find ingredients by multiple IDs
+   * @param {Array} ingredientIds - Array of ingredient IDs
+   * @returns {Promise<Array>} Array of ingredients
+   */
+  async findByIds(ingredientIds) {
+    return await this.model
+      .find({ 
+        _id: { $in: ingredientIds },
+        isActive: true 
+      })
+      .exec();
   }
 
   /**
