@@ -1,100 +1,66 @@
-# CentLogic Restaurant Management
+# CentLogic Restaurant
 
 Sistema de gestión de restaurantes con React y Node.js.
 
-## Configuración de Puertos
-
-Puedes personalizar los puertos editando el archivo `.env`:
+## 🚀 Inicio Rápido
 
 ```bash
-# Puertos configurables
-BACKEND_PORT=5000      # Puerto del API
-FRONTEND_PORT=3000     # Puerto del frontend
-MONGODB_PORT=27017     # Puerto de MongoDB
-```
-
-## Inicio Rápido
-
-```bash
-# Iniciar todo con Docker
 docker-compose up -d
-
-# Verificar que todo esté funcionando
-docker-compose ps
 ```
 
-**URLs (configurables via .env):**
-- Frontend: http://localhost:${FRONTEND_PORT}
-- Backend: http://localhost:${BACKEND_PORT}
-- Estado de salud: http://localhost:${BACKEND_PORT}/health
-- **API Docs**: http://localhost:${BACKEND_PORT}/api-docs (solo en desarrollo)
+**URLs:**
+- Frontend: http://localhost:3000
+- Backend: http://localhost:5000
+- API Docs: http://localhost:5000/api-docs
 
-## Estructura del Proyecto
+## 📁 Estructura
 
 ```
-├── frontend/          # Aplicación React
-├── backend/           # API Node.js
-│   ├── controllers/   # Controladores HTTP
-│   ├── services/      # Lógica de negocio
-│   ├── repositories/  # Acceso a datos
-│   ├── models/        # Esquemas MongoDB
-│   └── routes/        # Rutas de la API
-└── docker-compose.yml # Configuración Docker
+├── frontend/          # React + Vite
+├── backend/           # Node.js + Express + MongoDB
+└── docker-compose.yml
 ```
 
-## Stack Tecnológico
+## 🛠️ Stack
 
-**Frontend:** React, Vite, CSS3  
-**Backend:** Node.js, Express, MongoDB  
-**Autenticación:** JWT, bcrypt  
-**Seguridad:** Helmet, CORS, Rate Limiting  
-**Documentación:** Swagger (aislado, solo desarrollo)
+- **Frontend:** React, Vite, CSS3
+- **Backend:** Node.js, Express, MongoDB, JWT
+- **Documentación:** Swagger UI
 
-## Comandos Útiles
+## 👤 Usuarios de Prueba
+
+- **Gerente:** `manager@centlogic.com` / `password123`
+- **Mesero:** `waiter@centlogic.com` / `password123`
+- **Cajero:** `cashier@centlogic.com` / `password123`
+
+## 📋 Funcionalidades
+
+✅ Gestión de mesas y órdenes  
+✅ Menús personalizados con ingredientes  
+✅ Procesamiento de pagos  
+✅ Control de staff con roles  
+✅ API REST completa  
+
+## 🔧 Comandos
 
 ```bash
-# Desarrollo
-docker-compose up -d              # Iniciar servicios
-docker-compose down               # Detener servicios
-docker-compose logs -f backend    # Ver logs del backend
-docker-compose exec backend sh    # Acceder al contenedor
+# Iniciar/detener
+docker-compose up -d
+docker-compose down
 
-# Base de datos
-npm run seed                      # Cargar datos de prueba
-npm run seed:destroy             # Limpiar base de datos
+# Logs
+docker-compose logs -f backend
 
-# Swagger en producción (opcional)
-ENABLE_SWAGGER=true npm start    # Habilitar docs en producción
+# Datos de prueba
+npm run seed
 ```
 
-## Cuentas de Prueba
+## ⚙️ Configuración
 
-- **Gerente**: `manager@centlogic.com` / `password123`
-- **Mesero**: `waiter@centlogic.com` / `password123`  
-- **Cajero**: `cashier@centlogic.com` / `password123`
-
-## Funcionalidades
-
-- Gestión de mesas y reservas
-- Manejo de órdenes en tiempo real
-- Administración de menú
-- Procesamiento de pagos
-- Control de staff con roles
-- Autenticación JWT
-- **API REST documentada** (Swagger disponible en desarrollo)
-
-## Desarrollo Local (sin Docker)
+Edita `.env` para personalizar puertos:
 
 ```bash
-# Backend
-cd backend
-npm install
-npm run dev
-
-# Frontend  
-cd frontend
-npm install
-npm run dev
+BACKEND_PORT=5000
+FRONTEND_PORT=3000
+MONGODB_PORT=27017
 ```
-
-**Requisitos:** Node.js 18+, MongoDB 6.0+
