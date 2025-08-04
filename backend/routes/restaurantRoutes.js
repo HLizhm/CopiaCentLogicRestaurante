@@ -4,10 +4,13 @@ import {
   getRestaurant,
   updateRestaurantSettings,
   getRestaurantAnalytics,
-  getDashboard
+  getDashboard,
+  createRestaurant
 } from '../controllers/restaurantController.js';
 
 const router = express.Router();
+
+router.post('/create', protect, createRestaurant);
 
 router.get('/', protect, getRestaurant);
 

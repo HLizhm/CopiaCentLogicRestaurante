@@ -93,3 +93,33 @@ export const getDashboard = async (req, res, next) => {
     next(error);
   }
 };
+
+export const createRestaurant = async (req, res, next) => {
+  try {
+    if (req.user.role !== 'gerente') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Solo los gerentes pueden crear restaurantes'
+      });
+    }
+
+    if (req.user.restaurantId) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'El usuario ya está asociado a un restaurante'
+      });
+    }
+
+    const restaurant = await RestaurantService.createRestaurant(req.body, req.user._id);
+
+    res.status(201).json({
+      status: 'success',
+      message: 'Restaurante creado exitosamente',
+      data: {
+        restaurant
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -17,6 +17,54 @@ class RestaurantService extends BaseService {
   }
 
   /**
+   * Create a new restaurant
+   * @param {Object} restaurantData - Restaurant data
+   * @param {String} managerId - Manager user ID
+   * @returns {Promise<Object>} Created restaurant
+   */
+  async createRestaurant(restaurantData, managerId) {
+    try {
+      // Validate required fields
+      const requiredFields = ['name', 'address', 'phone', 'email'];
+      for (const field of requiredFields) {
+        if (!restaurantData[field]) {
+          throw this.createError(`El campo ${field} es requerido`, 400, 'ValidationError');
+        }
+      }
+
+      // Check if restaurant name already exists
+      const existingRestaurant = await this.repository.findOne({ name: restaurantData.name });
+      if (existingRestaurant) {
+        throw this.createError('Ya existe un restaurante con ese nombre', 400, 'ValidationError');
+      }
+
+      // Create restaurant
+      const restaurant = await this.repository.create({
+        name: restaurantData.name,
+        address: restaurantData.address,
+        phone: restaurantData.phone,
+        email: restaurantData.email,
+        settings: {
+          currency: 'MXN',
+          timezone: 'America/Mexico_City',
+          taxRate: 0.16,
+          ...restaurantData.settings
+        },
+        tables: [] // Start with no tables
+      });
+
+      // Update manager's restaurantId
+      await this.userRepository.findByIdAndUpdate(managerId, { 
+        restaurantId: restaurant._id 
+      });
+
+      return restaurant;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
    * Get restaurant with all details (tables, menu, etc.)
    * @param {String} restaurantId - Restaurant ID
    * @returns {Promise<Object>} Restaurant with details
@@ -231,19 +279,6 @@ class RestaurantService extends BaseService {
         default:
           return baseData;
       }
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  /**
-   * Create a new restaurant
-   * @param {Object} restaurantData - Restaurant data
-   * @returns {Promise<Object>} Created restaurant
-   */
-  async createRestaurant(restaurantData) {
-    try {
-      return await this.repository.create(restaurantData);
     } catch (error) {
       throw this.handleError(error);
     }

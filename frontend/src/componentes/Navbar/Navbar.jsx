@@ -29,7 +29,7 @@ export const Navbar = () => {
                         <a href="/profile" className="nav__link">Perfil</a>
                     </li>
                     <li className="nav__li">
-                        <a href="/dashboard" className="nav__link">Dashboard</a>
+                        <a href="/principal-page" className="nav__link">Panel Principal</a>
                     </li>
                     {!isAuthenticated ?
                         <li className="nav__li">
@@ -49,7 +49,7 @@ export const Navbar = () => {
                             <a href="/profile" className="nav__link">Perfil</a>
                         </li>
                         <li className="nav__li">
-                            <a href="/dashboard" className="nav__link">Dashboard</a>
+                            <a href="/principal-page" className="nav__link">Panel Principal</a>
                         </li>
                         {!isAuthenticated ?
                             <li className="nav__li">
