@@ -1,7 +1,5 @@
 import './LoadingSpinner.css';
 
-export const LoadingSpinner = ({size}) => {
-    return (
-        <span className={`spinner ${size}`}></span>
-    )
-}
+export const LoadingSpinner = ({ size = 'medium' }) => {
+  return <span className={`spinner ${size}`}></span>;
+};

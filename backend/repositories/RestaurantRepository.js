@@ -2,8 +2,8 @@ import BaseRepository from './BaseRepository.js';
 import Restaurant from '../models/Restaurant.js';
 
 /**
- * Restaurant Repository
- * Handles all database operations related to restaurants
+ * Repositorio de Restaurantes
+ * Maneja todas las operaciones de base de datos relacionadas con restaurantes
  */
 class RestaurantRepository extends BaseRepository {
   constructor() {
@@ -11,20 +11,20 @@ class RestaurantRepository extends BaseRepository {
   }
 
   /**
-   * Find restaurant with populated tables
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object|null>} Restaurant with tables or null
+   * Busca restaurante con mesas pobladas
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object|null>} Restaurante con mesas o null
    */
   async findWithTables(restaurantId) {
     return await this.model.findById(restaurantId);
   }
 
   /**
-   * Update table status
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} tableId - Table ID
-   * @param {String} status - New status (disponible, ocupada, reservada)
-   * @returns {Promise<Object|null>} Updated restaurant or null
+   * Actualiza el estado de una mesa
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} tableId - ID de la mesa
+   * @param {String} status - Nuevo estado (disponible, ocupada, reservada)
+   * @returns {Promise<Object|null>} Restaurante actualizado o null
    */
   async updateTableStatus(restaurantId, tableId, status) {
     return await this.model.findOneAndUpdate(
@@ -35,11 +35,11 @@ class RestaurantRepository extends BaseRepository {
   }
 
   /**
-   * Assign waiter to table
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} tableId - Table ID
-   * @param {String} waiterId - Waiter ID
-   * @returns {Promise<Object|null>} Updated restaurant or null
+   * Asigna mesero a una mesa
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} tableId - ID de la mesa
+   * @param {String} waiterId - ID del mesero
+   * @returns {Promise<Object|null>} Restaurante actualizado o null
    */
   async assignWaiterToTable(restaurantId, tableId, waiterId) {
     return await this.model.findOneAndUpdate(
@@ -50,9 +50,9 @@ class RestaurantRepository extends BaseRepository {
   }
 
   /**
-   * Get available tables
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of available tables
+   * Obtiene mesas disponibles
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de mesas disponibles
    */
   async getAvailableTables(restaurantId) {
     const restaurant = await this.model.findById(restaurantId);
@@ -62,9 +62,9 @@ class RestaurantRepository extends BaseRepository {
   }
 
   /**
-   * Get occupied tables count
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Number>} Number of occupied tables
+   * Obtiene el conteo de mesas ocupadas
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Number>} Número de mesas ocupadas
    */
   async getOccupiedTablesCount(restaurantId) {
     const restaurant = await this.model.findById(restaurantId);
@@ -74,10 +74,10 @@ class RestaurantRepository extends BaseRepository {
   }
 
   /**
-   * Get table by number
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Number} tableNumber - Table number
-   * @returns {Promise<Object|null>} Table object or null
+   * Obtiene mesa por número
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Number} tableNumber - Número de mesa
+   * @returns {Promise<Object|null>} Objeto mesa o null
    */
   async getTableByNumber(restaurantId, tableNumber) {
     const restaurant = await this.model.findById(restaurantId);
@@ -87,10 +87,10 @@ class RestaurantRepository extends BaseRepository {
   }
 
   /**
-   * Update restaurant settings
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} settings - Settings to update
-   * @returns {Promise<Object|null>} Updated restaurant or null
+   * Actualiza configuraciones del restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} settings - Configuraciones a actualizar
+   * @returns {Promise<Object|null>} Restaurante actualizado o null
    */
   async updateSettings(restaurantId, settings) {
     return await this.model.findByIdAndUpdate(

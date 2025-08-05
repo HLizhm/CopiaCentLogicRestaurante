@@ -1,15 +1,16 @@
 import StaffService from '../services/StaffService.js';
 
-// @desc    Obtener todos los miembros del personal
-// @route   GET /api/v1/restaurant/staff
-// @access  Privado (Solo manager)
+/**
+ * @desc    Obtener todos los miembros del personal
+ * @route   GET /api/v1/restaurant/staff
+ * @access  Privado (Solo gerente)
+ */
 export const getStaff = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -34,16 +35,17 @@ export const getStaff = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener miembro específico del personal
-// @route   GET /api/v1/restaurant/staff/:staffId
-// @access  Privado (Solo manager)
+/**
+ * @desc    Obtener miembro específico del personal
+ * @route   GET /api/v1/restaurant/staff/:staffId
+ * @access  Privado (Solo gerente)
+ */
 export const getStaffMember = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -63,16 +65,17 @@ export const getStaffMember = async (req, res, next) => {
   }
 };
 
-// @desc    Crear nuevo miembro del personal
-// @route   POST /api/v1/restaurant/staff
-// @access  Privado (Solo manager)
+/**
+ * @desc    Crear nuevo miembro del personal
+ * @route   POST /api/v1/restaurant/staff
+ * @access  Privado (Solo gerente)
+ */
 export const createStaffMember = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -81,7 +84,7 @@ export const createStaffMember = async (req, res, next) => {
 
     res.status(201).json({
       status: 'success',
-      message: 'Staff member created successfully',
+      message: 'Miembro del personal creado exitosamente',
       data: {
         staff
       }
@@ -91,16 +94,17 @@ export const createStaffMember = async (req, res, next) => {
   }
 };
 
-// @desc    Actualizar miembro del personal
-// @route   PUT /api/v1/restaurant/staff/:staffId
-// @access  Privado (Solo manager)
+/**
+ * @desc    Actualizar miembro del personal
+ * @route   PUT /api/v1/restaurant/staff/:staffId
+ * @access  Privado (Solo gerente)
+ */
 export const updateStaffMember = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -111,7 +115,7 @@ export const updateStaffMember = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Staff member updated successfully',
+      message: 'Miembro del personal actualizado exitosamente',
       data: {
         staff
       }
@@ -121,16 +125,17 @@ export const updateStaffMember = async (req, res, next) => {
   }
 };
 
-// @desc    Eliminar miembro del personal
-// @route   DELETE /api/v1/restaurant/staff/:staffId
-// @access  Privado (Solo manager)
+/**
+ * @desc    Eliminar miembro del personal
+ * @route   DELETE /api/v1/restaurant/staff/:staffId
+ * @access  Privado (Solo gerente)
+ */
 export const deleteStaffMember = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -148,16 +153,17 @@ export const deleteStaffMember = async (req, res, next) => {
   }
 };
 
-// @desc    Cambiar estado del miembro del personal
-// @route   PATCH /api/v1/restaurant/staff/:staffId/status
-// @access  Privado (Solo manager)
+/**
+ * @desc    Cambiar estado del miembro del personal
+ * @route   PATCH /api/v1/restaurant/staff/:staffId/status
+ * @access  Privado (Solo gerente)
+ */
 export const updateStaffStatus = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -168,7 +174,7 @@ export const updateStaffStatus = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Staff status updated successfully',
+      message: 'Estado del personal actualizado exitosamente',
       data: {
         staff
       }
@@ -178,16 +184,17 @@ export const updateStaffStatus = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener horario del personal
-// @route   GET /api/v1/restaurant/staff/:staffId/schedule
-// @access  Privado (Solo manager)
+/**
+ * @desc    Obtener horario del personal
+ * @route   GET /api/v1/restaurant/staff/:staffId/schedule
+ * @access  Privado (Solo gerente)
+ */
 export const getStaffSchedule = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -207,16 +214,17 @@ export const getStaffSchedule = async (req, res, next) => {
   }
 };
 
-// @desc    Actualizar horario del personal
-// @route   PUT /api/v1/restaurant/staff/:staffId/schedule
-// @access  Privado (Solo manager)
+/**
+ * @desc    Actualizar horario del personal
+ * @route   PUT /api/v1/restaurant/staff/:staffId/schedule
+ * @access  Privado (Solo gerente)
+ */
 export const updateStaffSchedule = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -227,7 +235,7 @@ export const updateStaffSchedule = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Staff schedule updated successfully',
+      message: 'Horario del personal actualizado exitosamente',
       data: {
         schedule
       }

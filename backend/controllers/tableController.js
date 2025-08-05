@@ -1,8 +1,10 @@
 import TableService from '../services/TableService.js';
 
-// @desc    Obtener todas las mesas del restaurante
-// @route   GET /api/v1/tables
-// @access  Privado (Todo el personal)
+/**
+ * @desc    Obtener todas las mesas del restaurante
+ * @route   GET /api/v1/tables
+ * @access  Privado (Todo el personal)
+ */
 export const getTables = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -26,9 +28,11 @@ export const getTables = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener una mesa específica
-// @route   GET /api/v1/tables/:id
-// @access  Privado (Todo el personal)
+/**
+ * @desc    Obtener una mesa específica
+ * @route   GET /api/v1/tables/:id
+ * @access  Privado (Todo el personal)
+ */
 export const getTable = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -45,16 +49,18 @@ export const getTable = async (req, res, next) => {
   }
 };
 
-// @desc    Crear nueva mesa
-// @route   POST /api/v1/tables
-// @access  Privado (Solo manager)
+/**
+ * @desc    Crear nueva mesa
+ * @route   POST /api/v1/tables
+ * @access  Privado (Solo gerente)
+ */
 export const createTable = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    // Verificar que el usuario es gerente
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -64,7 +70,7 @@ export const createTable = async (req, res, next) => {
 
     res.status(201).json({
       status: 'success',
-      message: 'Table created successfully',
+      message: 'Mesa creada exitosamente',
       data: {
         table
       }
@@ -74,16 +80,18 @@ export const createTable = async (req, res, next) => {
   }
 };
 
-// @desc    Actualizar mesa
-// @route   PUT /api/v1/tables/:id
-// @access  Privado (Solo manager)
+/**
+ * @desc    Actualizar mesa
+ * @route   PUT /api/v1/tables/:id
+ * @access  Privado (Solo gerente)
+ */
 export const updateTable = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    // Verificar que el usuario es gerente
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -92,7 +100,7 @@ export const updateTable = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Table updated successfully',
+      message: 'Mesa actualizada exitosamente',
       data: {
         table
       }
@@ -102,16 +110,18 @@ export const updateTable = async (req, res, next) => {
   }
 };
 
-// @desc    Eliminar mesa
-// @route   DELETE /api/v1/tables/:id
-// @access  Privado (Solo manager)
+/**
+ * @desc    Eliminar mesa
+ * @route   DELETE /api/v1/tables/:id
+ * @access  Privado (Solo gerente)
+ */
 export const deleteTable = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    // Verificar que el usuario es gerente
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -120,23 +130,25 @@ export const deleteTable = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Table deleted successfully'
+      message: 'Mesa eliminada exitosamente'
     });
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Actualizar estado de mesa
-// @route   PATCH /api/v1/tables/:id/status
-// @access  Privado (Mesero y Manager)
+/**
+ * @desc    Actualizar estado de mesa
+ * @route   PATCH /api/v1/tables/:id/status
+ * @access  Privado (Mesero y gerente)
+ */
 export const updateTableStatus = async (req, res, next) => {
   try {
-    // Check if user has permission (waiter or manager)
-    if (!['waiter', 'manager'].includes(req.user.role)) {
+    // Verificar que el usuario tiene permisos (mesero o gerente)
+    if (!['mesero', 'gerente'].includes(req.user.role)) {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Waiter or Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de mesero o gerente.'
       });
     }
 
@@ -152,7 +164,7 @@ export const updateTableStatus = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Table status updated successfully',
+      message: 'Estado de mesa actualizado exitosamente',
       data: {
         table
       }

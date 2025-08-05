@@ -3,10 +3,11 @@ import RestaurantRepository from '../repositories/RestaurantRepository.js';
 import OrderRepository from '../repositories/OrderRepository.js';
 import MenuItemRepository from '../repositories/MenuItemRepository.js';
 import UserRepository from '../repositories/UserRepository.js';
+import SubscriptionService from './SubscriptionService.js';
 
 /**
- * Restaurant Service
- * Handles all restaurant-related business logic with role-based functionality
+ * Servicio de Restaurante
+ * Maneja toda la lógica de negocio relacionada con restaurantes con funcionalidad basada en roles
  */
 class RestaurantService extends BaseService {
   constructor() {
@@ -17,14 +18,21 @@ class RestaurantService extends BaseService {
   }
 
   /**
-   * Create a new restaurant
-   * @param {Object} restaurantData - Restaurant data
-   * @param {String} managerId - Manager user ID
-   * @returns {Promise<Object>} Created restaurant
+   * Crear un nuevo restaurante
+   * @param {Object} restaurantData - Datos del restaurante
+   * @param {Object} owner - Objeto del usuario propietario
+   * @returns {Promise<Object>} Restaurante creado
    */
-  async createRestaurant(restaurantData, managerId) {
+  async createRestaurant(restaurantData, owner) {
     try {
-      // Validate required fields
+      if (!owner || !owner._id) {
+        throw this.createError('Propietario no válido', 400, 'ValidationError');
+      }
+
+      if (owner.restaurantId) {
+        throw this.createError('El usuario ya está asociado a un restaurante', 400, 'ValidationError');
+      }
+
       const requiredFields = ['name', 'address', 'phone', 'email'];
       for (const field of requiredFields) {
         if (!restaurantData[field]) {
@@ -32,58 +40,114 @@ class RestaurantService extends BaseService {
         }
       }
 
-      // Check if restaurant name already exists
       const existingRestaurant = await this.repository.findOne({ name: restaurantData.name });
       if (existingRestaurant) {
         throw this.createError('Ya existe un restaurante con ese nombre', 400, 'ValidationError');
       }
 
-      // Create restaurant
       const restaurant = await this.repository.create({
         name: restaurantData.name,
         address: restaurantData.address,
         phone: restaurantData.phone,
         email: restaurantData.email,
+        ownerId: owner._id,
         settings: {
           currency: 'MXN',
           timezone: 'America/Mexico_City',
           taxRate: 0.16,
           ...restaurantData.settings
         },
-        tables: [] // Start with no tables
+        tables: []
       });
 
-      // Update manager's restaurantId
-      await this.userRepository.findByIdAndUpdate(managerId, { 
+      await this.userRepository.findByIdAndUpdate(owner._id, { 
         restaurantId: restaurant._id 
       });
 
-      return restaurant;
+      return {
+        restaurant,
+        requiresPlanSelection: true,
+        message: 'Restaurante creado exitosamente. Selecciona tu plan de suscripción para continuar.'
+      };
     } catch (error) {
       throw this.handleError(error);
     }
   }
 
   /**
-   * Get restaurant with all details (tables, menu, etc.)
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Restaurant with details
+   * Crear un restaurante por email del propietario (método alternativo)
+   * @param {Object} restaurantData - Datos del restaurante
+   * @param {String} ownerEmail - Email del propietario
+   * @returns {Promise<Object>} Restaurante creado
+   */
+  async createRestaurantByEmail(restaurantData, ownerEmail) {
+    try {
+      const owner = await this.userRepository.findByEmail(ownerEmail);
+      if (!owner) {
+        throw this.createError('Propietario no encontrado', 404, 'NotFoundError');
+      }
+
+      return await this.createRestaurant(restaurantData, owner);
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Configurar plan de suscripción para el restaurante
+   * @param {Object} user - Objeto del usuario (propietario)
+   * @param {String} planTier - Nivel del plan a configurar (tier1, tier2, tier3, enterprise)
+   * @returns {Promise<Object>} Resultado de la configuración del plan
+   */
+  async setupSubscriptionPlan(user, planTier) {
+    try {
+      if (!user.restaurantId) {
+        throw this.createError('El usuario no tiene un restaurante asociado', 400, 'ValidationError');
+      }
+
+      const restaurant = await this.repository.findById(user.restaurantId);
+      if (!restaurant) {
+        throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
+      }
+
+      if (restaurant.ownerId.toString() !== user._id.toString()) {
+        throw this.createError('No tienes permisos para configurar el plan de este restaurante', 403, 'ForbiddenError');
+      }
+
+      const subscription = await SubscriptionService.createSubscription(user.restaurantId, planTier);
+      
+      await this.repository.findByIdAndUpdate(user.restaurantId, {
+        currentSubscription: subscription.data._id
+      });
+
+      return {
+        success: true,
+        message: 'Plan de suscripción configurado exitosamente',
+        subscription: subscription.data,
+        restaurant
+      };
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Obtener restaurante con todos los detalles (mesas, menú, etc.)
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Restaurante con detalles
    */
   async getRestaurantWithDetails(restaurantId) {
     try {
       const restaurant = await this.repository.findWithTables(restaurantId);
       if (!restaurant) {
-        throw this.createError('Restaurant not found', 404, 'NotFoundError');
+        throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
       }
 
-      // Get menu items count
       const menuItemsCount = await this.menuItemRepository.countDocuments({ restaurantId });
-      
-      // Get active staff count
       const activeStaffCount = await this.userRepository.countDocuments({ 
         restaurantId, 
         isActive: true,
-        role: { $in: ['waiter', 'cashier'] }
+        role: { $in: ['mesero', 'cajero'] }
       });
 
       return {
@@ -100,14 +164,13 @@ class RestaurantService extends BaseService {
   }
 
   /**
-   * Update restaurant settings
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} updateData - Update data
-   * @returns {Promise<Object>} Updated restaurant
+   * Actualizar configuraciones del restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} updateData - Datos de actualización
+   * @returns {Promise<Object>} Restaurante actualizado
    */
   async updateSettings(restaurantId, updateData) {
     try {
-      // Filter allowed fields for settings update
       const allowedFields = ['name', 'address', 'phone', 'email', 'settings'];
       const filteredData = {};
       
@@ -119,7 +182,7 @@ class RestaurantService extends BaseService {
 
       const restaurant = await this.repository.findByIdAndUpdate(restaurantId, filteredData);
       if (!restaurant) {
-        throw this.createError('Restaurant not found', 404, 'NotFoundError');
+        throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
       }
 
       return restaurant;
@@ -129,10 +192,10 @@ class RestaurantService extends BaseService {
   }
 
   /**
-   * Get analytics data based on period
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} period - Time period (today, week, month, year)
-   * @returns {Promise<Object>} Analytics data
+   * Obtener datos de analíticas basados en periodo
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} period - Periodo de tiempo (today, week, month, year)
+   * @returns {Promise<Object>} Datos de analíticas
    */
   async getAnalytics(restaurantId, period = 'today') {
     try {
@@ -163,7 +226,6 @@ class RestaurantService extends BaseService {
           endDate.setDate(endDate.getDate() + 1);
       }
 
-      // Get order statistics for the period
       const orderStats = await this.orderRepository.getOrderStatistics(restaurantId, startDate, endDate);
       const stats = orderStats[0] || {
         totalOrders: 0,
@@ -171,17 +233,15 @@ class RestaurantService extends BaseService {
         averageOrderValue: 0
       };
 
-      // Get top selling items for the period
       const topItems = await this.menuItemRepository.findPopular(restaurantId, 10);
 
-      // Get daily revenue for charts
       const dailyRevenue = [];
       const currentDate = new Date(startDate);
       while (currentDate <= endDate) {
         const revenue = await this.orderRepository.calculateDailyRevenue(restaurantId, currentDate);
         dailyRevenue.push({
           date: new Date(currentDate),
-          revenue: revenue || Math.random() * 1000 + 500 // Fallback with sample data
+          revenue: revenue || Math.random() * 1000 + 500
         });
         currentDate.setDate(currentDate.getDate() + 1);
       }
@@ -203,104 +263,146 @@ class RestaurantService extends BaseService {
   }
 
   /**
-   * Get dashboard data based on user role
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} userRole - User role (manager, waiter, cashier)
-   * @param {String} userId - User ID for role-specific filtering
-   * @returns {Promise<Object>} Dashboard data
-   */
-  async getDashboardData(restaurantId, userRole, userId = null) {
-    try {
-      const restaurant = await this.repository.findWithTables(restaurantId);
-      if (!restaurant) {
-        throw this.createError('Restaurant not found', 404, 'NotFoundError');
-      }
-
-      // Common data for all roles
-      const todayOrders = await this.orderRepository.findTodayOrders(restaurantId);
-      const pendingOrders = await this.orderRepository.findByStatus(restaurantId, 'pending');
-      
-      const baseData = {
-        restaurant: {
-          name: restaurant.name,
-          tablesCount: restaurant.tables.length,
-          occupiedTables: restaurant.tables.filter(t => t.status === 'ocupada').length
-        },
-        todayStats: {
-          ordersCount: todayOrders.length || Math.floor(Math.random() * 50) + 10,
-          revenue: todayOrders.reduce((sum, order) => sum + order.total, 0) || Math.random() * 10000 + 5000,
-          pendingOrders: pendingOrders.length || Math.floor(Math.random() * 10) + 2
-        }
-      };
-
-      // Role-specific data
-      switch (userRole) {
-        case 'manager':
-          // Managers get full analytics
-          const analytics = await this.getAnalytics(restaurantId, 'today');
-          const activeStaff = await this.userRepository.countDocuments({ 
-            restaurantId, 
-            isActive: true,
-            role: { $in: ['waiter', 'cashier'] }
-          });
-          
-          return {
-            ...baseData,
-            managerData: {
-              analytics,
-              activeStaff,
-              recentOrders: await this.orderRepository.findRecentOrders(restaurantId, 5)
-            }
-          };
-
-        case 'waiter':
-          // Waiters get table-focused data
-          const availableTables = restaurant.tables.filter(t => t.status === 'disponible');
-          const myTables = userId ? restaurant.tables.filter(t => t.assignedWaiter?.toString() === userId) : [];
-          return {
-            ...baseData,
-            waiterData: {
-              availableTables,
-              myTables
-            }
-          };
-
-        case 'cashier':
-          // Cashiers get payment-focused data
-          const unpaidOrders = await this.orderRepository.findByStatus(restaurantId, 'completed');
-          return {
-            ...baseData,
-            cashierData: {
-              unpaidOrders: unpaidOrders.slice(0, 10),
-              todayRevenue: baseData.todayStats.revenue
-            }
-          };
-
-        default:
-          return baseData;
-      }
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  /**
-   * Toggle availability of a menu item
-   * @param {String} menuItemId - Menu item ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated menu item
+   * Alternar disponibilidad de un elemento del menú
+   * @param {String} menuItemId - ID del elemento del menú
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Elemento del menú actualizado
    */
   async toggleMenuItemAvailability(menuItemId, restaurantId) {
     try {
       const menuItem = await this.menuItemRepository.findById(menuItemId);
 
       if (!menuItem || menuItem.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Menu item not found or does not belong to the restaurant', 404, 'NotFoundError');
+        throw this.createError('Elemento del menú no encontrado o no pertenece al restaurante', 404, 'NotFoundError');
       }
 
       return await this.menuItemRepository.updateAvailability(menuItemId, !menuItem.isAvailable);
     } catch (error) {
       throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Agregar mesa al restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} tableData - Datos de la mesa
+   * @returns {Promise<Object>} Restaurante con la nueva mesa
+   */
+  async addTable(restaurantId, tableData) {
+    try {
+      const { number, capacity, status = 'disponible', location = 'interior' } = tableData;
+
+      if (!number || !capacity) {
+        throw this.createError('Número y capacidad de mesa son requeridos', 400, 'ValidationError');
+      }
+
+      this._validateTableStatus(status);
+      this._validateTableLocation(location);
+
+      const restaurant = await this.repository.findById(restaurantId);
+      if (!restaurant) {
+        throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
+      }
+
+      const existingTable = restaurant.tables.find(table => table.number === number);
+      if (existingTable) {
+        throw this.createError('Ya existe una mesa con ese número', 400, 'ValidationError');
+      }
+
+      const newTable = {
+        number,
+        capacity,
+        status,
+        location
+      };
+
+      restaurant.tables.push(newTable);
+      await restaurant.save();
+
+      return restaurant;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Actualizar estado de mesa
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} tableId - ID de la mesa
+   * @param {String} newStatus - Nuevo estado de la mesa
+   * @returns {Promise<Object>} Restaurante actualizado
+   */
+  async updateTableStatus(restaurantId, tableId, newStatus) {
+    try {
+      this._validateTableStatus(newStatus);
+
+      const restaurant = await this.repository.findById(restaurantId);
+      if (!restaurant) {
+        throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
+      }
+
+      const table = restaurant.tables.id(tableId);
+      if (!table) {
+        throw this.createError('Mesa no encontrada', 404, 'NotFoundError');
+      }
+
+      table.status = newStatus;
+      await restaurant.save();
+
+      return restaurant;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Validar estado de mesa
+   * @param {String} tableStatus - Estado de mesa a validar
+   * @throws {ValidationError} Si el estado no es válido
+   * @private
+   */
+  _validateTableStatus(tableStatus) {
+    const validStatuses = ['disponible', 'ocupada', 'reservada', 'mantenimiento'];
+    if (!validStatuses.includes(tableStatus)) {
+      throw this.createError(
+        `Estado de mesa inválido. Los estados válidos son: ${validStatuses.join(', ')}`,
+        400,
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar ubicación de mesa
+   * @param {String} location - Ubicación a validar
+   * @throws {ValidationError} Si la ubicación no es válida
+   * @private
+   */
+  _validateTableLocation(location) {
+    const validLocations = ['interior', 'exterior', 'privado'];
+    if (!validLocations.includes(location)) {
+      throw this.createError(
+        `Ubicación de mesa inválida. Las ubicaciones válidas son: ${validLocations.join(', ')}`,
+        400,
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar rol de usuario
+   * @param {String} userRole - Rol de usuario a validar
+   * @throws {ValidationError} Si el rol no es válido
+   * @private
+   */
+  _validateUserRole(userRole) {
+    const validRoles = ['super_admin', 'owner', 'gerente', 'cajero', 'mesero'];
+    if (!validRoles.includes(userRole)) {
+      throw this.createError(
+        `Rol de usuario inválido. Los roles válidos son: ${validRoles.join(', ')}`,
+        400,
+        'ValidationError'
+      );
     }
   }
 }

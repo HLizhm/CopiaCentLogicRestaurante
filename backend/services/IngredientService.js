@@ -1,17 +1,31 @@
 import BaseService from './BaseService.js';
 import IngredientRepository from '../repositories/IngredientRepository.js';
 
+/**
+ * Servicio de Ingredientes
+ * Maneja la lógica de negocio relacionada con ingredientes
+ */
 class IngredientService extends BaseService {
   constructor() {
     super(IngredientRepository);
   }
 
+  /**
+   * Obtener ingredientes de un restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Filtros de búsqueda
+   * @param {String} userRole - Rol del usuario
+   * @returns {Promise<Object>} Ingredientes paginados
+   */
   async getIngredients(restaurantId, filters = {}, userRole = null) {
     try {
       const { category, isAvailable, isLowStock, search, page = 1, limit = 50 } = filters;
       
       const criteria = {};
-      if (category) criteria.category = category;
+      if (category) {
+        this._validateCategory(category);
+        criteria.category = category;
+      }
       if (isAvailable !== undefined) criteria.isAvailable = isAvailable;
       if (isLowStock) criteria.isLowStock = true;
       if (search) criteria.search = search;
@@ -25,7 +39,6 @@ class IngredientService extends BaseService {
       const ingredients = await this.repository.findByRestaurant(restaurantId, criteria, options);
       const total = await this.repository.countDocuments({ restaurantId, isActive: true, ...criteria });
 
-      // Filter sensitive data based on role
       const filteredIngredients = this.filterIngredientsByRole(ingredients, userRole);
 
       return {
@@ -43,25 +56,24 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Create new ingredient (Manager only)
-   * @param {Object} ingredientData - Ingredient data
-   * @param {String} userRole - User role
-   * @returns {Promise<Object>} Created ingredient
+   * Crear nuevo ingrediente (solo gerente y owner)
+   * @param {Object} ingredientData - Datos del ingrediente
+   * @param {String} userRole - Rol del usuario
+   * @returns {Promise<Object>} Ingrediente creado
    */
   async createIngredient(ingredientData, userRole) {
     try {
-      if (userRole !== 'manager') {
-        throw this.createError('Only managers can create ingredients', 403, 'AuthorizationError');
-      }
+      this._validateUserRole(userRole, ['gerente', 'owner']);
 
       const { name, category, basePrice, unit, restaurantId } = ingredientData;
 
-      // Validate required fields
       if (!name || !category || !basePrice || !unit) {
-        throw this.createError('Name, category, base price, and unit are required', 400, 'ValidationError');
+        throw this.createError('El nombre, categoría, precio base y unidad son obligatorios', 400, 'ValidationError');
       }
 
-      // Check for duplicate ingredient names in the same restaurant
+      this._validateCategory(category);
+      this._validateUnit(unit);
+
       const existingIngredient = await this.repository.findOne({
         restaurantId,
         name: { $regex: new RegExp(`^${name}$`, 'i') },
@@ -69,7 +81,7 @@ class IngredientService extends BaseService {
       });
 
       if (existingIngredient) {
-        throw this.createError('An ingredient with this name already exists', 409, 'ConflictError');
+        throw this.createError('Ya existe un ingrediente con este nombre', 409, 'ConflictError');
       }
 
       const ingredient = await this.repository.create({
@@ -86,36 +98,41 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Update ingredient (Manager/Staff with restrictions)
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} ingredientId - Ingredient ID
-   * @param {Object} updateData - Update data
-   * @param {String} userRole - User role
-   * @returns {Promise<Object>} Updated ingredient
+   * Actualizar ingrediente (gerente/owner con acceso completo, personal con restricciones)
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} ingredientId - ID del ingrediente
+   * @param {Object} updateData - Datos de actualización
+   * @param {String} userRole - Rol del usuario
+   * @returns {Promise<Object>} Ingrediente actualizado
    */
   async updateIngredient(restaurantId, ingredientId, updateData, userRole) {
     try {
       const ingredient = await this.repository.findById(ingredientId);
       if (!ingredient) {
-        throw this.createError('Ingredient not found', 404, 'NotFoundError');
+        throw this.createError('Ingrediente no encontrado', 404, 'NotFoundError');
       }
 
       if (ingredient.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Ingredient does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El ingrediente no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Role-based permission checks
-      if (userRole === 'waiter' || userRole === 'cashier') {
-        // Limited updates for non-management roles
+      if (['mesero', 'cajero'].includes(userRole)) {
         const allowedUpdates = ['stockQuantity', 'isAvailable'];
         const restrictedUpdates = Object.keys(updateData).filter(key => !allowedUpdates.includes(key));
         
         if (restrictedUpdates.length > 0) {
-          throw this.createError(`Not authorized to update: ${restrictedUpdates.join(', ')}`, 403, 'AuthorizationError');
+          throw this.createError(`No autorizado para actualizar: ${restrictedUpdates.join(', ')}`, 403, 'AuthorizationError');
         }
       }
 
-      // Validate name uniqueness if name is being updated
+      if (updateData.category) {
+        this._validateCategory(updateData.category);
+      }
+
+      if (updateData.unit) {
+        this._validateUnit(updateData.unit);
+      }
+
       if (updateData.name && updateData.name !== ingredient.name) {
         const existingIngredient = await this.repository.findOne({
           restaurantId,
@@ -125,7 +142,7 @@ class IngredientService extends BaseService {
         });
 
         if (existingIngredient) {
-          throw this.createError('An ingredient with this name already exists', 409, 'ConflictError');
+          throw this.createError('Ya existe un ingrediente con este nombre', 409, 'ConflictError');
         }
       }
 
@@ -142,33 +159,30 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Update ingredient stock
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} ingredientId - Ingredient ID
-   * @param {Number} quantity - Quantity to add/remove
-   * @param {String} userRole - User role
-   * @param {String} reason - Reason for stock change
-   * @returns {Promise<Object>} Updated ingredient
+   * Actualizar inventario de ingrediente
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} ingredientId - ID del ingrediente
+   * @param {Number} quantity - Cantidad a agregar/remover
+   * @param {String} userRole - Rol del usuario
+   * @param {String} reason - Razón del cambio de inventario
+   * @returns {Promise<Object>} Ingrediente actualizado
    */
   async updateStock(restaurantId, ingredientId, quantity, userRole, reason = '') {
     try {
-      if (!['manager', 'waiter'].includes(userRole)) {
-        throw this.createError('Not authorized to update stock', 403, 'AuthorizationError');
+      if (!['gerente', 'owner', 'mesero'].includes(userRole)) {
+        throw this.createError('No autorizado para actualizar inventario', 403, 'AuthorizationError');
       }
 
       const ingredient = await this.repository.findById(ingredientId);
       if (!ingredient) {
-        throw this.createError('Ingredient not found', 404, 'NotFoundError');
+        throw this.createError('Ingrediente no encontrado', 404, 'NotFoundError');
       }
 
       if (ingredient.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Ingredient does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El ingrediente no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
       const updatedIngredient = await this.repository.updateStock(ingredientId, quantity);
-
-      // Log stock change (you might want to create a separate StockLog model)
-
 
       return updatedIngredient;
     } catch (error) {
@@ -177,14 +191,15 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Get ingredients by category
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} category - Category name
-   * @param {String} userRole - User role
-   * @returns {Promise<Array>} Ingredients in category
+   * Obtener ingredientes por categoría
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} category - Nombre de la categoría
+   * @param {String} userRole - Rol del usuario
+   * @returns {Promise<Array>} Ingredientes de la categoría
    */
   async getIngredientsByCategory(restaurantId, category, userRole = null) {
     try {
+      this._validateCategory(category);
       const ingredients = await this.repository.findByCategory(restaurantId, category);
       return this.filterIngredientsByRole(ingredients, userRole);
     } catch (error) {
@@ -193,15 +208,15 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Get low stock ingredients
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} userRole - User role
-   * @returns {Promise<Array>} Low stock ingredients
+   * Obtener ingredientes con inventario bajo
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} userRole - Rol del usuario
+   * @returns {Promise<Array>} Ingredientes con inventario bajo
    */
   async getLowStockIngredients(restaurantId, userRole) {
     try {
-      if (!['manager', 'waiter'].includes(userRole)) {
-        throw this.createError('Not authorized to view stock information', 403, 'AuthorizationError');
+      if (!['gerente', 'owner', 'mesero'].includes(userRole)) {
+        throw this.createError('No autorizado para ver información de inventario', 403, 'AuthorizationError');
       }
 
       const ingredients = await this.repository.getLowStockIngredients(restaurantId);
@@ -212,10 +227,10 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Check availability for order items
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Array} ingredientChecks - Array of ingredient requirements
-   * @returns {Promise<Object>} Availability status
+   * Verificar disponibilidad para elementos de pedido
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Array} ingredientChecks - Array de requerimientos de ingredientes
+   * @returns {Promise<Object>} Estado de disponibilidad
    */
   async checkOrderAvailability(restaurantId, ingredientChecks) {
     try {
@@ -226,16 +241,16 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Process ingredient usage for order
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Array} ingredientUsage - Array of ingredient usage
-   * @returns {Promise<Array>} Updated ingredients
+   * Procesar uso de ingredientes para pedido
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Array} ingredientUsage - Array de uso de ingredientes
+   * @returns {Promise<Array>} Ingredientes actualizados
    */
   async processIngredientUsage(restaurantId, ingredientUsage) {
     try {
       const updates = ingredientUsage.map(usage => ({
         ingredientId: usage.ingredientId,
-        quantity: -Math.abs(usage.quantity) // Always negative for usage
+        quantity: -Math.abs(usage.quantity)
       }));
 
       return await this.repository.bulkUpdateStock(updates);
@@ -245,22 +260,20 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Filter ingredient data based on user role
-   * @param {Array} ingredients - Ingredients array
-   * @param {String} userRole - User role
-   * @returns {Array} Filtered ingredients
+   * Filtrar datos de ingredientes según el rol del usuario
+   * @param {Array} ingredients - Array de ingredientes
+   * @param {String} userRole - Rol del usuario
+   * @returns {Array} Ingredientes filtrados
    */
   filterIngredientsByRole(ingredients, userRole) {
-    if (!userRole || userRole === 'manager') {
-      return ingredients; // Managers see everything
+    if (!userRole || ['gerente', 'owner'].includes(userRole)) {
+      return ingredients;
     }
 
-    // Filter sensitive information for non-managers
     return ingredients.map(ingredient => {
       const filtered = ingredient.toObject();
       
-      if (userRole === 'cashier') {
-        // Cashiers don't need stock or supplier info
+      if (userRole === 'cajero') {
         delete filtered.stockQuantity;
         delete filtered.minStockLevel;
         delete filtered.maxStockLevel;
@@ -272,21 +285,75 @@ class IngredientService extends BaseService {
   }
 
   /**
-   * Get ingredient usage statistics (Manager only)
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} dateRange - Date range for statistics
-   * @param {String} userRole - User role
-   * @returns {Promise<Array>} Usage statistics
+   * Obtener estadísticas de uso de ingredientes (solo gerente y owner)
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} dateRange - Rango de fechas para estadísticas
+   * @param {String} userRole - Rol del usuario
+   * @returns {Promise<Array>} Estadísticas de uso
    */
   async getUsageStatistics(restaurantId, dateRange, userRole) {
     try {
-      if (userRole !== 'manager') {
-        throw this.createError('Only managers can view usage statistics', 403, 'AuthorizationError');
-      }
+      this._validateUserRole(userRole, ['gerente', 'owner']);
 
       return await this.repository.getUsageStatistics(restaurantId, dateRange);
     } catch (error) {
       throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Validar categoría de ingrediente
+   * @private
+   * @param {String} category - Categoría a validar
+   * @throws {Error} Si la categoría no es válida
+   */
+  _validateCategory(category) {
+    const validCategories = [
+      'proteina', 'verdura', 'fruta', 'grano', 'lacteo', 'especia', 'salsa', 
+      'aceite', 'frutos_secos', 'mariscos', 'carne', 'hierba', 'bebida', 'guarnicion'
+    ];
+    
+    if (!validCategories.includes(category)) {
+      throw this.createError(
+        `Categoría inválida. Debe ser una de: ${validCategories.join(', ')}`, 
+        400, 
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar unidad de medida
+   * @private
+   * @param {String} unit - Unidad a validar
+   * @throws {Error} Si la unidad no es válida
+   */
+  _validateUnit(unit) {
+    const validUnits = ['gramo', 'kg', 'pieza', 'ml', 'litro', 'taza', 'cucharada', 'cucharadita', 'rebanada'];
+    
+    if (!validUnits.includes(unit)) {
+      throw this.createError(
+        `Unidad inválida. Debe ser una de: ${validUnits.join(', ')}`, 
+        400, 
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar rol de usuario
+   * @private
+   * @param {String} userRole - Rol del usuario
+   * @param {Array} allowedRoles - Roles permitidos
+   * @throws {Error} Si el rol no está autorizado
+   */
+  _validateUserRole(userRole, allowedRoles) {
+    if (!allowedRoles.includes(userRole)) {
+      throw this.createError(
+        `No autorizado. Solo los roles ${allowedRoles.join(', ')} pueden realizar esta acción`, 
+        403, 
+        'AuthorizationError'
+      );
     }
   }
 }

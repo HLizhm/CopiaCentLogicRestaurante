@@ -2,8 +2,8 @@ import BaseRepository from './BaseRepository.js';
 import Payment from '../models/Payment.js';
 
 /**
- * Payment Repository
- * Handles all database operations related to payments
+ * Repositorio de Pagos
+ * Maneja todas las operaciones de base de datos relacionadas con pagos
  */
 class PaymentRepository extends BaseRepository {
   constructor() {
@@ -11,11 +11,11 @@ class PaymentRepository extends BaseRepository {
   }
 
   /**
-   * Find payments by restaurant with date range
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Date} startDate - Start date
-   * @param {Date} endDate - End date
-   * @returns {Promise<Array>} Array of payments
+   * Busca pagos por restaurante con rango de fechas
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Date} startDate - Fecha de inicio
+   * @param {Date} endDate - Fecha de fin
+   * @returns {Promise<Array>} Array de pagos
    */
   async findByDateRange(restaurantId, startDate, endDate) {
     return await this.model.find({
@@ -25,27 +25,27 @@ class PaymentRepository extends BaseRepository {
   }
 
   /**
-   * Find payments by order
-   * @param {String} orderId - Order ID
-   * @returns {Promise<Array>} Array of payments for the order
+   * Busca pagos por orden
+   * @param {String} orderId - ID de la orden
+   * @returns {Promise<Array>} Array de pagos para la orden
    */
   async findByOrder(orderId) {
     return await this.model.find({ orderId });
   }
 
   /**
-   * Calculate total revenue for a period
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Date} startDate - Start date
-   * @param {Date} endDate - End date
-   * @returns {Promise<Number>} Total revenue
+   * Calcula los ingresos totales para un período
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Date} startDate - Fecha de inicio
+   * @param {Date} endDate - Fecha de fin
+   * @returns {Promise<Number>} Ingresos totales
    */
   async calculateRevenue(restaurantId, startDate, endDate) {
     const result = await this.model.aggregate([
       {
         $match: {
           restaurantId: this.toObjectId(restaurantId),
-          status: 'completed',
+          status: 'completado',
           createdAt: { $gte: startDate, $lte: endDate }
         }
       },
@@ -63,11 +63,11 @@ class PaymentRepository extends BaseRepository {
   }
 
   /**
-   * Get payment statistics
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Date} startDate - Start date
-   * @param {Date} endDate - End date
-   * @returns {Promise<Object>} Payment statistics
+   * Obtiene estadísticas de pagos
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Date} startDate - Fecha de inicio
+   * @param {Date} endDate - Fecha de fin
+   * @returns {Promise<Object>} Estadísticas de pagos
    */
   async getPaymentStatistics(restaurantId, startDate, endDate) {
     return await this.model.aggregate([

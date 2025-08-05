@@ -7,6 +7,8 @@ import MenuItemRepository from './MenuItemRepository.js';
 import PaymentRepository from './PaymentRepository.js';
 import TableRepository from './TableRepository.js';
 import IngredientRepository from './IngredientRepository.js';
+import SubscriptionRepository from './SubscriptionRepository.js';
+import UserSubscriptionRepository from './UserSubscriptionRepository.js';
 
 export {
   BaseRepository,
@@ -16,5 +18,7 @@ export {
   MenuItemRepository,
   PaymentRepository,
   TableRepository,
-  IngredientRepository
+  IngredientRepository,
+  SubscriptionRepository,
+  UserSubscriptionRepository
 };

@@ -26,7 +26,8 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['gerente', 'cajero', 'mesero'],
+    enum: ['super_admin', 'owner', 'gerente', 'cajero', 'mesero'],
+    default: 'owner',
     required: [true, 'Por favor especifique un rol']
   },
   restaurantId: {

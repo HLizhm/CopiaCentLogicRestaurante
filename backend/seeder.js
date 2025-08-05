@@ -7,6 +7,7 @@ import Ingredient from './models/Ingredient.js';
 import Order from './models/Order.js';
 import Payment from './models/Payment.js';
 import Table from './models/Table.js';
+import Subscription from './models/Subscription.js';
 
 // Load env vars
 dotenv.config();
@@ -35,6 +36,153 @@ const restaurants = [
       timezone: 'America/New_York',
       taxRate: 0.1
     }
+  }
+];
+
+const subscriptions = [
+  {
+    name: 'tier1',
+    displayName: 'Tier 1 - Básico',
+    description: 'Plan básico ideal para restaurantes pequeños que están empezando',
+    price: {
+      monthly: 299,
+      yearly: 2990 // ~10 months price
+    },
+    limits: {
+      waiters: { max: 1 },
+      devices: { pos: 1, tablets: 1, unlimited: false },
+      menuItems: { total: 200, perCategory: 50 },
+      inventory: { enabled: false, basic: false, advanced: false, suppliers: false },
+      reports: { daily: true, weekly: false, monthly: false, advanced: false, unlimited: false },
+      support: { type: 'email', responseTime: '24-48 hours' },
+      backup: { type: 'manual' },
+      digitalPayments: false,
+      branches: { max: 1 },
+      reservations: { enabled: false },
+      orderCustomization: { level: 'notes' },
+      training: { included: true, personalized: false }
+    },
+    features: [
+      { name: 'POS básico', description: '1 terminal de punto de venta', enabled: true },
+      { name: 'Tablet para meseros', description: '1 tablet incluida', enabled: true },
+      { name: 'Menú digital', description: 'Hasta 200 ítems (50 por categoría)', enabled: true },
+      { name: 'Reportes diarios', description: 'Reportes básicos de ventas diarias', enabled: true },
+      { name: 'Soporte por email', description: 'Respuesta en 24-48 horas', enabled: true },
+      { name: 'Capacitación básica', description: 'Capacitación inicial incluida', enabled: true }
+    ],
+    isActive: true,
+    isPopular: false,
+    order: 1
+  },
+  {
+    name: 'tier2',
+    displayName: 'Tier 2 - Profesional',
+    description: 'Plan profesional para restaurantes en crecimiento',
+    price: {
+      monthly: 599,
+      yearly: 5990
+    },
+    limits: {
+      waiters: { max: 3 },
+      devices: { pos: 1, tablets: 2, unlimited: false },
+      menuItems: { total: 200, perCategory: -1 },
+      inventory: { enabled: true, basic: true, advanced: false, suppliers: false },
+      reports: { daily: true, weekly: true, monthly: true, advanced: false, unlimited: false },
+      support: { type: 'chat', responseTime: '2-4 hours' },
+      backup: { type: 'weekly' },
+      digitalPayments: true,
+      branches: { max: 1 },
+      reservations: { enabled: false },
+      orderCustomization: { level: 'basic' },
+      training: { included: false, personalized: false }
+    },
+    features: [
+      { name: 'POS avanzado', description: '1 terminal con funciones avanzadas', enabled: true },
+      { name: 'Tablets para meseros', description: '2 tablets incluidas', enabled: true },
+      { name: 'Menú ilimitado por categoría', description: 'Hasta 200 ítems totales', enabled: true },
+      { name: 'Inventario básico', description: 'Control de stock básico', enabled: true },
+      { name: 'Reportes avanzados', description: 'Reportes semanales y mensuales', enabled: true },
+      { name: 'Pagos digitales', description: 'Integración con métodos de pago digitales', enabled: true },
+      { name: 'Soporte por chat', description: 'Chat en vivo con respuesta rápida', enabled: true },
+      { name: 'Backup automático semanal', description: 'Respaldo automático de datos', enabled: true }
+    ],
+    isActive: true,
+    isPopular: true,
+    order: 2
+  },
+  {
+    name: 'tier3',
+    displayName: 'Tier 3 - Avanzado',
+    description: 'Plan avanzado para restaurantes establecidos con múltiples operaciones',
+    price: {
+      monthly: 999,
+      yearly: 9990
+    },
+    limits: {
+      waiters: { max: 7 },
+      devices: { pos: -1, tablets: -1, unlimited: true },
+      menuItems: { total: -1, perCategory: -1 },
+      inventory: { enabled: true, basic: true, advanced: true, suppliers: true },
+      reports: { daily: true, weekly: true, monthly: true, advanced: true, unlimited: false },
+      support: { type: 'phone', responseTime: '1-2 hours' },
+      backup: { type: 'daily' },
+      digitalPayments: true,
+      branches: { max: 2 },
+      reservations: { enabled: true }, // Post-MVP
+      orderCustomization: { level: 'advanced' },
+      training: { included: false, personalized: false }
+    },
+    features: [
+      { name: 'POS ilimitados', description: 'Dispositivos POS sin límite', enabled: true },
+      { name: 'Tablets ilimitadas', description: 'Tablets para meseros sin límite', enabled: true },
+      { name: 'Menú completamente ilimitado', description: 'Ítems y categorías sin límite', enabled: true },
+      { name: 'Inventario avanzado', description: 'Control avanzado con proveedores', enabled: true },
+      { name: 'Analytics avanzados', description: 'Métricas y analytics detallados', enabled: true },
+      { name: 'Hasta 2 sucursales', description: 'Gestión de múltiples ubicaciones', enabled: true },
+      { name: 'Reservaciones', description: 'Sistema de reservaciones (Post-MVP)', enabled: true },
+      { name: 'Soporte personalizado', description: 'Soporte telefónico prioritario', enabled: true },
+      { name: 'Backup diario', description: 'Respaldo automático diario', enabled: true }
+    ],
+    isActive: true,
+    isPopular: false,
+    order: 3
+  },
+  {
+    name: 'enterprise',
+    displayName: 'Enterprise - Corporativo',
+    description: 'Solución corporativa para cadenas de restaurantes y franquicias',
+    price: {
+      monthly: 1999,
+      yearly: 19990
+    },
+    limits: {
+      waiters: { max: -1 },
+      devices: { pos: -1, tablets: -1, unlimited: true },
+      menuItems: { total: -1, perCategory: -1 },
+      inventory: { enabled: true, basic: true, advanced: true, suppliers: true },
+      reports: { daily: true, weekly: true, monthly: true, advanced: true, unlimited: true },
+      support: { type: 'dedicated', responseTime: '24/7' },
+      backup: { type: 'continuous' },
+      digitalPayments: true,
+      branches: { max: -1 },
+      reservations: { enabled: true },
+      orderCustomization: { level: 'complete' },
+      training: { included: true, personalized: true }
+    },
+    features: [
+      { name: 'Todo ilimitado', description: 'Sin límites en dispositivos, meseros o ítems', enabled: true },
+      { name: 'Sucursales ilimitadas', description: 'Gestión de múltiples ubicaciones sin límite', enabled: true },
+      { name: 'Inventario empresarial', description: 'Control avanzado e ilimitado', enabled: true },
+      { name: 'Analytics completos', description: 'Reportes y analytics sin restricciones', enabled: true },
+      { name: 'Soporte dedicado 24/7', description: 'Equipo de soporte exclusivo', enabled: true },
+      { name: 'Backup continuo', description: 'Sincronización continua en la nube', enabled: true },
+      { name: 'Personalización completa', description: 'Customización total del sistema', enabled: true },
+      { name: 'Capacitación personalizada', description: 'Training especializado incluido', enabled: true },
+      { name: 'API empresarial', description: 'Integraciones personalizadas', enabled: true }
+    ],
+    isActive: true,
+    isPopular: false,
+    order: 4
   }
 ];
 
@@ -212,27 +360,82 @@ const menuItems = [
 
 const importData = async () => {
   try {
+    // Check for force flag in environment
+    const forceSeeding = process.env.FORCE_SEEDING === 'true';
+    
+    if (!forceSeeding) {
+      // Check if any data already exists
+      const existingRestaurants = await Restaurant.countDocuments();
+      const existingUsers = await User.countDocuments();
+      const existingSubscriptions = await Subscription.countDocuments();
+      const existingMenuItems = await MenuItem.countDocuments();
+      const existingOrders = await Order.countDocuments();
+      
+      const hasAnyData = existingRestaurants > 0 || existingUsers > 0 || existingSubscriptions > 0 || existingMenuItems > 0 || existingOrders > 0;
+      
+      if (hasAnyData) {
+        console.log('📊 Data already exists, skipping seeding...');
+        console.log(`   - Restaurants: ${existingRestaurants}`);
+        console.log(`   - Users: ${existingUsers}`);
+        console.log(`   - Subscriptions: ${existingSubscriptions}`);
+        console.log(`   - MenuItems: ${existingMenuItems}`);
+        console.log(`   - Orders: ${existingOrders}`);
+        console.log('💡 To force seeding, set FORCE_SEEDING=true in environment');
+        return;
+      }
+    } else {
+      console.log('🔄 Force seeding enabled, clearing all data...');
+    }
+
+    // Only clear data if we're actually going to seed (no existing data or force flag)
+    console.log('🗑️  Clearing collections for seeding...');
     await Restaurant.deleteMany();
     await User.deleteMany();
     await MenuItem.deleteMany();
     await Order.deleteMany();
     await Payment.deleteMany();
     await Table.deleteMany();
+    await Subscription.deleteMany();
 
     console.log('🗑️  Cleared existing data');
 
-    // Create restaurant
-    const createdRestaurant = await Restaurant.create(restaurants[0]);
+    // Seed subscription plans first
+    console.log('🌱 Seeding subscription plans...');
+    const createdSubscriptions = await Subscription.insertMany(subscriptions);
+    console.log(`✅ Created ${createdSubscriptions.length} subscription plans`);
+    
+    // Log created plans
+    createdSubscriptions.forEach(sub => {
+      console.log(`   - ${sub.displayName} (${sub.name}): $${sub.price.monthly}/month`);
+    });
+
+    // Create owner first
+    console.log('👤 Creating restaurant owner...');
+    const owner = await User.create({
+      name: 'Restaurant Owner',
+      email: 'owner@centlogic.com',
+      password: 'password123',
+      role: 'owner',
+      isActive: true
+    });
+    console.log('✅ Owner created');
+
+    // Create restaurant with owner reference
+    const restaurantWithOwner = {
+      ...restaurants[0],
+      ownerId: owner._id
+    };
+    const createdRestaurant = await Restaurant.create(restaurantWithOwner);
     console.log('🏢 Restaurant created');
 
-    // Create users with restaurant reference
+    // Create staff users with restaurant reference
     const usersWithRestaurant = users.map(user => ({
       ...user,
       restaurantId: createdRestaurant._id
     }));
     
     const createdUsers = await User.create(usersWithRestaurant);
-    console.log('👥 Users created');
+    console.log('👥 Staff users created');
 
     // Find specific users for orders
     const manager = createdUsers.find(u => u.role === 'gerente');

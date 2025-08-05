@@ -2,8 +2,8 @@ import BaseRepository from './BaseRepository.js';
 import MenuItem from '../models/MenuItem.js';
 
 /**
- * MenuItem Repository
- * Handles all database operations related to menu items
+ * Repositorio de Elementos del Menú
+ * Maneja todas las operaciones de base de datos relacionadas con elementos del menú
  */
 class MenuItemRepository extends BaseRepository {
   constructor() {
@@ -11,10 +11,10 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Find menu items by restaurant ID
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Additional filters (category, available, etc.)
-   * @returns {Promise<Array>} Array of menu items
+   * Busca elementos del menú por ID de restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Filtros adicionales (categoría, disponible, etc.)
+   * @returns {Promise<Array>} Array de elementos del menú
    */
   async findByRestaurant(restaurantId, filters = {}) {
     const criteria = { restaurantId, ...filters };
@@ -22,9 +22,9 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Find available menu items by restaurant ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of available menu items
+   * Busca elementos del menú disponibles por ID de restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de elementos del menú disponibles
    */
   async findAvailableByRestaurant(restaurantId) {
     return await this.model.find({
@@ -34,10 +34,10 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Find menu items by category
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} category - Menu item category
-   * @returns {Promise<Array>} Array of menu items in category
+   * Busca elementos del menú por categoría
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} category - Categoría del elemento del menú
+   * @returns {Promise<Array>} Array de elementos del menú en la categoría
    */
   async findByCategory(restaurantId, category) {
     return await this.model.find({
@@ -48,10 +48,10 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Update menu item availability
-   * @param {String} itemId - Menu item ID
-   * @param {Boolean} isAvailable - Availability status
-   * @returns {Promise<Object|null>} Updated menu item or null
+   * Actualiza la disponibilidad del elemento del menú
+   * @param {String} itemId - ID del elemento del menú
+   * @param {Boolean} isAvailable - Estado de disponibilidad
+   * @returns {Promise<Object|null>} Elemento del menú actualizado o null
    */
   async updateAvailability(itemId, isAvailable) {
     return await this.model.findByIdAndUpdate(
@@ -62,10 +62,10 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Update menu item price
-   * @param {String} itemId - Menu item ID
-   * @param {Number} price - New price
-   * @returns {Promise<Object|null>} Updated menu item or null
+   * Actualiza el precio del elemento del menú
+   * @param {String} itemId - ID del elemento del menú
+   * @param {Number} price - Nuevo precio
+   * @returns {Promise<Object|null>} Elemento del menú actualizado o null
    */
   async updatePrice(itemId, price) {
     return await this.model.findByIdAndUpdate(
@@ -76,10 +76,10 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Get menu items with low stock
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Number} threshold - Stock threshold (default: 10)
-   * @returns {Promise<Array>} Array of menu items with low stock
+   * Obtiene elementos del menú con stock bajo
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Number} threshold - Umbral de stock (por defecto: 10)
+   * @returns {Promise<Array>} Array de elementos del menú con stock bajo
    */
   async findLowStock(restaurantId, threshold = 10) {
     return await this.model.find({
@@ -90,11 +90,11 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Update menu item stock
-   * @param {String} itemId - Menu item ID
-   * @param {Number} quantity - Quantity to add/subtract
-   * @param {String} operation - 'add' or 'subtract'
-   * @returns {Promise<Object|null>} Updated menu item or null
+   * Actualiza el stock del elemento del menú
+   * @param {String} itemId - ID del elemento del menú
+   * @param {Number} quantity - Cantidad a agregar/restar
+   * @param {String} operation - 'add' o 'subtract'
+   * @returns {Promise<Object|null>} Elemento del menú actualizado o null
    */
   async updateStock(itemId, quantity, operation = 'subtract') {
     const item = await this.model.findById(itemId);
@@ -110,10 +110,10 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Get popular menu items
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Number} limit - Number of items to return
-   * @returns {Promise<Array>} Array of popular menu items
+   * Obtiene elementos del menú populares
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Number} limit - Número de elementos a retornar
+   * @returns {Promise<Array>} Array de elementos del menú populares
    */
   async findPopular(restaurantId, limit = 10) {
     return await this.model.find({
@@ -125,10 +125,10 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Search menu items by name
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} searchTerm - Search term
-   * @returns {Promise<Array>} Array of matching menu items
+   * Busca elementos del menú por nombre
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} searchTerm - Término de búsqueda
+   * @returns {Promise<Array>} Array de elementos del menú coincidentes
    */
   async searchByName(restaurantId, searchTerm) {
     return await this.model.find({
@@ -139,16 +139,16 @@ class MenuItemRepository extends BaseRepository {
   }
 
   /**
-   * Get unique categories for a restaurant
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of unique categories
+   * Obtiene categorías únicas para un restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de categorías únicas
    */
   async getCategories(restaurantId) {
     try {
       const categories = await this.model.distinct('category', { restaurantId });
       return categories.filter(category => category != null);
     } catch (error) {
-      throw new Error(`Failed to get categories: ${error.message}`);
+      throw new Error(`Error al obtener categorías: ${error.message}`);
     }
   }
 }

@@ -2,8 +2,8 @@ import BaseService from './BaseService.js';
 import TableRepository from '../repositories/TableRepository.js';
 
 /**
- * Table Service
- * Handles table-related business logic
+ * Servicio de Mesas
+ * Maneja la lógica de negocio relacionada con mesas
  */
 class TableService extends BaseService {
   constructor() {
@@ -11,10 +11,10 @@ class TableService extends BaseService {
   }
 
   /**
-   * Get all tables for a restaurant
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Additional filters
-   * @returns {Promise<Array>} Array of tables
+   * Obtener todas las mesas de un restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Filtros adicionales
+   * @returns {Promise<Array>} Array de mesas
    */
   async getTablesByRestaurant(restaurantId, filters = {}) {
     try {
@@ -25,20 +25,20 @@ class TableService extends BaseService {
   }
 
   /**
-   * Get table by ID
-   * @param {String} tableId - Table ID
-   * @param {String} restaurantId - Restaurant ID  
-   * @returns {Promise<Object>} Table
+   * Obtener mesa por ID
+   * @param {String} tableId - ID de la mesa
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Mesa
    */
   async getTableById(tableId, restaurantId) {
     try {
       const table = await this.repository.findById(tableId);
       if (!table) {
-        throw this.createError('Table not found', 404, 'NotFoundError');
+        throw this.createError('Mesa no encontrada', 404, 'NotFoundError');
       }
       
       if (table.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Access denied', 403, 'ForbiddenError');
+        throw this.createError('Acceso denegado', 403, 'ForbiddenError');
       }
 
       return table;
@@ -48,20 +48,27 @@ class TableService extends BaseService {
   }
 
   /**
-   * Create a new table
-   * @param {Object} tableData - Table data
-   * @returns {Promise<Object>} Created table
+   * Crear una nueva mesa
+   * @param {Object} tableData - Datos de la mesa
+   * @returns {Promise<Object>} Mesa creada
    */
   async createTable(tableData) {
     try {
-      // Check if table number already exists in restaurant
+      if (tableData.status) {
+        this._validateTableStatus(tableData.status);
+      }
+
+      if (tableData.location) {
+        this._validateTableLocation(tableData.location);
+      }
+
       const exists = await this.repository.numberExists(
         tableData.number, 
         tableData.restaurantId
       );
       
       if (exists) {
-        throw this.createError('Table number already exists in this restaurant', 400, 'ValidationError');
+        throw this.createError('El número de mesa ya existe en este restaurante', 400, 'ValidationError');
       }
 
       return await this.repository.create(tableData);
@@ -71,17 +78,24 @@ class TableService extends BaseService {
   }
 
   /**
-   * Update table
-   * @param {String} tableId - Table ID
-   * @param {Object} updateData - Update data
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated table
+   * Actualizar mesa
+   * @param {String} tableId - ID de la mesa
+   * @param {Object} updateData - Datos de actualización
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Mesa actualizada
    */
   async updateTable(tableId, updateData, restaurantId) {
     try {
+      if (updateData.status) {
+        this._validateTableStatus(updateData.status);
+      }
+
+      if (updateData.location) {
+        this._validateTableLocation(updateData.location);
+      }
+
       const table = await this.getTableById(tableId, restaurantId);
       
-      // If updating number, check for conflicts
       if (updateData.number && updateData.number !== table.number) {
         const exists = await this.repository.numberExists(
           updateData.number, 
@@ -90,7 +104,7 @@ class TableService extends BaseService {
         );
         
         if (exists) {
-          throw this.createError('Table number already exists in this restaurant', 400, 'ValidationError');
+          throw this.createError('El número de mesa ya existe en este restaurante', 400, 'ValidationError');
         }
       }
 
@@ -101,18 +115,17 @@ class TableService extends BaseService {
   }
 
   /**
-   * Delete table
-   * @param {String} tableId - Table ID
-   * @param {String} restaurantId - Restaurant ID
+   * Eliminar mesa
+   * @param {String} tableId - ID de la mesa
+   * @param {String} restaurantId - ID del restaurante
    * @returns {Promise<void>}
    */
   async deleteTable(tableId, restaurantId) {
     try {
       const table = await this.getTableById(tableId, restaurantId);
       
-      // Don't allow deletion of ocupada tables
       if (table.status === 'ocupada') {
-        throw this.createError('Cannot delete occupied table', 400, 'ValidationError');
+        throw this.createError('No se puede eliminar una mesa ocupada', 400, 'ValidationError');
       }
 
       await this.repository.delete(tableId);
@@ -122,18 +135,19 @@ class TableService extends BaseService {
   }
 
   /**
-   * Update table status
-   * @param {String} tableId - Table ID
-   * @param {String} status - New status
-   * @param {Object} additionalData - Additional data
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated table
+   * Actualizar estado de mesa
+   * @param {String} tableId - ID de la mesa
+   * @param {String} status - Nuevo estado
+   * @param {Object} additionalData - Datos adicionales
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Mesa actualizada
    */
   async updateTableStatus(tableId, status, additionalData = {}, restaurantId) {
     try {
+      this._validateTableStatus(status);
+      
       const table = await this.getTableById(tableId, restaurantId);
       
-      // Validate status transitions
       this.validateStatusTransition(table.status, status);
       
       return await this.repository.updateStatus(tableId, status, additionalData);
@@ -143,10 +157,10 @@ class TableService extends BaseService {
   }
 
   /**
-   * Get available tables
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Number} capacity - Minimum capacity
-   * @returns {Promise<Array>} Available tables
+   * Obtener mesas disponibles
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Number} capacity - Capacidad mínima
+   * @returns {Promise<Array>} Mesas disponibles
    */
   async getAvailableTables(restaurantId, capacity = null) {
     try {
@@ -157,9 +171,9 @@ class TableService extends BaseService {
   }
 
   /**
-   * Get table summary
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Table summary
+   * Obtener resumen de mesas
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Resumen de mesas
    */
   async getTableSummary(restaurantId) {
     try {
@@ -170,9 +184,9 @@ class TableService extends BaseService {
   }
 
   /**
-   * Clean up expired reservations
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Cleanup result
+   * Limpiar reservas expiradas
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Resultado de la limpieza
    */
   async cleanupExpiredReservations(restaurantId) {
     try {
@@ -183,10 +197,10 @@ class TableService extends BaseService {
   }
 
   /**
-   * Validate status transition
-   * @param {String} currentStatus - Current status
-   * @param {String} newStatus - New status
-   * @throws {Error} If transition is invalid
+   * Validar transición de estado
+   * @param {String} currentStatus - Estado actual
+   * @param {String} newStatus - Nuevo estado
+   * @throws {Error} Si la transición es inválida
    */
   validateStatusTransition(currentStatus, newStatus) {
     const validTransitions = {
@@ -198,8 +212,42 @@ class TableService extends BaseService {
 
     if (!validTransitions[currentStatus]?.includes(newStatus)) {
       throw this.createError(
-        `Invalid status transition from ${currentStatus} to ${newStatus}`, 
+        `Transición de estado inválida de ${currentStatus} a ${newStatus}`, 
         400, 
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar estado de mesa
+   * @param {String} status - Estado a validar
+   * @throws {ValidationError} Si el estado no es válido
+   * @private
+   */
+  _validateTableStatus(status) {
+    const validStatuses = ['disponible', 'ocupada', 'reservada', 'mantenimiento'];
+    if (!validStatuses.includes(status)) {
+      throw this.createError(
+        `Estado de mesa inválido. Los estados válidos son: ${validStatuses.join(', ')}`,
+        400,
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar ubicación de mesa
+   * @param {String} location - Ubicación a validar
+   * @throws {ValidationError} Si la ubicación no es válida
+   * @private
+   */
+  _validateTableLocation(location) {
+    const validLocations = ['interior', 'exterior', 'privado'];
+    if (!validLocations.includes(location)) {
+      throw this.createError(
+        `Ubicación de mesa inválida. Las ubicaciones válidas son: ${validLocations.join(', ')}`,
+        400,
         'ValidationError'
       );
     }

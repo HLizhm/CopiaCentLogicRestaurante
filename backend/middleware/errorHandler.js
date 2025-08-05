@@ -7,13 +7,13 @@ export const errorHandler = (err, req, res, next) => {
 
   // Mongoose bad ObjectId
   if (err.name === 'CastError') {
-    const message = 'Resource not found';
+    const message = 'Recurso no encontrado';
     error = { message, statusCode: 404 };
   }
 
   // Mongoose duplicate key
   if (err.code === 11000) {
-    const message = 'Duplicate field value entered';
+    const message = 'Valor de campo duplicado ingresado';
     error = { message, statusCode: 400 };
   }
 
@@ -25,7 +25,7 @@ export const errorHandler = (err, req, res, next) => {
 
   res.status(error.statusCode || 500).json({
     status: 'error',
-    message: error.message || 'Server Error',
+    message: error.message || 'Error del servidor interno',
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
   });
 };

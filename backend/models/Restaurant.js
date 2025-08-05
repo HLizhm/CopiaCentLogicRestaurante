@@ -29,6 +29,11 @@ const restaurantSchema = new mongoose.Schema({
     trim: true,
     maxlength: [100, 'El nombre no puede tener más de 100 caracteres']
   },
+  ownerId: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'User',
+    required: [true, 'Por favor asigne un propietario al restaurante']
+  },
   address: {
     type: String,
     required: [true, 'Por favor agregue una dirección']
@@ -44,6 +49,13 @@ const restaurantSchema = new mongoose.Schema({
       'Por favor agregue un correo electrónico válido'
     ]
   },
+  
+  // Subscription reference
+  currentSubscription: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'UserSubscription'
+  },
+  
   tables: [tableSchema],
   settings: {
     currency: {

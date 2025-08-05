@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 
 /**
- * Base Repository class that provides common CRUD operations
- * All specific repositories should extend this class
+ * Clase base de Repository que proporciona operaciones CRUD comunes
+ * Todos los repositorios específicos deben extender esta clase
  */
 class BaseRepository {
   constructor(model) {
@@ -10,33 +10,32 @@ class BaseRepository {
   }
 
   /**
-   * Validate if a string is a valid MongoDB ObjectId
-   * @param {String} id - The ID to validate
-   * @returns {Boolean} True if valid ObjectId, false otherwise
+   * Valida si una cadena es un ObjectId válido de MongoDB
+   * @param {String} id - El ID a validar
+   * @returns {Boolean} True si es un ObjectId válido, false en caso contrario
    */
   isValidObjectId(id) {
     return mongoose.Types.ObjectId.isValid(id) && (String(new mongoose.Types.ObjectId(id)) === id);
   }
 
   /**
-   * Create a new document
-   * @param {Object} data - The data to create
-   * @returns {Promise<Object>} Created document
+   * Crea un nuevo documento
+   * @param {Object} data - Los datos a crear
+   * @returns {Promise<Object>} Documento creado
    */
   async create(data) {
     return await this.model.create(data);
   }
 
   /**
-   * Find a document by ID
-   * @param {String} id - Document ID
-   * @param {String} populate - Fields to populate
-   * @returns {Promise<Object|null>} Found document or null
+   * Busca un documento por ID
+   * @param {String} id - ID del documento
+   * @param {String} populate - Campos a poblar
+   * @returns {Promise<Object|null>} Documento encontrado o null
    */
   async findById(id, populate = '') {
-    // Validate ObjectId format
     if (!this.isValidObjectId(id)) {
-      return null; // Return null for invalid ObjectId instead of throwing error
+      return null;
     }
     
     let query = this.model.findById(id);
@@ -47,10 +46,10 @@ class BaseRepository {
   }
 
   /**
-   * Find one document by criteria
-   * @param {Object} criteria - Search criteria
-   * @param {String} populate - Fields to populate
-   * @returns {Query} Mongoose Query object
+   * Busca un documento por criterios
+   * @param {Object} criteria - Criterios de búsqueda
+   * @param {String} populate - Campos a poblar
+   * @returns {Query} Objeto Query de Mongoose
    */
   findOne(criteria, populate = '') {
     let query = this.model.findOne(criteria);
@@ -61,11 +60,11 @@ class BaseRepository {
   }
 
   /**
-   * Find multiple documents
-   * @param {Object} criteria - Search criteria
-   * @param {Object} options - Query options (sort, limit, skip, etc.)
-   * @param {String} populate - Fields to populate
-   * @returns {Promise<Array>} Array of documents
+   * Busca múltiples documentos
+   * @param {Object} criteria - Criterios de búsqueda
+   * @param {Object} options - Opciones de consulta (sort, limit, skip, etc.)
+   * @param {String} populate - Campos a poblar
+   * @returns {Promise<Array>} Array de documentos
    */
   async find(criteria = {}, options = {}, populate = '') {
     let query = this.model.find(criteria);
@@ -94,68 +93,66 @@ class BaseRepository {
   }
 
   /**
-   * Update a document by ID
-   * @param {String} id - Document ID
-   * @param {Object} data - Update data
-   * @param {Object} options - Update options
-   * @returns {Promise<Object|null>} Updated document or null
+   * Actualiza un documento por ID
+   * @param {String} id - ID del documento
+   * @param {Object} data - Datos de actualización
+   * @param {Object} options - Opciones de actualización
+   * @returns {Promise<Object|null>} Documento actualizado o null
    */
   async findByIdAndUpdate(id, data, options = { new: true, runValidators: true }) {
-    // Validate ObjectId format
     if (!this.isValidObjectId(id)) {
-      return null; // Return null for invalid ObjectId instead of throwing error
+      return null;
     }
     
     return await this.model.findByIdAndUpdate(id, data, options);
   }
 
   /**
-   * Update one document by criteria
-   * @param {Object} criteria - Search criteria
-   * @param {Object} data - Update data
-   * @param {Object} options - Update options
-   * @returns {Promise<Object|null>} Updated document or null
+   * Actualiza un documento por criterios
+   * @param {Object} criteria - Criterios de búsqueda
+   * @param {Object} data - Datos de actualización
+   * @param {Object} options - Opciones de actualización
+   * @returns {Promise<Object|null>} Documento actualizado o null
    */
   async findOneAndUpdate(criteria, data, options = { new: true, runValidators: true }) {
     return await this.model.findOneAndUpdate(criteria, data, options);
   }
 
   /**
-   * Delete a document by ID
-   * @param {String} id - Document ID
-   * @returns {Promise<Object|null>} Deleted document or null
+   * Elimina un documento por ID
+   * @param {String} id - ID del documento
+   * @returns {Promise<Object|null>} Documento eliminado o null
    */
   async findByIdAndDelete(id) {
-    // Validate ObjectId format
     if (!this.isValidObjectId(id)) {
-      return null; // Return null for invalid ObjectId instead of throwing error
+      return null;
     }
     
     return await this.model.findByIdAndDelete(id);
   }
 
   /**
-   * Delete one document by criteria
-   * @param {Object} criteria - Search criteria
-   * @returns {Promise<Object|null>} Deleted document or null
+   * Elimina un documento por criterios
+   * @param {Object} criteria - Criterios de búsqueda
+   * @returns {Promise<Object|null>} Documento eliminado o null
    */
   async findOneAndDelete(criteria) {
     return await this.model.findOneAndDelete(criteria);
   }
 
   /**
-   * Count documents
-   * @param {Object} criteria - Search criteria
-   * @returns {Promise<Number>} Number of documents
+   * Cuenta documentos
+   * @param {Object} criteria - Criterios de búsqueda
+   * @returns {Promise<Number>} Número de documentos
    */
   async countDocuments(criteria = {}) {
     return await this.model.countDocuments(criteria);
   }
 
   /**
-   * Check if document exists
-   * @param {Object} criteria - Search criteria
-   * @returns {Promise<Boolean>} True if exists, false otherwise
+   * Verifica si existe un documento
+   * @param {Object} criteria - Criterios de búsqueda
+   * @returns {Promise<Boolean>} True si existe, false en caso contrario
    */
   async exists(criteria) {
     const count = await this.countDocuments(criteria);
@@ -163,9 +160,9 @@ class BaseRepository {
   }
 
   /**
-   * Aggregate data
-   * @param {Array} pipeline - Aggregation pipeline
-   * @returns {Promise<Array>} Aggregation result
+   * Agrega datos
+   * @param {Array} pipeline - Pipeline de agregación
+   * @returns {Promise<Array>} Resultado de la agregación
    */
   async aggregate(pipeline) {
     return await this.model.aggregate(pipeline);

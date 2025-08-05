@@ -54,7 +54,7 @@ export const authSlice = createSlice({
       if (Array.isArray(action.payload)) {
         state.error = action.payload.map((error) => error.msg);
       } else {
-        state.error = action.payload || "Error during the process";
+        state.error = action.payload || "Error durante el proceso";
       }
     };
 

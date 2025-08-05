@@ -1,15 +1,16 @@
 import PaymentService from '../services/PaymentService.js';
 
-// @desc    Obtener todos los pagos del restaurante
-// @route   GET /api/v1/payments
-// @access  Privado (Manager y Cajero)
+/**
+ * @desc    Obtener todos los pagos del restaurante
+ * @route   GET /api/v1/payments
+ * @access  Privado (gerente y Cajero)
+ */
 export const getPayments = async (req, res, next) => {
   try {
-    // Check if user has permission
-    if (!['manager', 'cashier'].includes(req.user.role)) {
+    if (!['gerente', 'cajero'].includes(req.user.role)) {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager or Cashier role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente o cajero.'
       });
     }
 
@@ -41,16 +42,17 @@ export const getPayments = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener un pago específico
-// @route   GET /api/v1/payments/:id
-// @access  Privado (Manager y Cajero)
+/**
+ * @desc    Obtener un pago específico
+ * @route   GET /api/v1/payments/:id
+ * @access  Privado (gerente y Cajero)
+ */
 export const getPayment = async (req, res, next) => {
   try {
-    // Check if user has permission
-    if (!['manager', 'cashier'].includes(req.user.role)) {
+    if (!['gerente', 'cajero'].includes(req.user.role)) {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager or Cashier role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente o cajero.'
       });
     }
 
@@ -68,16 +70,18 @@ export const getPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Procesar un pago
-// @route   POST /api/v1/payments/process
-// @access  Privado (Solo cajero)
+/**
+ * @desc    Procesar un pago
+ * @route   POST /api/v1/payments/process
+ * @access  Privado (Solo cajero)
+ */
 export const processPayment = async (req, res, next) => {
   try {
-    // Check if user is cashier
-    if (req.user.role !== 'cashier') {
+    // Verificar que el usuario es cajero
+    if (req.user.role !== 'cajero') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Cashier role required.'
+        message: 'Acceso denegado. Se requiere rol de cajero.'
       });
     }
 
@@ -85,14 +89,14 @@ export const processPayment = async (req, res, next) => {
     const paymentData = {
       ...req.body,
       restaurantId,
-      cashierId: req.user._id
+      cajeroId: req.user._id
     };
 
     const payment = await PaymentService.processPayment(paymentData);
 
     res.status(201).json({
       status: 'success',
-      message: 'Payment processed successfully',
+      message: 'Pago procesado exitosamente',
       data: {
         payment
       }
@@ -102,16 +106,18 @@ export const processPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Procesar un reembolso
-// @route   POST /api/v1/payments/:id/refund
-// @access  Privado (Solo manager)
+/**
+ * @desc    Procesar un reembolso
+ * @route   POST /api/v1/payments/:id/refund
+ * @access  Privado (Solo gerente)
+ */
 export const refundPayment = async (req, res, next) => {
   try {
-    // Check if user is manager
-    if (req.user.role !== 'manager') {
+    // Verificar que el usuario es gerente
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente.'
       });
     }
 
@@ -126,7 +132,7 @@ export const refundPayment = async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'Refund processed successfully',
+      message: 'Reembolso procesado exitosamente',
       data: {
         payment
       }
@@ -136,9 +142,11 @@ export const refundPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener métodos de pago disponibles
-// @route   GET /api/v1/payments/methods
-// @access  Privado (Todo el personal)
+/**
+ * @desc    Obtener métodos de pago disponibles
+ * @route   GET /api/v1/payments/methods
+ * @access  Privado (Todo el personal)
+ */
 export const getPaymentMethods = async (req, res, next) => {
   try {
     const methods = await PaymentService.getPaymentMethods();
@@ -154,16 +162,18 @@ export const getPaymentMethods = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener resumen diario de pagos
-// @route   GET /api/v1/payments/daily-summary
-// @access  Privado (Manager y Cajero)
+/**
+ * @desc    Obtener resumen diario de pagos
+ * @route   GET /api/v1/payments/daily-summary
+ * @access  Privado (gerente y cajero)
+ */
 export const getDailyPaymentSummary = async (req, res, next) => {
   try {
-    // Check if user has permission
-    if (!['manager', 'cashier'].includes(req.user.role)) {
+    // Verificar que el usuario tiene permisos
+    if (!['gerente', 'cajero'].includes(req.user.role)) {
       return res.status(403).json({
         status: 'error',
-        message: 'Access denied. Manager or Cashier role required.'
+        message: 'Acceso denegado. Se requiere rol de gerente o cajero.'
       });
     }
 

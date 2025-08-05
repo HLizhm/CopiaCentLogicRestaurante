@@ -19,6 +19,9 @@ export default function HomePage() {
                                 <li className='nav-list-item'>
                                     <Link to="/auth">Iniciar Sesión</Link>
                                 </li>
+                                <li className='nav-list-item'>
+                                    <Link to="/auth?mode=register">Registrarse</Link>
+                                </li>
                             </>}
                     </ul>
                 </nav>

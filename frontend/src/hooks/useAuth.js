@@ -6,5 +6,6 @@ export const login = createAsyncThunk('fetchLogin', async (credentials, thunkAPI
 })
 
 export const register = createAsyncThunk('fetchRegister', async (credentials, thunkAPI) => {
-    return await fetchPost('register', credentials, thunkAPI);
+    // Usar el nuevo endpoint de registro completo para propietarios
+    return await fetchPost('register-owner', credentials, thunkAPI);
 })

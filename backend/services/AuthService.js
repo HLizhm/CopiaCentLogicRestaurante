@@ -4,8 +4,8 @@ import RestaurantRepository from '../repositories/RestaurantRepository.js';
 import jwt from 'jsonwebtoken';
 
 /**
- * Authentication Service
- * Handles all authentication-related business logic
+ * Servicio de Autenticación
+ * Maneja toda la lógica de negocio relacionada con autenticación
  */
 class AuthService extends BaseService {
   constructor() {
@@ -14,56 +14,26 @@ class AuthService extends BaseService {
   }
 
   /**
-   * Register a new user
-   * @param {Object} userData - User registration data
-   * @returns {Promise<Object>} Created user with token
+   * Registrar un nuevo propietario de restaurante
+   * @param {Object} userData - Datos de registro del usuario
+   * @returns {Promise<Object>} Usuario creado con token
    */
   async register(userData) {
-    const { name, email, password, role, restaurantId } = userData;
+    const { name, email, password } = userData;
 
-    // Check if user already exists
     const existingUser = await this.repository.findByEmail(email);
     if (existingUser) {
       throw this.createError('El usuario ya existe', 400, 'DuplicateError');
-    }
-
-    const validRoles = ['gerente', 'cajero', 'mesero'];
-    if (!validRoles.includes(role)) {
-      throw this.createError('Rol inválido', 400, 'ValidationError');
-    }
-
-    let assignedRestaurantId = null;
-    
-    if (restaurantId) {
-      const restaurant = await this.restaurantRepository.findById(restaurantId);
-      if (!restaurant) {
-        throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
-      }
-      assignedRestaurantId = restaurantId;
-    } else {
-      if (role !== 'gerente') {
-        const restaurants = await this.restaurantRepository.find({}, { limit: 1 });
-        if (restaurants.length > 0) {
-          assignedRestaurantId = restaurants[0]._id;
-        } else {
-          throw this.createError('No se encontró restaurante. Los usuarios que no son gerentes deben estar asignados a un restaurante.', 400, 'ValidationError');
-        }
-      }
     }
 
     const userCreateData = {
       name,
       email,
       password,
-      role
+      role: 'owner' 
     };
 
-    if (assignedRestaurantId) {
-      userCreateData.restaurantId = assignedRestaurantId;
-    }
-
     const user = await this.repository.create(userCreateData);
-
     const token = user.getSignedJwtToken();
 
     return {
@@ -80,35 +50,83 @@ class AuthService extends BaseService {
   }
 
   /**
-   * Login user
-   * @param {String} email - User email
-   * @param {String} password - User password
-   * @returns {Promise<Object>} User data with token
+   * Crear miembro del personal (solo para propietarios)
+   * @param {Object} staffData - Datos del miembro del personal
+   * @param {String} ownerId - ID del propietario
+   * @returns {Promise<Object>} Miembro del personal creado
+   */
+  async createStaff(staffData, ownerId) {
+    const { name, email, password, role, restaurantId } = staffData;
+
+    const owner = await this.repository.findById(ownerId);
+    if (!owner || owner.role !== 'owner') {
+      throw this.createError('Solo los propietarios pueden crear personal', 403, 'AuthorizationError');
+    }
+
+    const restaurant = await this.restaurantRepository.findById(restaurantId);
+    if (!restaurant) {
+      throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
+    }
+    
+    if (restaurant.ownerId.toString() !== ownerId) {
+      throw this.createError('No tienes permisos para agregar personal a este restaurante', 403, 'AuthorizationError');
+    }
+
+    const existingUser = await this.repository.findByEmail(email);
+    if (existingUser) {
+      throw this.createError('El usuario ya existe', 400, 'DuplicateError');
+    }
+
+    const validStaffRoles = ['gerente', 'cajero', 'mesero'];
+    if (!validStaffRoles.includes(role)) {
+      throw this.createError('Rol inválido para personal', 400, 'ValidationError');
+    }
+
+    const staffCreateData = {
+      name,
+      email,
+      password,
+      role,
+      restaurantId
+    };
+
+    const staff = await this.repository.create(staffCreateData);
+
+    return {
+      id: staff._id,
+      name: staff.name,
+      email: staff.email,
+      role: staff.role,
+      restaurantId: staff.restaurantId,
+      isActive: staff.isActive
+    };
+  }
+
+  /**
+   * Iniciar sesión de usuario
+   * @param {String} email - Correo electrónico del usuario
+   * @param {String} password - Contraseña del usuario
+   * @returns {Promise<Object>} Datos del usuario con token
    */
   async login(email, password) {
-    // Validate input
     if (!email || !password) {
       throw this.createError('Por favor proporcione correo y contraseña', 400, 'ValidationError');
     }
 
-    // Find user and include password
     const user = await this.repository.findOne({ email }).select('+password');
     if (!user) {
       throw this.createError('Credenciales inválidas', 401, 'AuthenticationError');
     }
 
-    // Check if user is active
     if (!user.isActive) {
       throw this.createError('Cuenta desactivada', 401, 'AuthenticationError');
     }
 
-    // Verify password
     const isPasswordValid = await user.matchPassword(password);
     if (!isPasswordValid) {
       throw this.createError('Credenciales inválidas', 401, 'AuthenticationError');
     }
 
-    // Generate token
     const token = user.getSignedJwtToken();
 
     return {
@@ -125,9 +143,9 @@ class AuthService extends BaseService {
   }
 
   /**
-   * Get current user profile
-   * @param {String} userId - User ID
-   * @returns {Promise<Object>} User profile
+   * Obtener perfil del usuario actual
+   * @param {String} userId - ID del usuario
+   * @returns {Promise<Object>} Perfil del usuario
    */
   async getProfile(userId) {
     const user = await this.repository.findById(userId);
@@ -147,16 +165,14 @@ class AuthService extends BaseService {
   }
 
   /**
-   * Update user profile
-   * @param {String} userId - User ID
-   * @param {Object} updateData - Data to update
-   * @returns {Promise<Object>} Updated user profile
+   * Actualizar perfil de usuario
+   * @param {String} userId - ID del usuario
+   * @param {Object} updateData - Datos a actualizar
+   * @returns {Promise<Object>} Perfil de usuario actualizado
    */
   async updateProfile(userId, updateData) {
-    // Remove sensitive fields that shouldn't be updated via this method
     const { password, role, restaurantId, isActive, ...allowedUpdates } = updateData;
 
-    // Check if email is being updated and if it already exists
     if (allowedUpdates.email) {
       const existingUser = await this.repository.findByEmail(allowedUpdates.email);
       if (existingUser && existingUser._id.toString() !== userId) {
@@ -180,55 +196,49 @@ class AuthService extends BaseService {
   }
 
   /**
-   * Change user password
-   * @param {String} userId - User ID
-   * @param {String} currentPassword - Current password
-   * @param {String} newPassword - New password
-   * @returns {Promise<Object>} Success message
+   * Cambiar contraseña del usuario
+   * @param {String} userId - ID del usuario
+   * @param {String} currentPassword - Contraseña actual
+   * @param {String} newPassword - Nueva contraseña
+   * @returns {Promise<Object>} Mensaje de éxito
    */
   async changePassword(userId, currentPassword, newPassword) {
-    // Find user with password
     const user = await this.repository.findById(userId).select('+password');
     if (!user) {
-      throw this.createError('User not found', 404, 'NotFoundError');
+      throw this.createError('Usuario no encontrado', 404, 'NotFoundError');
     }
 
-    // Verify current password
     const isCurrentPasswordValid = await user.matchPassword(currentPassword);
     if (!isCurrentPasswordValid) {
-      throw this.createError('Current password is incorrect', 400, 'ValidationError');
+      throw this.createError('La contraseña actual es incorrecta', 400, 'ValidationError');
     }
 
-    // Validate new password strength
     if (newPassword.length < 6) {
-      throw this.createError('New password must be at least 6 characters long', 400, 'ValidationError');
+      throw this.createError('La nueva contraseña debe tener al menos 6 caracteres', 400, 'ValidationError');
     }
 
-    // Update password
     await this.repository.updatePassword(userId, newPassword);
 
     return {
-      message: 'Password updated successfully'
+      message: 'Contraseña actualizada exitosamente'
     };
   }
 
   /**
-   * Assign user to a restaurant
-   * @param {String} userId - User ID
-   * @param {String} restaurantId - Restaurant ID to assign
-   * @returns {Promise<Object>} Updated user data
+   * Asignar usuario a un restaurante
+   * @param {String} userId - ID del usuario
+   * @param {String} restaurantId - ID del restaurante a asignar
+   * @returns {Promise<Object>} Datos de usuario actualizados
    */
   async assignToRestaurant(userId, restaurantId) {
-    // Validate restaurant exists
     const restaurant = await this.restaurantRepository.findById(restaurantId);
     if (!restaurant) {
-      throw this.createError('Restaurant not found', 404, 'NotFoundError');
+      throw this.createError('Restaurante no encontrado', 404, 'NotFoundError');
     }
 
-    // Update user with restaurant assignment
     const user = await this.repository.findByIdAndUpdate(userId, { restaurantId });
     if (!user) {
-      throw this.createError('User not found', 404, 'NotFoundError');
+      throw this.createError('Usuario no encontrado', 404, 'NotFoundError');
     }
 
     return {
@@ -242,36 +252,29 @@ class AuthService extends BaseService {
   }
 
   /**
-   * Verify user permissions for a specific resource
-   * @param {Object} user - User object
-   * @param {String} requiredRole - Required role
-   * @param {String} resourceRestaurantId - Restaurant ID of the resource
-   * @returns {Boolean} True if user has permission
+   * Verificar permisos de usuario para un recurso específico
+   * @param {Object} user - Objeto de usuario
+   * @param {String} requiredRole - Rol requerido
+   * @param {String} resourceRestaurantId - ID del restaurante del recurso
+   * @returns {Boolean} True si el usuario tiene permisos
    */
   verifyPermissions(user, requiredRole = null, resourceRestaurantId = null) {
-    // Check if user is active
     if (!user.isActive) {
       throw this.createError('Cuenta desactivada', 403, 'AuthorizationError');
     }
 
-    // Check role permissions
     if (requiredRole && user.role !== requiredRole) {
-      // Allow managers to access cashier and waiter resources
       if (user.role === 'gerente' && ['cajero', 'mesero'].includes(requiredRole)) {
-        // Manager can access, continue to restaurant check
       } else {
         throw this.createError('Permisos insuficientes', 403, 'AuthorizationError');
       }
     }
 
-    // Check restaurant permissions
     if (resourceRestaurantId) {
-      // If user doesn't have a restaurant assigned, only allow access if they're a manager
       if (!user.restaurantId) {
         if (user.role !== 'gerente') {
           throw this.createError('El usuario debe estar asignado a un restaurante para acceder a este recurso', 403, 'AuthorizationError');
         }
-        // Managers without restaurants can access resources (they might be setting up)
       } else if (user.restaurantId.toString() !== resourceRestaurantId.toString()) {
         throw this.createError('Acceso denegado a este recurso del restaurante', 403, 'AuthorizationError');
       }
@@ -281,28 +284,26 @@ class AuthService extends BaseService {
   }
 
   /**
-   * Validate JWT token and get user
-   * @param {String} token - JWT token
-   * @returns {Promise<Object>} User data
+   * Validar token JWT y obtener usuario
+   * @param {String} token - Token JWT
+   * @returns {Promise<Object>} Datos del usuario
    */
   async validateToken(token) {
     try {
-      // This would typically be handled by middleware
-      // but including it here for service completeness
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const user = await this.repository.findById(decoded.id);
       
       if (!user) {
-        throw this.createError('User not found', 404, 'NotFoundError');
+        throw this.createError('Usuario no encontrado', 404, 'NotFoundError');
       }
 
       if (!user.isActive) {
-        throw this.createError('Account is deactivated', 401, 'AuthenticationError');
+        throw this.createError('Cuenta desactivada', 401, 'AuthenticationError');
       }
 
       return user;
     } catch (error) {
-      throw this.createError('Invalid token', 401, 'AuthenticationError');
+      throw this.createError('Token inválido', 401, 'AuthenticationError');
     }
   }
 }

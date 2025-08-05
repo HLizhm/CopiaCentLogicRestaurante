@@ -3,9 +3,7 @@ import { CustomLink } from '../../componentes/CustomLink/CustomLink';
 import { logout } from '../../contexts/authContext';
 import { CustomButton } from '../../componentes/CustomButton/CustomButton';
 import DashboardLayout from '../../componentes/DashboardLayout/DashboardLayout';
-import { RestaurantCreationForm } from '../../componentes/RestaurantCreationForm';
 import { LoadingScreen } from '../../componentes/LoadingScreen/LoadingScreen';
-import { restaurantService } from '../../services/restaurantService';
 import { useDispatch, useSelector } from 'react-redux';
 import { 
     FiUser, 
@@ -24,89 +22,28 @@ import './PrincipalPage.css';
 const PrincipalPage = () => {
     const dispatch = useDispatch();
     const { user } = useSelector(state => state.auth);
-    const [restaurantStatus, setRestaurantStatus] = useState({
-        loading: true,
-        hasRestaurant: false,
-        error: null
-    });
-    const [creatingRestaurant, setCreatingRestaurant] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        checkRestaurantStatus();
+        // Esperamos un momento para mostrar la transición de carga
+        const timer = setTimeout(() => {
+            setIsLoading(false);
+        }, 1000);
+
+        return () => clearTimeout(timer);
     }, []);
-
-    const checkRestaurantStatus = async () => {
-        try {
-            const result = await restaurantService.checkRestaurant();
-            setRestaurantStatus({
-                loading: false,
-                hasRestaurant: result.hasRestaurant,
-                error: null
-            });
-        } catch (error) {
-            setRestaurantStatus({
-                loading: false,
-                hasRestaurant: false,
-                error: error.message
-            });
-        }
-    };
-
-    const handleCreateRestaurant = async (restaurantData) => {
-        setCreatingRestaurant(true);
-        try {
-            await restaurantService.createRestaurant(restaurantData);
-            // Refresh restaurant status
-            await checkRestaurantStatus();
-        } catch (error) {
-            throw error; // Let the form handle the error
-        } finally {
-            setCreatingRestaurant(false);
-        }
-    };
 
     const handleLogout = () => {
         dispatch(logout());
     };
 
-    // Show loading screen while checking restaurant status
-    if (restaurantStatus.loading) {
+    // Mostrar pantalla de carga
+    if (isLoading) {
         return <LoadingScreen />;
     }
 
-    // Show restaurant creation form if no restaurant exists and user is manager
-    if (!restaurantStatus.hasRestaurant && user?.role === 'gerente') {
-        return (
-            <DashboardLayout title="Configuración Inicial">
-                <RestaurantCreationForm
-                    onSubmit={handleCreateRestaurant}
-                    isLoading={creatingRestaurant}
-                    error={restaurantStatus.error}
-                />
-            </DashboardLayout>
-        );
-    }
-
-    // Show error message if user is not a manager and no restaurant exists
-    if (!restaurantStatus.hasRestaurant && user?.role !== 'gerente') {
-        return (
-            <DashboardLayout title="Panel Principal">
-                <div className="principal-page">
-                    <div className="no-restaurant-message">
-                        <h2>Restaurante no configurado</h2>
-                        <p>Contacta al administrador para configurar el restaurante.</p>
-                        <CustomButton 
-                            text='CERRAR SESIÓN'
-                            action={handleLogout}
-                            icon={<MdOutlineCancel />} 
-                        />
-                    </div>
-                </div>
-            </DashboardLayout>
-        );
-    }
-
-    // Show main dashboard if restaurant exists
+    // Mostrar dashboard principal 
+    // (asumimos que todos los usuarios autenticados tienen un restaurante configurado)
     return (
         <DashboardLayout title="Panel Principal">
             <div className='principal-page'>

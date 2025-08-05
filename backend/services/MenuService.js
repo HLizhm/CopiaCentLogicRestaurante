@@ -2,8 +2,8 @@ import BaseService from './BaseService.js';
 import MenuItemRepository from '../repositories/MenuItemRepository.js';
 
 /**
- * Menu Service
- * Handles menu and menu item related business logic
+ * Servicio de Menú
+ * Maneja la lógica de negocio relacionada con el menú y elementos del menú
  */
 class MenuService extends BaseService {
   constructor() {
@@ -11,10 +11,10 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Get menu items for a restaurant
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Optional filters
-   * @returns {Promise<Array>} Array of menu items
+   * Obtener elementos del menú para un restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Filtros opcionales
+   * @returns {Promise<Array>} Array de elementos del menú
    */
   async getMenuItems(restaurantId, filters = {}) {
     try {
@@ -26,29 +26,29 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Add new menu item
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} itemData - Menu item data
-   * @returns {Promise<Object>} Created menu item
+   * Agregar nuevo elemento al menú
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} itemData - Datos del elemento del menú
+   * @returns {Promise<Object>} Elemento del menú creado
    */
   async addMenuItem(restaurantId, itemData) {
     try {
-      // Validate required fields
-      const requiredFields = ['name', 'price', 'category'];
+      const requiredFields = ['name', 'basePrice', 'category'];
       for (const field of requiredFields) {
         if (!itemData[field]) {
-          throw this.createError(`${field} is required`, 400, 'ValidationError');
+          throw this.createError(`El campo ${field} es obligatorio`, 400, 'ValidationError');
         }
       }
 
-      // Check if item with same name already exists
+      this._validateCategory(itemData.category);
+
       const existingItem = await this.repository.findOne({ 
         restaurantId, 
         name: itemData.name 
       });
       
       if (existingItem) {
-        throw this.createError('Menu item with this name already exists', 400, 'DuplicateError');
+        throw this.createError('Ya existe un elemento del menú con este nombre', 400, 'DuplicateError');
       }
 
       const menuItem = await this.repository.create({
@@ -63,25 +63,27 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Update menu item
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} itemId - Menu item ID
-   * @param {Object} updateData - Update data
-   * @returns {Promise<Object>} Updated menu item
+   * Actualizar elemento del menú
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} itemId - ID del elemento del menú
+   * @param {Object} updateData - Datos de actualización
+   * @returns {Promise<Object>} Elemento del menú actualizado
    */
   async updateMenuItem(restaurantId, itemId, updateData) {
     try {
-      // Check if item exists and belongs to restaurant
       const existingItem = await this.repository.findById(itemId);
       if (!existingItem) {
-        throw this.createError('Menu item not found', 404, 'NotFoundError');
+        throw this.createError('Elemento del menú no encontrado', 404, 'NotFoundError');
       }
 
       if (existingItem.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Menu item does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El elemento del menú no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // If name is being updated, check for duplicates
+      if (updateData.category) {
+        this._validateCategory(updateData.category);
+      }
+
       if (updateData.name && updateData.name !== existingItem.name) {
         const duplicateItem = await this.repository.findOne({ 
           restaurantId, 
@@ -90,7 +92,7 @@ class MenuService extends BaseService {
         });
         
         if (duplicateItem) {
-          throw this.createError('Menu item with this name already exists', 400, 'DuplicateError');
+          throw this.createError('Ya existe un elemento del menú con este nombre', 400, 'DuplicateError');
         }
       }
 
@@ -102,44 +104,44 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Delete menu item
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} itemId - Menu item ID
-   * @returns {Promise<Object>} Success message
+   * Eliminar elemento del menú
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} itemId - ID del elemento del menú
+   * @returns {Promise<Object>} Mensaje de éxito
    */
   async deleteMenuItem(restaurantId, itemId) {
     try {
       const existingItem = await this.repository.findById(itemId);
       if (!existingItem) {
-        throw this.createError('Menu item not found', 404, 'NotFoundError');
+        throw this.createError('Elemento del menú no encontrado', 404, 'NotFoundError');
       }
 
       if (existingItem.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Menu item does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El elemento del menú no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
       await this.repository.findByIdAndDelete(itemId);
-      return { message: 'Menu item deleted successfully' };
+      return { message: 'Elemento del menú eliminado exitosamente' };
     } catch (error) {
       throw this.handleError(error);
     }
   }
 
   /**
-   * Toggle menu item availability
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} itemId - Menu item ID
-   * @returns {Promise<Object>} Updated menu item
+   * Alternar disponibilidad del elemento del menú
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} itemId - ID del elemento del menú
+   * @returns {Promise<Object>} Elemento del menú actualizado
    */
   async toggleAvailability(restaurantId, itemId) {
     try {
       const existingItem = await this.repository.findById(itemId);
       if (!existingItem) {
-        throw this.createError('Menu item not found', 404, 'NotFoundError');
+        throw this.createError('Elemento del menú no encontrado', 404, 'NotFoundError');
       }
 
       if (existingItem.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Menu item does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El elemento del menú no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
       const updatedItem = await this.repository.updateAvailability(itemId, !existingItem.isAvailable);
@@ -150,13 +152,14 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Get menu items by category
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} category - Category name
-   * @returns {Promise<Array>} Array of menu items
+   * Obtener elementos del menú por categoría
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} category - Nombre de la categoría
+   * @returns {Promise<Array>} Array de elementos del menú
    */
   async getMenuItemsByCategory(restaurantId, category) {
     try {
+      this._validateCategory(category);
       return await this.repository.findByRestaurant(restaurantId, { category });
     } catch (error) {
       throw this.handleError(error);
@@ -164,9 +167,9 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Get available menu items only
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of available menu items
+   * Obtener solo elementos del menú disponibles
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de elementos del menú disponibles
    */
   async getAvailableMenuItems(restaurantId) {
     try {
@@ -177,10 +180,10 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Search menu items
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} searchTerm - Search term
-   * @returns {Promise<Array>} Array of matching menu items
+   * Buscar elementos del menú
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} searchTerm - Término de búsqueda
+   * @returns {Promise<Array>} Array de elementos del menú coincidentes
    */
   async searchMenuItems(restaurantId, searchTerm) {
     try {
@@ -200,20 +203,20 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Get menu item by ID
-   * @param {String} itemId - Menu item ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Menu item
+   * Obtener elemento del menú por ID
+   * @param {String} itemId - ID del elemento del menú
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Elemento del menú
    */
   async getMenuItemById(itemId, restaurantId) {
     try {
       const menuItem = await this.repository.findById(itemId);
       if (!menuItem) {
-        throw this.createError('Menu item not found', 404, 'NotFoundError');
+        throw this.createError('Elemento del menú no encontrado', 404, 'NotFoundError');
       }
 
       if (menuItem.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Access denied', 403, 'ForbiddenError');
+        throw this.createError('Acceso denegado', 403, 'ForbiddenError');
       }
 
       return menuItem;
@@ -223,28 +226,28 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Create menu item (alias for addMenuItem)
-   * @param {Object} itemData - Menu item data (including restaurantId)
-   * @returns {Promise<Object>} Created menu item
+   * Crear elemento del menú
+   * @param {Object} itemData - Datos del elemento del menú (incluyendo restaurantId)
+   * @returns {Promise<Object>} Elemento del menú creado
    */
   async createMenuItem(itemData) {
     try {
-      // Validate required fields
-      const requiredFields = ['name', 'price', 'category', 'restaurantId'];
+      const requiredFields = ['name', 'basePrice', 'category', 'restaurantId'];
       for (const field of requiredFields) {
         if (!itemData[field]) {
-          throw this.createError(`${field} is required`, 400, 'ValidationError');
+          throw this.createError(`El campo ${field} es obligatorio`, 400, 'ValidationError');
         }
       }
 
-      // Check if item with same name already exists
+      this._validateCategory(itemData.category);
+
       const existingItem = await this.repository.findOne({ 
         restaurantId: itemData.restaurantId, 
         name: itemData.name 
       });
       
       if (existingItem) {
-        throw this.createError('Menu item with this name already exists', 400, 'DuplicateError');
+        throw this.createError('Ya existe un elemento del menú con este nombre', 400, 'DuplicateError');
       }
 
       return await this.repository.create(itemData);
@@ -254,21 +257,21 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Update menu item availability
-   * @param {String} itemId - Menu item ID
-   * @param {Boolean} available - Availability status
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated menu item
+   * Actualizar disponibilidad del elemento del menú
+   * @param {String} itemId - ID del elemento del menú
+   * @param {Boolean} available - Estado de disponibilidad
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Elemento del menú actualizado
    */
   async updateAvailability(itemId, available, restaurantId) {
     try {
       const existingItem = await this.repository.findById(itemId);
       if (!existingItem) {
-        throw this.createError('Menu item not found', 404, 'NotFoundError');
+        throw this.createError('Elemento del menú no encontrado', 404, 'NotFoundError');
       }
 
       if (existingItem.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Menu item does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El elemento del menú no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
       return await this.repository.updateAvailability(itemId, available);
@@ -278,15 +281,32 @@ class MenuService extends BaseService {
   }
 
   /**
-   * Get menu categories for restaurant
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of unique categories
+   * Obtener categorías del menú para el restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de categorías únicas
    */
   async getCategories(restaurantId) {
     try {
       return await this.repository.getCategories(restaurantId);
     } catch (error) {
       throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Validar categoría del menú
+   * @private
+   * @param {String} category - Categoría a validar
+   * @throws {Error} Si la categoría no es válida
+   */
+  _validateCategory(category) {
+    const validCategories = ['entrada', 'principal', 'postre', 'bebida', 'especial'];
+    if (!validCategories.includes(category)) {
+      throw this.createError(
+        `Categoría inválida. Debe ser una de: ${validCategories.join(', ')}`, 
+        400, 
+        'ValidationError'
+      );
     }
   }
 }

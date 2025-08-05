@@ -1,16 +1,20 @@
 import BaseRepository from './BaseRepository.js';
 import Table from '../models/Table.js';
 
+/**
+ * Repositorio de Mesas
+ * Maneja todas las operaciones de base de datos relacionadas con mesas
+ */
 class TableRepository extends BaseRepository {
   constructor() {
     super(Table);
   }
 
   /**
-   * Find tables by restaurant ID
-   * @param {string} restaurantId - Restaurant ID
-   * @param {Object} filters - Additional filters
-   * @returns {Promise<Array>} Tables
+   * Busca mesas por ID de restaurante
+   * @param {string} restaurantId - ID del restaurante
+   * @param {Object} filters - Filtros adicionales
+   * @returns {Promise<Array>} Mesas
    */
   async findByRestaurant(restaurantId, filters = {}) {
     try {
@@ -19,43 +23,43 @@ class TableRepository extends BaseRepository {
         .populate('currentOrder', 'orderNumber status items')
         .sort({ number: 1 });
     } catch (error) {
-      throw new Error(`Failed to fetch tables: ${error.message}`);
+      throw new Error(`Error al obtener mesas: ${error.message}`);
     }
   }
 
   /**
-   * Find available tables for restaurant
-   * @param {string} restaurantId - Restaurant ID
-   * @param {number} capacity - Minimum capacity needed
-   * @returns {Promise<Array>} Available tables
+   * Busca mesas disponibles para restaurante
+   * @param {string} restaurantId - ID del restaurante
+   * @param {number} capacity - Capacidad mínima necesaria
+   * @returns {Promise<Array>} Mesas disponibles
    */
   async findAvailable(restaurantId, capacity = null) {
     try {
       return await this.model.findAvailable(restaurantId, capacity);
     } catch (error) {
-      throw new Error(`Failed to fetch available tables: ${error.message}`);
+      throw new Error(`Error al obtener mesas disponibles: ${error.message}`);
     }
   }
 
   /**
-   * Get table summary for restaurant
-   * @param {string} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Table summary
+   * Obtiene resumen de mesas para restaurante
+   * @param {string} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Resumen de mesas
    */
   async getTableSummary(restaurantId) {
     try {
       const summary = await this.model.getTableSummary(restaurantId);
       return summary[0] || { total: 0, byStatus: [] };
     } catch (error) {
-      throw new Error(`Failed to get table summary: ${error.message}`);
+      throw new Error(`Error al obtener resumen de mesas: ${error.message}`);
     }
   }
 
   /**
-   * Find table by number and restaurant
-   * @param {number} tableNumber - Table number
-   * @param {string} restaurantId - Restaurant ID
-   * @returns {Promise<Object|null>} Table
+   * Busca mesa por número y restaurante
+   * @param {number} tableNumber - Número de mesa
+   * @param {string} restaurantId - ID del restaurante
+   * @returns {Promise<Object|null>} Mesa
    */
   async findByNumber(tableNumber, restaurantId) {
     try {
@@ -64,16 +68,16 @@ class TableRepository extends BaseRepository {
         restaurantId 
       }).populate('currentOrder', 'orderNumber status items');
     } catch (error) {
-      throw new Error(`Failed to find table: ${error.message}`);
+      throw new Error(`Error al buscar mesa: ${error.message}`);
     }
   }
 
   /**
-   * Update table status
-   * @param {string} tableId - Table ID
-   * @param {string} status - New status
-   * @param {Object} additionalData - Additional data (orderId, reservationTime, etc.)
-   * @returns {Promise<Object>} Updated table
+   * Actualiza el estado de la mesa
+   * @param {string} tableId - ID de la mesa
+   * @param {string} status - Nuevo estado
+   * @param {Object} additionalData - Datos adicionales (orderId, reservationTime, etc.)
+   * @returns {Promise<Object>} Mesa actualizada
    */
   async updateStatus(tableId, status, additionalData = {}) {
     try {
@@ -85,15 +89,15 @@ class TableRepository extends BaseRepository {
         { new: true, runValidators: true }
       ).populate('currentOrder', 'orderNumber status items');
     } catch (error) {
-      throw new Error(`Failed to update table status: ${error.message}`);
+      throw new Error(`Error al actualizar estado de mesa: ${error.message}`);
     }
   }
 
   /**
-   * Set table as ocupada with order
-   * @param {string} tableId - Table ID
-   * @param {string} orderId - Order ID
-   * @returns {Promise<Object>} Updated table
+   * Establece mesa como ocupada con orden
+   * @param {string} tableId - ID de la mesa
+   * @param {string} orderId - ID de la orden
+   * @returns {Promise<Object>} Mesa actualizada
    */
   async setOccupied(tableId, orderId) {
     try {
@@ -101,14 +105,14 @@ class TableRepository extends BaseRepository {
         currentOrder: orderId 
       });
     } catch (error) {
-      throw new Error(`Failed to set table as ocupada: ${error.message}`);
+      throw new Error(`Error al establecer mesa como ocupada: ${error.message}`);
     }
   }
 
   /**
-   * Set table as disponible (clear current order and reservation)
-   * @param {string} tableId - Table ID
-   * @returns {Promise<Object>} Updated table
+   * Establece mesa como disponible (limpia orden actual y reserva)
+   * @param {string} tableId - ID de la mesa
+   * @returns {Promise<Object>} Mesa actualizada
    */
   async setAvailable(tableId) {
     try {
@@ -118,16 +122,16 @@ class TableRepository extends BaseRepository {
         reservationCustomer: {}
       });
     } catch (error) {
-      throw new Error(`Failed to set table as disponible: ${error.message}`);
+      throw new Error(`Error al establecer mesa como disponible: ${error.message}`);
     }
   }
 
   /**
-   * Create reservation for table
-   * @param {string} tableId - Table ID
-   * @param {Date} reservationTime - Reservation time
-   * @param {Object} customerInfo - Customer information
-   * @returns {Promise<Object>} Updated table
+   * Crea reserva para mesa
+   * @param {string} tableId - ID de la mesa
+   * @param {Date} reservationTime - Hora de reserva
+   * @param {Object} customerInfo - Información del cliente
+   * @returns {Promise<Object>} Mesa actualizada
    */
   async createReservation(tableId, reservationTime, customerInfo) {
     try {
@@ -136,14 +140,14 @@ class TableRepository extends BaseRepository {
         reservationCustomer: customerInfo
       });
     } catch (error) {
-      throw new Error(`Failed to create reservation: ${error.message}`);
+      throw new Error(`Error al crear reserva: ${error.message}`);
     }
   }
 
   /**
-   * Get tables with expired reservations
-   * @param {string} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Tables with expired reservations
+   * Obtiene mesas con reservas expiradas
+   * @param {string} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Mesas con reservas expiradas
    */
   async getExpiredReservations(restaurantId) {
     try {
@@ -153,14 +157,14 @@ class TableRepository extends BaseRepository {
         reservationTime: { $lte: new Date() }
       });
     } catch (error) {
-      throw new Error(`Failed to get expired reservations: ${error.message}`);
+      throw new Error(`Error al obtener reservas expiradas: ${error.message}`);
     }
   }
 
   /**
-   * Clean up expired reservations (set to disponible)
-   * @param {string} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Update result
+   * Limpia reservas expiradas (establece como disponible)
+   * @param {string} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Resultado de la actualización
    */
   async cleanupExpiredReservations(restaurantId) {
     try {
@@ -179,16 +183,16 @@ class TableRepository extends BaseRepository {
         }
       );
     } catch (error) {
-      throw new Error(`Failed to cleanup expired reservations: ${error.message}`);
+      throw new Error(`Error al limpiar reservas expiradas: ${error.message}`);
     }
   }
 
   /**
-   * Check if table number exists in restaurant
-   * @param {number} tableNumber - Table number
-   * @param {string} restaurantId - Restaurant ID
-   * @param {string} excludeId - Table ID to exclude (for updates)
-   * @returns {Promise<boolean>} True if exists
+   * Verifica si el número de mesa existe en el restaurante
+   * @param {number} tableNumber - Número de mesa
+   * @param {string} restaurantId - ID del restaurante
+   * @param {string} excludeId - ID de mesa a excluir (para actualizaciones)
+   * @returns {Promise<boolean>} True si existe
    */
   async numberExists(tableNumber, restaurantId, excludeId = null) {
     try {
@@ -204,7 +208,7 @@ class TableRepository extends BaseRepository {
       const existing = await this.model.findOne(query);
       return !!existing;
     } catch (error) {
-      throw new Error(`Failed to check table number: ${error.message}`);
+      throw new Error(`Error al verificar número de mesa: ${error.message}`);
     }
   }
 }

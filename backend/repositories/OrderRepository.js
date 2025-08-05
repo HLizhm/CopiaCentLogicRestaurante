@@ -2,8 +2,8 @@ import BaseRepository from './BaseRepository.js';
 import Order from '../models/Order.js';
 
 /**
- * Order Repository
- * Handles all database operations related to orders
+ * Repositorio de Órdenes
+ * Maneja todas las operaciones de base de datos relacionadas con órdenes
  */
 class OrderRepository extends BaseRepository {
   constructor() {
@@ -11,11 +11,11 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Find orders by restaurant ID
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Additional filters
-   * @param {Object} options - Query options
-   * @returns {Promise<Array>} Array of orders
+   * Busca órdenes por ID de restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Filtros adicionales
+   * @param {Object} options - Opciones de consulta
+   * @returns {Promise<Array>} Array de órdenes
    */
   async findByRestaurant(restaurantId, filters = {}, options = {}) {
     const criteria = { restaurantId, ...filters };
@@ -23,9 +23,9 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Find today's orders for a restaurant
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of today's orders
+   * Busca las órdenes de hoy para un restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de órdenes de hoy
    */
   async findTodayOrders(restaurantId) {
     const today = new Date();
@@ -38,10 +38,10 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Find recent orders for a restaurant
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Number} limit - Number of orders to return
-   * @returns {Promise<Array>} Array of recent orders
+   * Busca órdenes recientes para un restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Number} limit - Número de órdenes a retornar
+   * @returns {Promise<Array>} Array de órdenes recientes
    */
   async findRecentOrders(restaurantId, limit = 10) {
     return await this.model.find({ restaurantId })
@@ -52,10 +52,10 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Find orders by waiter
-   * @param {String} waiterId - Waiter ID
-   * @param {Object} filters - Additional filters
-   * @returns {Promise<Array>} Array of orders
+   * Busca órdenes por mesero
+   * @param {String} waiterId - ID del mesero
+   * @param {Object} filters - Filtros adicionales
+   * @returns {Promise<Array>} Array de órdenes
    */
   async findByWaiter(waiterId, filters = {}) {
     const criteria = { waiterId, ...filters };
@@ -65,10 +65,10 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Find orders by status
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} status - Order status
-   * @returns {Promise<Array>} Array of orders with specified status
+   * Busca órdenes por estado
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} status - Estado de la orden
+   * @returns {Promise<Array>} Array de órdenes con el estado especificado
    */
   async findByStatus(restaurantId, status) {
     return await this.model.find({
@@ -81,10 +81,10 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Update order status
-   * @param {String} orderId - Order ID
-   * @param {String} status - New status
-   * @returns {Promise<Object|null>} Updated order or null
+   * Actualiza el estado de la orden
+   * @param {String} orderId - ID de la orden
+   * @param {String} status - Nuevo estado
+   * @returns {Promise<Object|null>} Orden actualizada o null
    */
   async updateStatus(orderId, status) {
     return await this.model.findByIdAndUpdate(
@@ -95,10 +95,10 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Calculate daily revenue
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Date} date - Date to calculate revenue for
-   * @returns {Promise<Number>} Total revenue for the day
+   * Calcula los ingresos diarios
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Date} date - Fecha para calcular los ingresos
+   * @returns {Promise<Number>} Ingresos totales del día
    */
   async calculateDailyRevenue(restaurantId, date = new Date()) {
     const startOfDay = new Date(date);
@@ -112,7 +112,7 @@ class OrderRepository extends BaseRepository {
         $match: {
           restaurantId,
           createdAt: { $gte: startOfDay, $lte: endOfDay },
-          status: { $in: ['completed', 'paid'] }
+          status: { $in: ['completado', 'pagado'] }
         }
       },
       {
@@ -127,11 +127,11 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Get order statistics for a date range
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Date} startDate - Start date
-   * @param {Date} endDate - End date
-   * @returns {Promise<Object>} Order statistics
+   * Obtiene estadísticas de órdenes para un rango de fechas
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Date} startDate - Fecha de inicio
+   * @param {Date} endDate - Fecha de fin
+   * @returns {Promise<Object>} Estadísticas de órdenes
    */
   async getOrderStatistics(restaurantId, startDate, endDate) {
     return await this.model.aggregate([
@@ -148,7 +148,7 @@ class OrderRepository extends BaseRepository {
           totalRevenue: { $sum: '$total' },
           averageOrderValue: { $avg: '$total' },
           completedOrders: {
-            $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] }
+            $sum: { $cond: [{ $eq: ['$status', 'completado'] }, 1, 0] }
           }
         }
       }
@@ -156,14 +156,14 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Find pending orders for kitchen
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of pending orders
+   * Busca órdenes pendientes para cocina
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de órdenes pendientes
    */
   async findPendingForKitchen(restaurantId) {
     return await this.model.find({
       restaurantId,
-      status: { $in: ['pending', 'confirmed'] }
+      status: { $in: ['pendiente', 'confirmado'] }
     })
     .populate('waiterId', 'name')
     .populate('items.menuItem', 'name')
@@ -171,11 +171,11 @@ class OrderRepository extends BaseRepository {
   }
 
   /**
-   * Find orders by table number
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Number} tableNumber - Table number
-   * @param {String} status - Order status (optional)
-   * @returns {Promise<Array>} Array of orders for the table
+   * Busca órdenes por número de mesa
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Number} tableNumber - Número de mesa
+   * @param {String} status - Estado de la orden (opcional)
+   * @returns {Promise<Array>} Array de órdenes para la mesa
    */
   async findByTable(restaurantId, tableNumber, status = null) {
     const criteria = { restaurantId, tableNumber };

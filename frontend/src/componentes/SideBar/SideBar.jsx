@@ -32,6 +32,23 @@ const getSideBarSections = (userRole) => {
   ];
 
   const roleSections = {
+    owner: [
+      {
+        links: [
+          { id: 'analytics', text: 'Análisis', icon: <TbChartInfographic />, href: '#'},
+          { id: 'staff', text: 'Personal', icon: <MdPersonalVideo />, href:'/staff-management' },
+          { id: 'restaurant-settings', text: 'Configuración', icon: <FaGear />, href:'#' },
+          { id: 'subscription', text: 'Suscripción', icon: <FaGear />, href:'#' },
+        ],
+      },
+      {
+        links: [
+          { id: 'orders-management', text: 'Gestión de Órdenes', icon: <MdOutlineManageSearch />, href:'#' },
+          { id: 'menu-management', text: 'Gestión de Menú', icon: <FaBook />, href:'#' },
+          { id: 'reports', text: 'Reportes', icon: <TbReportMoney />, href:'#' },
+        ],
+      },
+    ],
     gerente: [
       {
         links: [
@@ -95,7 +112,13 @@ const SideBar = () => {
         {user && (
           <div className='user-info'>
             <p className='user-name'>{user.name}</p>
-            <p className='user-role'>{userRole === 'gerente' ? 'Gerente' : userRole === 'mesero' ? 'Mesero' : userRole === 'cajero' ? 'Cajero' : userRole.charAt(0).toUpperCase() + userRole.slice(1)}</p>
+            <p className='user-role'>{
+              userRole === 'owner' ? 'Propietario' :
+              userRole === 'gerente' ? 'Gerente' : 
+              userRole === 'mesero' ? 'Mesero' : 
+              userRole === 'cajero' ? 'Cajero' : 
+              userRole.charAt(0).toUpperCase() + userRole.slice(1)
+            }</p>
           </div>
         )}
       </div>

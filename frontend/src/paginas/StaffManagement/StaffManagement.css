@@ -1,0 +1,107 @@
+.staff-management {
+    padding: 20px;
+}
+
+.staff-management-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.staff-management-header h2 {
+    margin: 0;
+    color: #333;
+}
+
+.create-staff-section {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.staff-list-section {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.staff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.staff-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #e9ecef;
+    transition: box-shadow 0.2s ease;
+}
+
+.staff-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.staff-info h3 {
+    margin: 0 0 10px 0;
+    color: #333;
+}
+
+.staff-email {
+    color: #666;
+    margin: 5px 0;
+}
+
+.staff-role {
+    font-weight: bold;
+    color: #007bff;
+    margin: 5px 0;
+}
+
+.staff-status {
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.staff-status.active {
+    color: #28a745;
+}
+
+.staff-status.inactive {
+    color: #dc3545;
+}
+
+.staff-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.no-staff {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+.access-denied {
+    text-align: center;
+    padding: 40px;
+}
+
+.access-denied h2 {
+    color: #dc3545;
+    margin-bottom: 20px;
+}
+
+.error-message {
+    color: #dc3545;
+    text-align: center;
+    padding: 20px;
+    background: #f8d7da;
+    border-radius: 4px;
+    margin: 20px 0;
+}

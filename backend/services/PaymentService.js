@@ -3,8 +3,8 @@ import PaymentRepository from '../repositories/PaymentRepository.js';
 import OrderRepository from '../repositories/OrderRepository.js';
 
 /**
- * Payment Service
- * Handles payment processing and payment-related business logic
+ * Servicio de Pagos
+ * Maneja el procesamiento de pagos y la lógica de negocio relacionada con pagos
  */
 class PaymentService extends BaseService {
   constructor() {
@@ -13,37 +13,43 @@ class PaymentService extends BaseService {
   }
 
   /**
-   * Process payment for an order
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} orderId - Order ID
-   * @param {Object} paymentData - Payment data
-   * @returns {Promise<Object>} Processed payment
+   * Procesar pago para una orden
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} orderId - ID de la orden
+   * @param {Object} paymentData - Datos del pago
+   * @returns {Promise<Object>} Pago procesado
    */
   async processPayment(restaurantId, orderId, paymentData) {
     try {
       const { amount, paymentMethod, transactionId, cardDetails, digitalPaymentDetails, processedBy, notes } = paymentData;
 
-      // Validate order exists and belongs to restaurant
+      this._validatePaymentMethod(paymentMethod);
+
       const order = await this.orderRepository.findById(orderId);
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Check if order is already paid
       if (order.isPaid) {
-        throw this.createError('Order is already paid', 400, 'ValidationError');
+        throw this.createError('La orden ya está pagada', 400, 'ValidationError');
       }
 
-      // Validate payment amount
       if (amount < order.total) {
-        throw this.createError('Payment amount is less than order total', 400, 'ValidationError');
+        throw this.createError('El monto del pago es menor que el total de la orden', 400, 'ValidationError');
       }
 
-      // Create payment record
+      if (cardDetails && cardDetails.cardType) {
+        this._validateCardType(cardDetails.cardType);
+      }
+
+      if (digitalPaymentDetails && digitalPaymentDetails.provider) {
+        this._validateDigitalProvider(digitalPaymentDetails.provider);
+      }
+
       const payment = await this.repository.create({
         orderId,
         amount,
@@ -54,14 +60,13 @@ class PaymentService extends BaseService {
         restaurantId,
         processedBy,
         notes,
-        status: 'completed'
+        status: 'completado'
       });
 
-      // Update order as paid
       await this.orderRepository.findByIdAndUpdate(orderId, { 
         isPaid: true,
         paidAt: new Date(),
-        status: order.status === 'ready' ? 'completed' : order.status
+        status: order.status === 'listo' ? 'servido' : order.status
       });
 
       return payment;
@@ -71,20 +76,20 @@ class PaymentService extends BaseService {
   }
 
   /**
-   * Get payment details
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} paymentId - Payment ID
-   * @returns {Promise<Object>} Payment details
+   * Obtener detalles del pago
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} paymentId - ID del pago
+   * @returns {Promise<Object>} Detalles del pago
    */
   async getPaymentDetails(restaurantId, paymentId) {
     try {
       const payment = await this.repository.findById(paymentId, 'orderId processedBy');
       if (!payment) {
-        throw this.createError('Payment not found', 404, 'NotFoundError');
+        throw this.createError('Pago no encontrado', 404, 'NotFoundError');
       }
 
       if (payment.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Payment does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El pago no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
       return payment;
@@ -94,10 +99,10 @@ class PaymentService extends BaseService {
   }
 
   /**
-   * Get payments with filtering and pagination
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Filter options
-   * @returns {Promise<Object>} Payments with pagination
+   * Obtener pagos con filtros y paginación
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Opciones de filtro
+   * @returns {Promise<Object>} Pagos con paginación
    */
   async getPayments(restaurantId, filters = {}) {
     try {
@@ -105,7 +110,10 @@ class PaymentService extends BaseService {
       
       let criteria = { restaurantId };
       
-      if (paymentMethod) criteria.paymentMethod = paymentMethod;
+      if (paymentMethod) {
+        this._validatePaymentMethod(paymentMethod);
+        criteria.paymentMethod = paymentMethod;
+      }
       
       if (startDate || endDate) {
         criteria.createdAt = {};
@@ -137,11 +145,11 @@ class PaymentService extends BaseService {
   }
 
   /**
-   * Process refund
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} paymentId - Payment ID
-   * @param {Object} refundData - Refund data
-   * @returns {Promise<Object>} Refund details
+   * Procesar reembolso
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} paymentId - ID del pago
+   * @param {Object} refundData - Datos del reembolso
+   * @returns {Promise<Object>} Detalles del reembolso
    */
   async processRefund(restaurantId, paymentId, refundData) {
     try {
@@ -149,24 +157,22 @@ class PaymentService extends BaseService {
 
       const payment = await this.repository.findById(paymentId);
       if (!payment) {
-        throw this.createError('Payment not found', 404, 'NotFoundError');
+        throw this.createError('Pago no encontrado', 404, 'NotFoundError');
       }
 
       if (payment.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Payment does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El pago no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      if (payment.status !== 'completed') {
-        throw this.createError('Cannot refund incomplete payment', 400, 'ValidationError');
+      if (payment.status !== 'completado') {
+        throw this.createError('No se puede reembolsar un pago incompleto', 400, 'ValidationError');
       }
 
-      // Check refund amount
       const availableRefundAmount = payment.amount - payment.totalRefunded;
       if (amount > availableRefundAmount) {
-        throw this.createError('Refund amount exceeds available amount', 400, 'ValidationError');
+        throw this.createError('El monto del reembolso excede el monto disponible', 400, 'ValidationError');
       }
 
-      // Add refund to payment
       const refund = {
         amount,
         reason,
@@ -180,6 +186,74 @@ class PaymentService extends BaseService {
       return refund;
     } catch (error) {
       throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Validar método de pago
+   * @param {String} paymentMethod - Método de pago a validar
+   * @throws {ValidationError} Si el método de pago no es válido
+   * @private
+   */
+  _validatePaymentMethod(paymentMethod) {
+    const validMethods = ['efectivo', 'tarjeta', 'digital'];
+    if (!validMethods.includes(paymentMethod)) {
+      throw this.createError(
+        `Método de pago inválido. Los métodos válidos son: ${validMethods.join(', ')}`,
+        400,
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar estado de pago
+   * @param {String} status - Estado de pago a validar
+   * @throws {ValidationError} Si el estado no es válido
+   * @private
+   */
+  _validatePaymentStatus(status) {
+    const validStatuses = ['pendiente', 'completado', 'fallido', 'reembolsado', 'parcialmente_reembolsado'];
+    if (!validStatuses.includes(status)) {
+      throw this.createError(
+        `Estado de pago inválido. Los estados válidos son: ${validStatuses.join(', ')}`,
+        400,
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar tipo de tarjeta
+   * @param {String} cardType - Tipo de tarjeta a validar
+   * @throws {ValidationError} Si el tipo de tarjeta no es válido
+   * @private
+   */
+  _validateCardType(cardType) {
+    const validCardTypes = ['visa', 'mastercard', 'amex', 'discover'];
+    if (!validCardTypes.includes(cardType)) {
+      throw this.createError(
+        `Tipo de tarjeta inválido. Los tipos válidos son: ${validCardTypes.join(', ')}`,
+        400,
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar proveedor de pago digital
+   * @param {String} provider - Proveedor a validar
+   * @throws {ValidationError} Si el proveedor no es válido
+   * @private
+   */
+  _validateDigitalProvider(provider) {
+    const validProviders = ['paypal', 'stripe', 'square', 'apple_pay', 'google_pay'];
+    if (!validProviders.includes(provider)) {
+      throw this.createError(
+        `Proveedor de pago digital inválido. Los proveedores válidos son: ${validProviders.join(', ')}`,
+        400,
+        'ValidationError'
+      );
     }
   }
 }

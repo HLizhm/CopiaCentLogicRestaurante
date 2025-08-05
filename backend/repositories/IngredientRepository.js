@@ -2,8 +2,8 @@ import BaseRepository from './BaseRepository.js';
 import Ingredient from '../models/Ingredient.js';
 
 /**
- * Ingredient Repository
- * Handles ingredient-specific database operations
+ * Repositorio de Ingredientes
+ * Maneja operaciones específicas de base de datos para ingredientes
  */
 class IngredientRepository extends BaseRepository {
   constructor() {
@@ -11,16 +11,15 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Find ingredients by restaurant with optional filters
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Filter options
-   * @param {Object} options - Query options
-   * @returns {Promise<Array>} Array of ingredients
+   * Busca ingredientes por restaurante con filtros opcionales
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Opciones de filtro
+   * @param {Object} options - Opciones de consulta
+   * @returns {Promise<Array>} Array de ingredientes
    */
   async findByRestaurant(restaurantId, filters = {}, options = {}) {
     let query = { restaurantId, isActive: true };
     
-    // Apply filters
     if (filters.category) query.category = filters.category;
     if (filters.isAvailable !== undefined) query.isAvailable = filters.isAvailable;
     if (filters.isLowStock) {
@@ -42,10 +41,10 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Find ingredients by category
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} category - Ingredient category
-   * @returns {Promise<Array>} Array of ingredients
+   * Busca ingredientes por categoría
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} category - Categoría del ingrediente
+   * @returns {Promise<Array>} Array de ingredientes
    */
   async findByCategory(restaurantId, category) {
     return await this.model
@@ -60,9 +59,9 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Find ingredient by name and restaurant
-   * @param {String} name - Ingredient name (case insensitive)
-   * @returns {Promise<Object>} Ingredient or null
+   * Busca ingrediente por nombre y restaurante
+   * @param {String} name - Nombre del ingrediente (insensible a mayúsculas)
+   * @returns {Promise<Object>} Ingrediente o null
    */
   async findByNameAndRestaurant(name, restaurantId) {
     return await this.model.findOne({
@@ -73,9 +72,9 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Find multiple ingredients by IDs
-   * @param {Array} ingredientIds - Array of ingredient IDs
-   * @returns {Promise<Array>} Array of ingredients
+   * Busca múltiples ingredientes por IDs
+   * @param {Array} ingredientIds - Array de IDs de ingredientes
+   * @returns {Promise<Array>} Array de ingredientes
    */
   async findByIds(ingredientIds) {
     return await this.model.find({
@@ -85,9 +84,9 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Get low stock ingredients
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of low stock ingredients
+   * Obtiene ingredientes con stock bajo
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de ingredientes con stock bajo
    */
   async getLowStockIngredients(restaurantId) {
     return await this.model
@@ -101,15 +100,15 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Update ingredient stock
-   * @param {String} ingredientId - Ingredient ID
-   * @param {Number} quantity - Quantity to add (positive) or remove (negative)
-   * @returns {Promise<Object>} Updated ingredient
+   * Actualiza el stock del ingrediente
+   * @param {String} ingredientId - ID del ingrediente
+   * @param {Number} quantity - Cantidad a agregar (positivo) o remover (negativo)
+   * @returns {Promise<Object>} Ingrediente actualizado
    */
   async updateStock(ingredientId, quantity) {
     const ingredient = await this.model.findById(ingredientId);
     if (!ingredient) {
-      throw new Error('Ingredient not found');
+      throw new Error('Ingrediente no encontrado');
     }
 
     const newQuantity = Math.max(0, ingredient.stockQuantity + quantity);
@@ -125,9 +124,9 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Bulk update ingredient stocks
-   * @param {Array} updates - Array of {ingredientId, quantity} objects
-   * @returns {Promise<Array>} Updated ingredients
+   * Actualización masiva de stock de ingredientes
+   * @param {Array} updates - Array de objetos {ingredientId, quantity}
+   * @returns {Promise<Array>} Ingredientes actualizados
    */
   async bulkUpdateStock(updates) {
     const results = [];
@@ -145,9 +144,9 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Check ingredient availability for multiple ingredients
-   * @param {Array} ingredientChecks - Array of {ingredientId, requiredQuantity}
-   * @returns {Promise<Object>} Availability status
+   * Verifica la disponibilidad de ingredientes para múltiples ingredientes
+   * @param {Array} ingredientChecks - Array de {ingredientId, requiredQuantity}
+   * @returns {Promise<Object>} Estado de disponibilidad
    */
   async checkAvailability(ingredientChecks) {
     const unavailable = [];
@@ -159,8 +158,8 @@ class IngredientRepository extends BaseRepository {
       if (!ingredient || !ingredient.isAvailable) {
         unavailable.push({
           ingredientId: check.ingredientId,
-          name: ingredient?.name || 'Unknown',
-          reason: 'Not available'
+          name: ingredient?.name || 'Desconocido',
+          reason: 'No disponible'
         });
         continue;
       }
@@ -170,7 +169,7 @@ class IngredientRepository extends BaseRepository {
           unavailable.push({
             ingredientId: check.ingredientId,
             name: ingredient.name,
-            reason: 'Out of stock'
+            reason: 'Agotado'
           });
         } else {
           lowStock.push({
@@ -191,24 +190,10 @@ class IngredientRepository extends BaseRepository {
   }
 
   /**
-   * Find ingredients by multiple IDs
-   * @param {Array} ingredientIds - Array of ingredient IDs
-   * @returns {Promise<Array>} Array of ingredients
-   */
-  async findByIds(ingredientIds) {
-    return await this.model
-      .find({ 
-        _id: { $in: ingredientIds },
-        isActive: true 
-      })
-      .exec();
-  }
-
-  /**
-   * Get ingredient usage statistics
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} dateRange - Date range for statistics
-   * @returns {Promise<Array>} Usage statistics
+   * Obtiene estadísticas de uso de ingredientes
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} dateRange - Rango de fechas para estadísticas
+   * @returns {Promise<Array>} Estadísticas de uso
    */
   async getUsageStatistics(restaurantId, dateRange = {}) {
     const matchStage = {

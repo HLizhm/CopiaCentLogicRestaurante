@@ -1,58 +1,75 @@
-import { Field } from 'formik';
-import { FaEye, FaEyeSlash} from 'react-icons/fa';
 import { useState } from 'react';
+import { Field } from 'formik';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import './FormInput.css';
 
-export const FormInput = ({name, type = "text", icon, options, id, ...rest}) => {
-    const [pwrdVisible, setPswrdVisible] = useState(false);
+const EYE_ICON_STYLES = { right: '10px', cursor: 'pointer' };
 
-    function handleClick() {
-        setPswrdVisible(prev => !prev);
-    }
+export const FormInput = ({ 
+  name, 
+  type = "text", 
+  icon, 
+  options, 
+  id, 
+  ...rest 
+}) => {
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
-    let eyeIcon = null;
-    let currentType = type;
-    const eyeIconStyles = {right: '10px', cursor: 'pointer'};
+  const togglePasswordVisibility = () => {
+    setIsPasswordVisible(prev => !prev);
+  };
 
+  const renderPasswordToggle = () => {
+    if (type !== 'password') return null;
+
+    const IconComponent = isPasswordVisible ? FaEye : FaEyeSlash;
+    return (
+      <IconComponent 
+        style={EYE_ICON_STYLES} 
+        onClick={togglePasswordVisibility} 
+      />
+    );
+  };
+
+  const getInputType = () => {
     if (type === 'password') {
-        if (pwrdVisible) {
-            eyeIcon = <FaEye style={eyeIconStyles} onClick={handleClick} />
-            currentType = 'text'
-        } else {
-            eyeIcon = <FaEyeSlash style={eyeIconStyles} onClick={handleClick} />
-            currentType = 'password'
-        }
+      return isPasswordVisible ? 'text' : 'password';
     }
+    return type;
+  };
 
-    if (type !== 'select') {
-        return (
-            <div className='input-wrapper'>
-                {icon}
-                <Field
-                id={id}
-                name={name}
-                type={currentType}
-                className="form-input-field"
-                {...rest}
-                />
-                {eyeIcon}
-            </div>
-        )
-    }
-    else {
-        return (
-            <div className='input-wrapper'>
-                {icon}
-                <Field
-                id={id}
-                name={name}
-                as='select'
-                className="form-input-field"
-                {...rest}
-                >
-                    {options.map((option, index) => <option value={option.value} key={'option-'+index}>{option.label}</option>)}
-                </Field>
-            </div>
-        )
-    }
-}
+  if (type === 'select') {
+    return (
+      <div className='input-wrapper'>
+        {icon}
+        <Field
+          id={id}
+          name={name}
+          as='select'
+          className="form-input-field"
+          {...rest}
+        >
+          {options.map((option, index) => (
+            <option value={option.value} key={`option-${index}`}>
+              {option.label}
+            </option>
+          ))}
+        </Field>
+      </div>
+    );
+  }
+
+  return (
+    <div className='input-wrapper'>
+      {icon}
+      <Field
+        id={id}
+        name={name}
+        type={getInputType()}
+        className="form-input-field"
+        {...rest}
+      />
+      {renderPasswordToggle()}
+    </div>
+  );
+};

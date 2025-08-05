@@ -1,6 +1,6 @@
 /**
- * Base Service class that provides common service patterns
- * All specific services should extend this class
+ * Clase base de servicio que proporciona patrones comunes de servicio
+ * Todos los servicios específicos deben extender esta clase
  */
 class BaseService {
   constructor(repository) {
@@ -8,9 +8,9 @@ class BaseService {
   }
 
   /**
-   * Create a new entity
-   * @param {Object} data - Entity data
-   * @returns {Promise<Object>} Created entity
+   * Crear una nueva entidad
+   * @param {Object} data - Datos de la entidad
+   * @returns {Promise<Object>} Entidad creada
    */
   async create(data) {
     try {
@@ -21,10 +21,10 @@ class BaseService {
   }
 
   /**
-   * Get entity by ID
-   * @param {String} id - Entity ID
-   * @param {String} populate - Fields to populate
-   * @returns {Promise<Object>} Entity or null
+   * Obtener entidad por ID
+   * @param {String} id - ID de la entidad
+   * @param {String} populate - Campos a poblar
+   * @returns {Promise<Object>} Entidad o null
    */
   async getById(id, populate = '') {
     try {
@@ -35,11 +35,11 @@ class BaseService {
   }
 
   /**
-   * Get all entities with optional criteria
-   * @param {Object} criteria - Search criteria
-   * @param {Object} options - Query options
-   * @param {String} populate - Fields to populate
-   * @returns {Promise<Array>} Array of entities
+   * Obtener todas las entidades con criterios opcionales
+   * @param {Object} criteria - Criterios de búsqueda
+   * @param {Object} options - Opciones de consulta
+   * @param {String} populate - Campos a poblar
+   * @returns {Promise<Array>} Array de entidades
    */
   async getAll(criteria = {}, options = {}, populate = '') {
     try {
@@ -50,16 +50,16 @@ class BaseService {
   }
 
   /**
-   * Update entity by ID
-   * @param {String} id - Entity ID
-   * @param {Object} data - Update data
-   * @returns {Promise<Object>} Updated entity
+   * Actualizar entidad por ID
+   * @param {String} id - ID de la entidad
+   * @param {Object} data - Datos de actualización
+   * @returns {Promise<Object>} Entidad actualizada
    */
   async update(id, data) {
     try {
       const entity = await this.repository.findByIdAndUpdate(id, data);
       if (!entity) {
-        throw new Error(`Entity with id ${id} not found`);
+        throw new Error(`Entidad con id ${id} no encontrada`);
       }
       return entity;
     } catch (error) {
@@ -68,15 +68,15 @@ class BaseService {
   }
 
   /**
-   * Delete entity by ID
-   * @param {String} id - Entity ID
-   * @returns {Promise<Object>} Deleted entity
+   * Eliminar entidad por ID
+   * @param {String} id - ID de la entidad
+   * @returns {Promise<Object>} Entidad eliminada
    */
   async delete(id) {
     try {
       const entity = await this.repository.findByIdAndDelete(id);
       if (!entity) {
-        throw new Error(`Entity with id ${id} not found`);
+        throw new Error(`Entidad con id ${id} no encontrada`);
       }
       return entity;
     } catch (error) {
@@ -85,9 +85,9 @@ class BaseService {
   }
 
   /**
-   * Check if entity exists
-   * @param {Object} criteria - Search criteria
-   * @returns {Promise<Boolean>} True if exists
+   * Verificar si la entidad existe
+   * @param {Object} criteria - Criterios de búsqueda
+   * @returns {Promise<Boolean>} True si existe
    */
   async exists(criteria) {
     try {
@@ -98,9 +98,9 @@ class BaseService {
   }
 
   /**
-   * Count entities
-   * @param {Object} criteria - Search criteria
-   * @returns {Promise<Number>} Number of entities
+   * Contar entidades
+   * @param {Object} criteria - Criterios de búsqueda
+   * @returns {Promise<Number>} Número de entidades
    */
   async count(criteria = {}) {
     try {
@@ -111,55 +111,50 @@ class BaseService {
   }
 
   /**
-   * Handle and format errors
-   * @param {Error} error - Original error
-   * @returns {Error} Formatted error
+   * Manejar y formatear errores
+   * @param {Error} error - Error original
+   * @returns {Error} Error formateado
    */
   handleError(error) {
-    // Handle MongoDB validation errors
     if (error.name === 'ValidationError') {
       const messages = Object.values(error.errors).map(err => err.message);
-      const customError = new Error(`Validation Error: ${messages.join(', ')}`);
+      const customError = new Error(`Error de validación: ${messages.join(', ')}`);
       customError.statusCode = 400;
       customError.type = 'ValidationError';
       return customError;
     }
 
-    // Handle MongoDB duplicate key errors
     if (error.code === 11000) {
       const field = Object.keys(error.keyPattern)[0];
-      const customError = new Error(`${field} already exists`);
+      const customError = new Error(`${field} ya existe`);
       customError.statusCode = 400;
       customError.type = 'DuplicateError';
       return customError;
     }
 
-    // Handle MongoDB cast errors
     if (error.name === 'CastError') {
-      const customError = new Error(`Invalid ${error.path}: ${error.value}`);
+      const customError = new Error(`${error.path} inválido: ${error.value}`);
       customError.statusCode = 400;
       customError.type = 'CastError';
       return customError;
     }
 
-    // Handle custom errors with status codes
     if (error.statusCode) {
       return error;
     }
 
-    // Default error handling
-    const customError = new Error(error.message || 'Internal Server Error');
+    const customError = new Error(error.message || 'Error interno del servidor');
     customError.statusCode = 500;
     customError.type = 'InternalError';
     return customError;
   }
 
   /**
-   * Create custom error with status code
-   * @param {String} message - Error message
-   * @param {Number} statusCode - HTTP status code
-   * @param {String} type - Error type
-   * @returns {Error} Custom error
+   * Crear error personalizado con código de estado
+   * @param {String} message - Mensaje de error
+   * @param {Number} statusCode - Código de estado HTTP
+   * @param {String} type - Tipo de error
+   * @returns {Error} Error personalizado
    */
   createError(message, statusCode = 500, type = 'CustomError') {
     const error = new Error(message);

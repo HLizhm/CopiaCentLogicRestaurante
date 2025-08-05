@@ -8,6 +8,7 @@ import IngredientService from '../services/IngredientService.js';
 export const getIngredients = async (req, res, next) => {
   try {
     const { restaurantId } = req.params;
+    
     const filters = {
       category: req.query.category,
       isAvailable: req.query.isAvailable === 'true' ? true : req.query.isAvailable === 'false' ? false : undefined,
@@ -20,7 +21,7 @@ export const getIngredients = async (req, res, next) => {
     const result = await IngredientService.getIngredients(restaurantId, filters, req.user.role);
 
     res.status(200).json({
-      success: true,
+      status: 'success',
       data: result
     });
   } catch (error) {
@@ -41,23 +42,22 @@ export const getIngredient = async (req, res, next) => {
     
     if (!ingredient) {
       return res.status(404).json({
-        success: false,
-        message: 'Ingredient not found'
+        status: 'error',
+        message: 'Ingrediente no encontrado'
       });
     }
 
     if (ingredient.restaurantId.toString() !== restaurantId) {
       return res.status(403).json({
-        success: false,
-        message: 'Ingredient does not belong to this restaurant'
+        status: 'error',
+        message: 'El ingrediente no pertenece a este restaurante'
       });
     }
 
-    // Filter based on role
     const filteredIngredients = IngredientService.filterIngredientsByRole([ingredient], req.user.role);
 
     res.status(200).json({
-      success: true,
+      status: 'success',
       data: filteredIngredients[0]
     });
   } catch (error) {
@@ -73,6 +73,7 @@ export const getIngredient = async (req, res, next) => {
 export const createIngredient = async (req, res, next) => {
   try {
     const { restaurantId } = req.params;
+    
     const ingredientData = {
       ...req.body,
       restaurantId
@@ -81,7 +82,8 @@ export const createIngredient = async (req, res, next) => {
     const ingredient = await IngredientService.createIngredient(ingredientData, req.user.role);
 
     res.status(201).json({
-      success: true,
+      status: 'success',
+      message: 'Ingrediente creado exitosamente',
       data: ingredient
     });
   } catch (error) {
@@ -106,7 +108,8 @@ export const updateIngredient = async (req, res, next) => {
     );
 
     res.status(200).json({
-      success: true,
+      status: 'success',
+      message: 'Ingrediente actualizado exitosamente',
       data: ingredient
     });
   } catch (error) {
@@ -121,10 +124,10 @@ export const updateIngredient = async (req, res, next) => {
  */
 export const deleteIngredient = async (req, res, next) => {
   try {
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
-        success: false,
-        message: 'Only managers can delete ingredients'
+        status: 'error',
+        message: 'Solo gerentes pueden eliminar ingredientes'
       });
     }
 
@@ -138,8 +141,8 @@ export const deleteIngredient = async (req, res, next) => {
     );
 
     res.status(200).json({
-      success: true,
-      message: 'Ingredient deleted successfully',
+      status: 'success',
+      message: 'Ingrediente eliminado exitosamente',
       data: ingredient
     });
   } catch (error) {
@@ -163,7 +166,7 @@ export const getIngredientsByCategory = async (req, res, next) => {
     );
 
     res.status(200).json({
-      success: true,
+      status: 'success',
       data: ingredients
     });
   } catch (error) {
@@ -183,8 +186,8 @@ export const updateIngredientStock = async (req, res, next) => {
 
     if (typeof quantity !== 'number') {
       return res.status(400).json({
-        success: false,
-        message: 'Quantity must be a number'
+        status: 'error',
+        message: 'La cantidad debe ser un número'
       });
     }
 
@@ -193,11 +196,12 @@ export const updateIngredientStock = async (req, res, next) => {
       id,
       quantity,
       req.user.role,
-      reason || 'Manual adjustment'
+      reason || 'Ajuste manual'
     );
 
     res.status(200).json({
-      success: true,
+      status: 'success',
+      message: 'Stock actualizado exitosamente',
       data: ingredient
     });
   } catch (error) {
@@ -220,7 +224,7 @@ export const getLowStockIngredients = async (req, res, next) => {
     );
 
     res.status(200).json({
-      success: true,
+      status: 'success',
       data: ingredients
     });
   } catch (error) {
@@ -240,8 +244,8 @@ export const checkIngredientAvailability = async (req, res, next) => {
 
     if (!Array.isArray(ingredientChecks)) {
       return res.status(400).json({
-        success: false,
-        message: 'ingredientChecks must be an array'
+        status: 'error',
+        message: 'ingredientChecks debe ser un array'
       });
     }
 
@@ -251,7 +255,7 @@ export const checkIngredientAvailability = async (req, res, next) => {
     );
 
     res.status(200).json({
-      success: true,
+      status: 'success',
       data: availability
     });
   } catch (error) {
@@ -267,6 +271,7 @@ export const checkIngredientAvailability = async (req, res, next) => {
 export const getIngredientUsageStats = async (req, res, next) => {
   try {
     const { restaurantId } = req.params;
+    
     const dateRange = {
       startDate: req.query.startDate,
       endDate: req.query.endDate
@@ -279,7 +284,7 @@ export const getIngredientUsageStats = async (req, res, next) => {
     );
 
     res.status(200).json({
-      success: true,
+      status: 'success',
       data: stats
     });
   } catch (error) {
@@ -294,10 +299,10 @@ export const getIngredientUsageStats = async (req, res, next) => {
  */
 export const bulkUpdateIngredientStock = async (req, res, next) => {
   try {
-    if (req.user.role !== 'manager') {
+    if (req.user.role !== 'gerente') {
       return res.status(403).json({
-        success: false,
-        message: 'Only managers can perform bulk updates'
+        status: 'error',
+        message: 'Solo gerentes pueden actualizar stocks masivamente'
       });
     }
 
@@ -306,15 +311,16 @@ export const bulkUpdateIngredientStock = async (req, res, next) => {
 
     if (!Array.isArray(updates)) {
       return res.status(400).json({
-        success: false,
-        message: 'Updates must be an array'
+        status: 'error',
+        message: 'Las actualizaciones deben ser un array'
       });
     }
 
     const results = await IngredientService.processIngredientUsage(restaurantId, updates);
 
     res.status(200).json({
-      success: true,
+      status: 'success',
+      message: 'Stocks actualizados exitosamente',
       data: results
     });
   } catch (error) {

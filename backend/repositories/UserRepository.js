@@ -2,8 +2,8 @@ import BaseRepository from './BaseRepository.js';
 import User from '../models/User.js';
 
 /**
- * User Repository
- * Handles all database operations related to users
+ * Repositorio de Usuarios
+ * Maneja todas las operaciones de base de datos relacionadas con usuarios
  */
 class UserRepository extends BaseRepository {
   constructor() {
@@ -11,21 +11,21 @@ class UserRepository extends BaseRepository {
   }
 
   /**
-   * Find user by email
-   * @param {String} email - User email
-   * @returns {Promise<Object|null>} User document or null
+   * Busca un usuario por email
+   * @param {String} email - Email del usuario
+   * @returns {Promise<Object|null>} Documento del usuario o null
    */
   async findByEmail(email) {
     return await this.model.findOne({ email });
   }
 
   /**
-   * Find staff members by restaurant ID
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Array} roles - Array of roles to filter
-   * @returns {Promise<Array>} Array of staff members
+   * Busca miembros del personal por ID de restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Array} roles - Array de roles a filtrar
+   * @returns {Promise<Array>} Array de miembros del personal
    */
-  async findStaffByRestaurant(restaurantId, roles = ['cashier', 'waiter']) {
+  async findStaffByRestaurant(restaurantId, roles = ['cajero', 'mesero']) {
     return await this.model.find({
       restaurantId,
       role: { $in: roles }
@@ -33,12 +33,12 @@ class UserRepository extends BaseRepository {
   }
 
   /**
-   * Count active staff by restaurant ID
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Array} roles - Array of roles to filter
-   * @returns {Promise<Number>} Number of active staff
+   * Cuenta el personal activo por ID de restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Array} roles - Array de roles a filtrar
+   * @returns {Promise<Number>} Número de personal activo
    */
-  async countActiveStaffByRestaurant(restaurantId, roles = ['cashier', 'waiter']) {
+  async countActiveStaffByRestaurant(restaurantId, roles = ['cajero', 'mesero']) {
     return await this.model.countDocuments({
       restaurantId,
       isActive: true,
@@ -47,23 +47,23 @@ class UserRepository extends BaseRepository {
   }
 
   /**
-   * Find waiters by restaurant ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Array of waiters
+   * Busca meseros por ID de restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Array de meseros
    */
   async findWaitersByRestaurant(restaurantId) {
     return await this.model.find({
       restaurantId,
-      role: 'waiter',
+      role: 'mesero',
       isActive: true
     }).select('name');
   }
 
   /**
-   * Update user password
-   * @param {String} userId - User ID
-   * @param {String} newPassword - New password (will be hashed)
-   * @returns {Promise<Object|null>} Updated user or null
+   * Actualiza la contraseña del usuario
+   * @param {String} userId - ID del usuario
+   * @param {String} newPassword - Nueva contraseña (será hasheada)
+   * @returns {Promise<Object|null>} Usuario actualizado o null
    */
   async updatePassword(userId, newPassword) {
     const user = await this.model.findById(userId);
@@ -74,10 +74,10 @@ class UserRepository extends BaseRepository {
   }
 
   /**
-   * Activate/Deactivate user
-   * @param {String} userId - User ID
-   * @param {Boolean} isActive - Active status
-   * @returns {Promise<Object|null>} Updated user or null
+   * Activa/Desactiva usuario
+   * @param {String} userId - ID del usuario
+   * @param {Boolean} isActive - Estado activo
+   * @returns {Promise<Object|null>} Usuario actualizado o null
    */
   async updateActiveStatus(userId, isActive) {
     return await this.model.findByIdAndUpdate(
@@ -88,11 +88,11 @@ class UserRepository extends BaseRepository {
   }
 
   /**
-   * Find users by restaurant and role
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} role - User role
-   * @param {Boolean} activeOnly - Filter only active users
-   * @returns {Promise<Array>} Array of users
+   * Busca usuarios por restaurante y rol
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} role - Rol del usuario
+   * @param {Boolean} activeOnly - Filtrar solo usuarios activos
+   * @returns {Promise<Array>} Array de usuarios
    */
   async findByRestaurantAndRole(restaurantId, role, activeOnly = false) {
     const criteria = { restaurantId, role };

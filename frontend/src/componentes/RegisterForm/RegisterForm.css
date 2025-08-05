@@ -7,3 +7,17 @@
 .register-form .form-group {
     width: 80%;
 }
+
+.register-form .section-title {
+    color: #8b5a3c;
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 1.5rem 0 1rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #f4e4bc;
+    text-align: left;
+}
+
+.register-form .section-title:first-child {
+    margin-top: 0;
+}

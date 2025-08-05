@@ -3,8 +3,8 @@ import UserRepository from '../repositories/UserRepository.js';
 import OrderRepository from '../repositories/OrderRepository.js';
 
 /**
- * Staff Service
- * Handles staff management business logic
+ * Servicio de Personal
+ * Maneja la lógica de negocio de gestión de personal
  */
 class StaffService extends BaseService {
   constructor() {
@@ -13,16 +13,16 @@ class StaffService extends BaseService {
   }
 
   /**
-   * Get staff members for a restaurant
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Optional filters
-   * @returns {Promise<Array>} Array of staff members
+   * Obtener miembros del personal para un restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Filtros opcionales
+   * @returns {Promise<Array>} Array de miembros del personal
    */
   async getStaff(restaurantId, filters = {}) {
     try {
       const criteria = { 
         restaurantId,
-        role: { $in: ['cashier', 'waiter'] },
+        role: { $in: ['cajero', 'mesero'] },
         ...filters
       };
       
@@ -33,27 +33,22 @@ class StaffService extends BaseService {
   }
 
   /**
-   * Create new staff member
-   * @param {Object} staffData - Staff member data
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Created staff member
+   * Crear nuevo miembro del personal
+   * @param {Object} staffData - Datos del miembro del personal
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Miembro del personal creado
    */
   async createStaff(staffData, restaurantId) {
     try {
       const { name, email, password, role } = staffData;
 
-      // Validate role
-      if (!['cashier', 'waiter'].includes(role)) {
-        throw this.createError('Invalid role. Must be cashier or waiter', 400, 'ValidationError');
-      }
+      this._validateStaffRole(role);
 
-      // Check if user already exists
       const existingUser = await this.repository.findByEmail(email);
       if (existingUser) {
-        throw this.createError('User with this email already exists', 400, 'DuplicateError');
+        throw this.createError('Ya existe un usuario con este correo electrónico', 400, 'DuplicateError');
       }
 
-      // Create staff member
       const staffMember = await this.repository.create({
         name,
         email,
@@ -62,7 +57,6 @@ class StaffService extends BaseService {
         restaurantId
       });
 
-      // Return without password
       const { password: _, ...staffWithoutPassword } = staffMember.toObject();
       return staffWithoutPassword;
     } catch (error) {
@@ -71,37 +65,33 @@ class StaffService extends BaseService {
   }
 
   /**
-   * Update staff member
-   * @param {String} staffId - Staff member ID
-   * @param {Object} updateData - Update data
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated staff member
+   * Actualizar miembro del personal
+   * @param {String} staffId - ID del miembro del personal
+   * @param {Object} updateData - Datos de actualización
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Miembro del personal actualizado
    */
   async updateStaff(staffId, updateData, restaurantId) {
     try {
-      // Remove sensitive fields
       const { password, restaurantId: _, ...allowedUpdates } = updateData;
 
-      // Check if staff member exists and belongs to restaurant
       const existingStaff = await this.repository.findById(staffId);
       if (!existingStaff) {
-        throw this.createError('Staff member not found', 404, 'NotFoundError');
+        throw this.createError('Miembro del personal no encontrado', 404, 'NotFoundError');
       }
 
       if (existingStaff.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Staff member does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El miembro del personal no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Validate role if being updated
-      if (allowedUpdates.role && !['cashier', 'waiter'].includes(allowedUpdates.role)) {
-        throw this.createError('Invalid role. Must be cashier or waiter', 400, 'ValidationError');
+      if (allowedUpdates.role) {
+        this._validateStaffRole(allowedUpdates.role);
       }
 
-      // Check email uniqueness if being updated
       if (allowedUpdates.email) {
         const emailExists = await this.repository.findByEmail(allowedUpdates.email);
         if (emailExists && emailExists._id.toString() !== staffId) {
-          throw this.createError('Email already exists', 400, 'DuplicateError');
+          throw this.createError('El correo electrónico ya existe', 400, 'DuplicateError');
         }
       }
 
@@ -113,54 +103,52 @@ class StaffService extends BaseService {
   }
 
   /**
-   * Delete staff member
-   * @param {String} staffId - Staff member ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Success message
+   * Eliminar miembro del personal
+   * @param {String} staffId - ID del miembro del personal
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Mensaje de éxito
    */
   async deleteStaff(staffId, restaurantId) {
     try {
-      // Check if staff member exists and belongs to restaurant
       const existingStaff = await this.repository.findById(staffId);
       if (!existingStaff) {
-        throw this.createError('Staff member not found', 404, 'NotFoundError');
+        throw this.createError('Miembro del personal no encontrado', 404, 'NotFoundError');
       }
 
       if (existingStaff.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Staff member does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El miembro del personal no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Check if staff member has active orders
       const activeOrders = await this.orderRepository.findByWaiter(staffId, {
-        status: { $in: ['pending', 'confirmed', 'preparing'] }
+        status: { $in: ['pendiente', 'confirmado', 'preparando'] }
       });
 
       if (activeOrders.length > 0) {
-        throw this.createError('Cannot delete staff member with active orders', 400, 'ValidationError');
+        throw this.createError('No se puede eliminar un miembro del personal con órdenes activas', 400, 'ValidationError');
       }
 
       await this.repository.findByIdAndDelete(staffId);
-      return { message: 'Staff member deleted successfully' };
+      return { message: 'Miembro del personal eliminado exitosamente' };
     } catch (error) {
       throw this.handleError(error);
     }
   }
 
   /**
-   * Toggle staff member active status
-   * @param {String} staffId - Staff member ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated staff member
+   * Alternar estado activo del miembro del personal
+   * @param {String} staffId - ID del miembro del personal
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Miembro del personal actualizado
    */
   async toggleStaffStatus(staffId, restaurantId) {
     try {
       const existingStaff = await this.repository.findById(staffId);
       if (!existingStaff) {
-        throw this.createError('Staff member not found', 404, 'NotFoundError');
+        throw this.createError('Miembro del personal no encontrado', 404, 'NotFoundError');
       }
 
       if (existingStaff.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Staff member does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El miembro del personal no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
       const newStatus = !existingStaff.isActive;
@@ -171,11 +159,11 @@ class StaffService extends BaseService {
   }
 
   /**
-   * Get staff performance metrics
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} staffId - Staff member ID (optional)
-   * @param {Object} dateRange - Date range for metrics
-   * @returns {Promise<Object>} Performance metrics
+   * Obtener métricas de rendimiento del personal
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} staffId - ID del miembro del personal (opcional)
+   * @param {Object} dateRange - Rango de fechas para las métricas
+   * @returns {Promise<Object>} Métricas de rendimiento
    */
   async getStaffPerformance(restaurantId, staffId = null, dateRange = {}) {
     try {
@@ -186,7 +174,6 @@ class StaffService extends BaseService {
         criteria.waiterId = staffId;
       }
 
-      // Get order statistics by staff
       const performance = await this.orderRepository.model.aggregate([
         { $match: criteria },
         {
@@ -196,7 +183,7 @@ class StaffService extends BaseService {
             totalRevenue: { $sum: '$total' },
             averageOrderValue: { $avg: '$total' },
             completedOrders: {
-              $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] }
+              $sum: { $cond: [{ $eq: ['$status', 'completado'] }, 1, 0] }
             }
           }
         },
@@ -236,20 +223,20 @@ class StaffService extends BaseService {
   }
 
   /**
-   * Get staff member by ID
-   * @param {String} staffId - Staff member ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Staff member
+   * Obtener miembro del personal por ID
+   * @param {String} staffId - ID del miembro del personal
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Miembro del personal
    */
   async getStaffById(staffId, restaurantId) {
     try {
       const staff = await this.repository.findById(staffId, '-password');
       if (!staff) {
-        throw this.createError('Staff member not found', 404, 'NotFoundError');
+        throw this.createError('Miembro del personal no encontrado', 404, 'NotFoundError');
       }
 
       if (staff.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Staff member does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El miembro del personal no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
       return staff;
@@ -259,23 +246,22 @@ class StaffService extends BaseService {
   }
 
   /**
-   * Get staff schedule
-   * @param {String} staffId - Staff member ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Staff schedule
+   * Obtener horario del personal
+   * @param {String} staffId - ID del miembro del personal
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Horario del personal
    */
   async getStaffSchedule(staffId, restaurantId) {
     try {
       const staff = await this.repository.findById(staffId);
       if (!staff) {
-        throw this.createError('Staff member not found', 404, 'NotFoundError');
+        throw this.createError('Miembro del personal no encontrado', 404, 'NotFoundError');
       }
 
       if (staff.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Staff member does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El miembro del personal no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Return schedule if it exists in the staff model, otherwise return empty schedule
       return staff.schedule || {
         staffId,
         workDays: [],
@@ -287,24 +273,23 @@ class StaffService extends BaseService {
   }
 
   /**
-   * Update staff schedule
-   * @param {String} staffId - Staff member ID
-   * @param {Object} scheduleData - Schedule data
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated schedule
+   * Actualizar horario del personal
+   * @param {String} staffId - ID del miembro del personal
+   * @param {Object} scheduleData - Datos del horario
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Horario actualizado
    */
   async updateStaffSchedule(staffId, scheduleData, restaurantId) {
     try {
       const staff = await this.repository.findById(staffId);
       if (!staff) {
-        throw this.createError('Staff member not found', 404, 'NotFoundError');
+        throw this.createError('Miembro del personal no encontrado', 404, 'NotFoundError');
       }
 
       if (staff.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Staff member does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('El miembro del personal no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Update the schedule field
       const updatedStaff = await this.repository.findByIdAndUpdate(staffId, {
         schedule: scheduleData
       });
@@ -312,6 +297,40 @@ class StaffService extends BaseService {
       return updatedStaff.schedule;
     } catch (error) {
       throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Validar rol de personal
+   * @param {String} role - Rol a validar
+   * @throws {ValidationError} Si el rol no es válido para personal
+   * @private
+   */
+  _validateStaffRole(role) {
+    const validStaffRoles = ['cajero', 'mesero'];
+    if (!validStaffRoles.includes(role)) {
+      throw this.createError(
+        `Rol inválido. Los roles válidos para personal son: ${validStaffRoles.join(', ')}`,
+        400,
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar estado de orden
+   * @param {String} orderStatus - Estado de orden a validar
+   * @throws {ValidationError} Si el estado no es válido
+   * @private
+   */
+  _validateOrderStatus(orderStatus) {
+    const validStatuses = ['pendiente', 'confirmado', 'preparando', 'listo', 'servido', 'cancelado', 'completado'];
+    if (!validStatuses.includes(orderStatus)) {
+      throw this.createError(
+        `Estado de orden inválido. Los estados válidos son: ${validStatuses.join(', ')}`,
+        400,
+        'ValidationError'
+      );
     }
   }
 }

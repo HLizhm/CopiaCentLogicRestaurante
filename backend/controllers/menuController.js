@@ -1,8 +1,10 @@
 import MenuService from '../services/MenuService.js';
 
-// @desc    Obtener todos los elementos del menú para el restaurante
-// @route   GET /api/v1/menu
-// @access  Privado (Todo el personal)
+/**
+ * @desc    Obtener todos los elementos del menú para el restaurante
+ * @route   GET /api/v1/menu
+ * @access  Privado (Todo el personal)
+ */
 export const getMenuItems = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -26,9 +28,11 @@ export const getMenuItems = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener un elemento específico del menú
-// @route   GET /api/v1/menu/:id
-// @access  Privado (Todo el personal)
+/**
+ * @desc    Obtener un elemento específico del menú
+ * @route   GET /api/v1/menu/:id
+ * @access  Privado (Todo el personal)
+ */
 export const getMenuItem = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;
@@ -45,12 +49,13 @@ export const getMenuItem = async (req, res, next) => {
   }
 };
 
-// @desc    Crear nuevo elemento del menú
-// @route   POST /api/v1/menu
-// @access  Privado (Solo gerente)
+/**
+ * @desc    Crear nuevo elemento del menú
+ * @route   POST /api/v1/menu
+ * @access  Privado (Solo gerente)
+ */
 export const createMenuItem = async (req, res, next) => {
   try {
-    // Check if user is manager
     if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
@@ -74,12 +79,13 @@ export const createMenuItem = async (req, res, next) => {
   }
 };
 
-// @desc    Actualizar elemento del menú
-// @route   PUT /api/v1/menu/:id
-// @access  Privado (Solo gerente)
+/**
+ * @desc    Actualizar elemento del menú
+ * @route   PUT /api/v1/menu/:id
+ * @access  Privado (Solo gerente)
+ */
 export const updateMenuItem = async (req, res, next) => {
   try {
-    // Check if user is manager
     if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
@@ -102,12 +108,13 @@ export const updateMenuItem = async (req, res, next) => {
   }
 };
 
-// @desc    Eliminar elemento del menú
-// @route   DELETE /api/v1/menu/:id
-// @access  Privado (Solo gerente)
+/**
+ * @desc    Eliminar elemento del menú
+ * @route   DELETE /api/v1/menu/:id
+ * @access  Privado (Solo gerente)
+ */
 export const deleteMenuItem = async (req, res, next) => {
   try {
-    // Check if user is manager
     if (req.user.role !== 'gerente') {
       return res.status(403).json({
         status: 'error',
@@ -127,12 +134,13 @@ export const deleteMenuItem = async (req, res, next) => {
   }
 };
 
-// @desc    Update menu item availability
-// @route   PATCH /api/v1/menu/:id/availability
-// @access  Private (Manager and Waiter)
+/**
+ * @desc    Actualizar disponibilidad del elemento del menú
+ * @route   PATCH /api/v1/menu/:id/availability
+ * @access  Privado (Gerente y Mesero)
+ */
 export const updateMenuItemAvailability = async (req, res, next) => {
   try {
-    // Check if user has permission (manager or waiter)
     if (!['gerente', 'mesero'].includes(req.user.role)) {
       return res.status(403).json({
         status: 'error',
@@ -157,9 +165,11 @@ export const updateMenuItemAvailability = async (req, res, next) => {
   }
 };
 
-// @desc    Obtener categorías del menú
-// @route   GET /api/v1/menu/categories
-// @access  Privado (Todo el personal)
+/**
+ * @desc    Obtener categorías del menú
+ * @route   GET /api/v1/menu/categories
+ * @access  Privado (Todo el personal)
+ */
 export const getMenuCategories = async (req, res, next) => {
   try {
     const restaurantId = req.user.restaurantId;

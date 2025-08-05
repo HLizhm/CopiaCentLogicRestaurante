@@ -1,5 +1,6 @@
 import express from 'express';
 import { protect } from '../middleware/auth.js';
+import SubscriptionLimitMiddleware from '../middleware/subscriptionLimits.js';
 import {
   getStaff,
   getStaffMember,
@@ -15,7 +16,7 @@ const router = express.Router();
 
 router.route('/')
   .get(protect, getStaff)
-  .post(protect, createStaffMember);
+  .post(protect, SubscriptionLimitMiddleware.checkWaitersLimit(1), createStaffMember);
 
 router.route('/:id')
   .get(protect, getStaffMember)

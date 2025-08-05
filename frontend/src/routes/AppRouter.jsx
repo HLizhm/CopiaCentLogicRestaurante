@@ -3,6 +3,7 @@ import HomePage from '/src/paginas/HomePage/HomePage.jsx';
 import AuthPage from '/src/paginas/AuthPage/AuthPage.jsx';
 import PrincipalPage from '../paginas/PrincipalPage/PrincipalPage.jsx';
 import Profile from '/src/paginas/Profile/Profile.jsx';
+import { StaffManagement } from '../paginas/StaffManagement/StaffManagement.jsx';
 import ProtectedRoute from './ProtectedRoute';
 import { useLoadUser } from '../hooks/useLoadUser.js';
 import { useValidateToken } from '../hooks/useValidateToken.js';
@@ -19,6 +20,7 @@ const AppRouter = () => {
                     <Route element={<ProtectedRoute />}>
                         <Route path='/profile' element={<Profile />} />
                         <Route path='/principal-page' element={<PrincipalPage />} />
+                        <Route path='/staff-management' element={<StaffManagement />} />
                     </Route>
                 </Routes>
             </Router>

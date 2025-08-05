@@ -4,8 +4,8 @@ import MenuItemRepository from '../repositories/MenuItemRepository.js';
 import IngredientRepository from '../repositories/IngredientRepository.js';
 
 /**
- * Order Service
- * Handles order-related business logic with role-based permissions
+ * Servicio de Órdenes
+ * Maneja la lógica de negocio relacionada con órdenes y permisos basados en roles
  */
 class OrderService extends BaseService {
   constructor() {
@@ -15,10 +15,10 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Get orders with role-based filtering
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Filter options
-   * @returns {Promise<Object>} Orders with pagination
+   * Obtener órdenes con filtrado basado en rol
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Opciones de filtro
+   * @returns {Promise<Object>} Órdenes con paginación
    */
   async getOrders(restaurantId, filters = {}) {
     try {
@@ -26,7 +26,10 @@ class OrderService extends BaseService {
       
       let criteria = { restaurantId };
       
-      if (status) criteria.status = status;
+      if (status) {
+        this._validateOrderStatus(status);
+        criteria.status = status;
+      }
       if (tableNumber) criteria.tableNumber = tableNumber;
       if (waiterId) criteria.waiterId = waiterId;
 
@@ -54,24 +57,22 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Create new order with ingredient customization support
-   * @param {Object} orderData - Order data
-   * @returns {Promise<Object>} Created order
+   * Crear nueva orden con soporte para personalización de ingredientes
+   * @param {Object} orderData - Datos de la orden
+   * @returns {Promise<Object>} Orden creada
    */
   async createOrder(orderData) {
     try {
       const { items, tableNumber, restaurantId, waiterId, notes } = orderData;
 
-      // Validate required fields
       if (!items || !Array.isArray(items) || items.length === 0) {
-        throw this.createError('Order must contain at least one item', 400, 'ValidationError');
+        throw this.createError('La orden debe contener al menos un elemento', 400, 'ValidationError');
       }
 
       if (!tableNumber) {
-        throw this.createError('Table number is required', 400, 'ValidationError');
+        throw this.createError('El número de mesa es obligatorio', 400, 'ValidationError');
       }
 
-      // Validate and calculate order total
       let total = 0;
       const validatedItems = [];
 
@@ -79,54 +80,51 @@ class OrderService extends BaseService {
         const menuItem = await this.menuItemRepository.findById(item.menuItemId);
         
         if (!menuItem) {
-          throw this.createError(`Menu item ${item.menuItemId} not found`, 404, 'NotFoundError');
+          throw this.createError(`Elemento del menú ${item.menuItemId} no encontrado`, 404, 'NotFoundError');
         }
 
         if (menuItem.restaurantId.toString() !== restaurantId) {
-          throw this.createError('Menu item does not belong to this restaurant', 403, 'AuthorizationError');
+          throw this.createError('El elemento del menú no pertenece a este restaurante', 403, 'AuthorizationError');
         }
 
         if (!menuItem.isAvailable) {
-          throw this.createError(`Menu item ${menuItem.name} is not available`, 400, 'ValidationError');
+          throw this.createError(`El elemento del menú ${menuItem.name} no está disponible`, 400, 'ValidationError');
         }
 
-        // Calculate base price (use calculated price if ingredients are populated)
         const basePrice = menuItem.calculatedPrice || menuItem.basePrice || 0;
         
-        // Process custom ingredients if provided
         let customIngredients = [];
         let priceAdjustment = 0;
 
         if (item.customIngredients && Array.isArray(item.customIngredients)) {
           for (const customIng of item.customIngredients) {
+            this._validateIngredientAction(customIng.action);
+            
             const ingredient = await this.ingredientRepository.findById(customIng.ingredientId);
             
             if (!ingredient) {
-              throw this.createError(`Ingredient ${customIng.ingredientId} not found`, 404, 'NotFoundError');
+              throw this.createError(`Ingrediente ${customIng.ingredientId} no encontrado`, 404, 'NotFoundError');
             }
 
             if (ingredient.restaurantId.toString() !== restaurantId) {
-              throw this.createError('Ingredient does not belong to this restaurant', 403, 'AuthorizationError');
+              throw this.createError('El ingrediente no pertenece a este restaurante', 403, 'AuthorizationError');
             }
 
             if (!ingredient.isAvailable) {
-              throw this.createError(`Ingredient ${ingredient.name} is not available`, 400, 'ValidationError');
+              throw this.createError(`El ingrediente ${ingredient.name} no está disponible`, 400, 'ValidationError');
             }
 
-            // Check stock availability for add/extra actions
-            if (['add', 'extra'].includes(customIng.action)) {
+            if (['agregar', 'extra'].includes(customIng.action)) {
               const requiredQuantity = customIng.quantity || 1;
               if (ingredient.stockQuantity < requiredQuantity) {
-                throw this.createError(`Insufficient stock for ${ingredient.name}. Available: ${ingredient.stockQuantity}, Required: ${requiredQuantity}`, 400, 'ValidationError');
+                throw this.createError(`Stock insuficiente para ${ingredient.name}. Disponible: ${ingredient.stockQuantity}, Requerido: ${requiredQuantity}`, 400, 'ValidationError');
               }
             }
 
-            // Calculate price adjustment
             let adjustment = 0;
-            if (customIng.action === 'add' || customIng.action === 'extra') {
-              adjustment = ingredient.basePrice * (customIng.quantity || 1) * 0.5; // 50% markup for additions
-            } else if (customIng.action === 'substitute') {
-              // Check substitute ingredient
+            if (customIng.action === 'agregar' || customIng.action === 'extra') {
+              adjustment = ingredient.basePrice * (customIng.quantity || 1) * 0.5;
+            } else if (customIng.action === 'sustituir') {
               if (customIng.substituteWith) {
                 const substituteIngredient = await this.ingredientRepository.findById(customIng.substituteWith);
                 if (substituteIngredient && substituteIngredient.isAvailable) {
@@ -163,7 +161,6 @@ class OrderService extends BaseService {
         });
       }
 
-      // Create order
       const order = await this.repository.create({
         restaurantId,
         waiterId,
@@ -171,13 +168,11 @@ class OrderService extends BaseService {
         items: validatedItems,
         total,
         notes: notes || '',
-        status: 'pending'
+        status: 'pendiente'
       });
 
-      // Update ingredient stocks for custom additions
       await this.processIngredientUsage(order.items);
 
-      // Populate the created order
       return await this.repository.findById(order._id, 'waiterId items.menuItem items.customIngredients.ingredient');
     } catch (error) {
       throw this.handleError(error);
@@ -185,8 +180,8 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Process ingredient usage for an order
-   * @param {Array} orderItems - Order items with custom ingredients
+   * Procesar uso de ingredientes para una orden
+   * @param {Array} orderItems - Elementos de orden con ingredientes personalizados
    * @returns {Promise<void>}
    */
   async processIngredientUsage(orderItems) {
@@ -195,10 +190,10 @@ class OrderService extends BaseService {
     for (const item of orderItems) {
       if (item.customIngredients && item.customIngredients.length > 0) {
         for (const customIng of item.customIngredients) {
-          if (['add', 'extra'].includes(customIng.action)) {
+          if (['agregar', 'extra'].includes(customIng.action)) {
             ingredientUsage.push({
               ingredientId: customIng.ingredient,
-              quantity: -Math.abs(customIng.quantity * item.quantity) // Negative for usage
+              quantity: -Math.abs(customIng.quantity * item.quantity)
             });
           }
         }
@@ -211,45 +206,38 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Update order status with role-based permissions
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} orderId - Order ID
-   * @param {String} newStatus - New status
-   * @param {String} userRole - User role
-   * @param {String} userId - User ID
-   * @returns {Promise<Object>} Updated order
+   * Actualizar estado de orden con permisos basados en rol
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} orderId - ID de la orden
+   * @param {String} newStatus - Nuevo estado
+   * @param {String} userRole - Rol del usuario
+   * @param {String} userId - ID del usuario
+   * @returns {Promise<Object>} Orden actualizada
    */
   async updateOrderStatus(restaurantId, orderId, newStatus, userRole, userId) {
     try {
-      const validStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'];
-      if (!validStatuses.includes(newStatus)) {
-        throw this.createError('Invalid order status', 400, 'ValidationError');
-      }
+      this._validateOrderStatus(newStatus);
 
-      // Get existing order
       const order = await this.repository.findById(orderId);
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Role-based permission checks
-      if (userRole === 'waiter') {
-        // Waiters can only update their own orders and limited status changes
+      if (userRole === 'mesero') {
         if (order.waiterId.toString() !== userId) {
-          throw this.createError('Waiters can only update their own orders', 403, 'AuthorizationError');
+          throw this.createError('Los meseros solo pueden actualizar sus propias órdenes', 403, 'AuthorizationError');
         }
         
-        const allowedWaiterStatuses = ['confirmed', 'cancelled'];
+        const allowedWaiterStatuses = ['preparando', 'cancelado'];
         if (!allowedWaiterStatuses.includes(newStatus)) {
-          throw this.createError('Waiters can only confirm or cancel orders', 403, 'AuthorizationError');
+          throw this.createError('Los meseros solo pueden confirmar o cancelar órdenes', 403, 'AuthorizationError');
         }
       }
 
-      // Update order status
       const updatedOrder = await this.repository.updateStatus(orderId, newStatus);
       return updatedOrder;
     } catch (error) {
@@ -258,30 +246,28 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Add items to existing order
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} orderId - Order ID
-   * @param {Array} items - New items to add
-   * @param {String} userId - User ID (for permission check)
-   * @returns {Promise<Object>} Updated order
+   * Agregar elementos a orden existente
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} orderId - ID de la orden
+   * @param {Array} items - Nuevos elementos a agregar
+   * @param {String} userId - ID del usuario (para verificación de permisos)
+   * @returns {Promise<Object>} Orden actualizada
    */
   async addItemsToOrder(restaurantId, orderId, items, userId) {
     try {
       const order = await this.repository.findById(orderId);
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Only allow adding items to pending or confirmed orders
-      if (!['pending', 'confirmed'].includes(order.status)) {
-        throw this.createError('Cannot add items to orders that are being prepared or completed', 400, 'ValidationError');
+      if (!['pendiente', 'preparando'].includes(order.status)) {
+        throw this.createError('No se pueden agregar elementos a órdenes que están siendo preparadas o completadas', 400, 'ValidationError');
       }
 
-      // Validate new items
       let additionalTotal = 0;
       const validatedItems = [];
 
@@ -289,22 +275,22 @@ class OrderService extends BaseService {
         const menuItem = await this.menuItemRepository.findById(item.menuItemId);
         
         if (!menuItem || !menuItem.isAvailable) {
-          throw this.createError(`Menu item ${item.menuItemId} is not available`, 400, 'ValidationError');
+          throw this.createError(`Elemento del menú ${item.menuItemId} no está disponible`, 400, 'ValidationError');
         }
 
         const quantity = parseInt(item.quantity) || 1;
-        const itemTotal = menuItem.price * quantity;
+        const itemTotal = menuItem.basePrice * quantity;
         additionalTotal += itemTotal;
 
         validatedItems.push({
           menuItem: menuItem._id,
           quantity,
-          price: menuItem.price,
-          notes: item.notes || ''
+          basePrice: menuItem.basePrice,
+          finalPrice: menuItem.basePrice,
+          specialInstructions: item.specialInstructions || ''
         });
       }
 
-      // Update order
       order.items.push(...validatedItems);
       order.total += additionalTotal;
       await order.save();
@@ -316,27 +302,26 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Get order details with role-based access
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} orderId - Order ID
-   * @param {String} userRole - User role
-   * @param {String} userId - User ID
-   * @returns {Promise<Object>} Order details
+   * Obtener detalles de orden con acceso basado en rol
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} orderId - ID de la orden
+   * @param {String} userRole - Rol del usuario
+   * @param {String} userId - ID del usuario
+   * @returns {Promise<Object>} Detalles de la orden
    */
   async getOrderDetails(restaurantId, orderId, userRole, userId) {
     try {
       const order = await this.repository.findById(orderId, 'waiterId items.menuItem');
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Role-based access control
-      if (userRole === 'waiter' && order.waiterId.toString() !== userId) {
-        throw this.createError('Waiters can only view their own orders', 403, 'AuthorizationError');
+      if (userRole === 'mesero' && order.waiterId.toString() !== userId) {
+        throw this.createError('Los meseros solo pueden ver sus propias órdenes', 403, 'AuthorizationError');
       }
 
       return order;
@@ -346,14 +331,17 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Get orders by table
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Number} tableNumber - Table number
-   * @param {String} status - Optional status filter
-   * @returns {Promise<Array>} Array of orders
+   * Obtener órdenes por mesa
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Number} tableNumber - Número de mesa
+   * @param {String} status - Filtro de estado opcional
+   * @returns {Promise<Array>} Array de órdenes
    */
   async getOrdersByTable(restaurantId, tableNumber, status = null) {
     try {
+      if (status) {
+        this._validateOrderStatus(status);
+      }
       return await this.repository.findByTable(restaurantId, tableNumber, status);
     } catch (error) {
       throw this.handleError(error);
@@ -361,38 +349,36 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Cancel order
-   * @param {String} restaurantId - Restaurant ID
-   * @param {String} orderId - Order ID
-   * @param {String} userRole - User role
-   * @param {String} userId - User ID
-   * @param {String} reason - Cancellation reason
-   * @returns {Promise<Object>} Cancelled order
+   * Cancelar orden
+   * @param {String} restaurantId - ID del restaurante
+   * @param {String} orderId - ID de la orden
+   * @param {String} userRole - Rol del usuario
+   * @param {String} userId - ID del usuario
+   * @param {String} reason - Razón de cancelación
+   * @returns {Promise<Object>} Orden cancelada
    */
   async cancelOrder(restaurantId, orderId, userRole, userId, reason) {
     try {
       const order = await this.repository.findById(orderId);
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Check if order can be cancelled
-      if (['completed', 'cancelled'].includes(order.status)) {
-        throw this.createError('Order cannot be cancelled', 400, 'ValidationError');
+      if (['servido', 'cancelado'].includes(order.status)) {
+        throw this.createError('La orden no puede ser cancelada', 400, 'ValidationError');
       }
 
-      // Role-based permission check
-      if (userRole === 'waiter' && order.waiterId.toString() !== userId) {
-        throw this.createError('Waiters can only cancel their own orders', 403, 'AuthorizationError');
+      if (userRole === 'mesero' && order.waiterId.toString() !== userId) {
+        throw this.createError('Los meseros solo pueden cancelar sus propias órdenes', 403, 'AuthorizationError');
       }
 
-      // Update order status and add cancellation reason
-      order.status = 'cancelled';
-      order.notes = `${order.notes} | Cancelled: ${reason}`;
+      order.status = 'cancelado';
+      order.notes = `${order.notes} | Cancelada: ${reason}`;
+      order.cancelledAt = new Date();
       await order.save();
 
       return order;
@@ -402,24 +388,27 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Update an order (unified method for controller)
-   * @param {String} orderId - Order ID
-   * @param {Object} updateData - Update data
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated order
+   * Actualizar una orden (método unificado para controlador)
+   * @param {String} orderId - ID de la orden
+   * @param {Object} updateData - Datos de actualización
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Orden actualizada
    */
   async updateOrder(orderId, updateData, restaurantId) {
     try {
       const order = await this.repository.findById(orderId);
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Update allowed fields
+      if (updateData.status) {
+        this._validateOrderStatus(updateData.status);
+      }
+
       const allowedUpdates = ['status', 'notes', 'specialInstructions'];
       Object.keys(updateData).forEach(key => {
         if (allowedUpdates.includes(key)) {
@@ -435,44 +424,41 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Add item to existing order
-   * @param {String} orderId - Order ID
-   * @param {Object} itemData - Item data to add
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated order
+   * Agregar elemento a orden existente
+   * @param {String} orderId - ID de la orden
+   * @param {Object} itemData - Datos del elemento a agregar
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Orden actualizada
    */
   async addOrderItem(orderId, itemData, restaurantId) {
     try {
       const order = await this.repository.findById(orderId);
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Check if order can be modified
-      if (['completed', 'cancelled'].includes(order.status)) {
-        throw this.createError('Cannot modify completed or cancelled order', 400, 'ValidationError');
+      if (['servido', 'cancelado'].includes(order.status)) {
+        throw this.createError('No se puede modificar una orden completada o cancelada', 400, 'ValidationError');
       }
 
-      // Validate menu item exists
       const menuItem = await this.menuItemRepository.findById(itemData.menuItem);
       if (!menuItem) {
-        throw this.createError('Menu item not found', 404, 'NotFoundError');
+        throw this.createError('Elemento del menú no encontrado', 404, 'NotFoundError');
       }
 
-      // Add item to order
       order.items.push({
         menuItem: itemData.menuItem,
         quantity: itemData.quantity,
-        price: menuItem.price,
+        basePrice: menuItem.basePrice,
+        finalPrice: menuItem.basePrice,
         specialInstructions: itemData.specialInstructions
       });
 
-      // Recalculate total
-      order.totalAmount = order.items.reduce((total, item) => total + (item.price * item.quantity), 0);
+      order.total = order.items.reduce((total, item) => total + (item.finalPrice * item.quantity), 0);
       
       await order.save();
       return order;
@@ -482,37 +468,37 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Update specific order item
-   * @param {String} orderId - Order ID
-   * @param {String} itemId - Item ID
-   * @param {Object} updateData - Update data
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated order
+   * Actualizar elemento específico de orden
+   * @param {String} orderId - ID de la orden
+   * @param {String} itemId - ID del elemento
+   * @param {Object} updateData - Datos de actualización
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Orden actualizada
    */
   async updateOrderItem(orderId, itemId, updateData, restaurantId) {
     try {
       const order = await this.repository.findById(orderId);
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Find the item to update
       const item = order.items.id(itemId);
       if (!item) {
-        throw this.createError('Order item not found', 404, 'NotFoundError');
+        throw this.createError('Elemento de orden no encontrado', 404, 'NotFoundError');
       }
 
-      // Update allowed fields
       if (updateData.quantity) item.quantity = updateData.quantity;
       if (updateData.specialInstructions) item.specialInstructions = updateData.specialInstructions;
-      if (updateData.status) item.status = updateData.status;
+      if (updateData.status) {
+        this._validateOrderStatus(updateData.status);
+        item.status = updateData.status;
+      }
 
-      // Recalculate total
-      order.totalAmount = order.items.reduce((total, item) => total + (item.price * item.quantity), 0);
+      order.total = order.items.reduce((total, item) => total + (item.finalPrice * item.quantity), 0);
       
       await order.save();
       return order;
@@ -522,28 +508,26 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Remove item from order
-   * @param {String} orderId - Order ID
-   * @param {String} itemId - Item ID
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Updated order
+   * Remover elemento de orden
+   * @param {String} orderId - ID de la orden
+   * @param {String} itemId - ID del elemento
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Object>} Orden actualizada
    */
   async removeOrderItem(orderId, itemId, restaurantId) {
     try {
       const order = await this.repository.findById(orderId);
       if (!order) {
-        throw this.createError('Order not found', 404, 'NotFoundError');
+        throw this.createError('Orden no encontrada', 404, 'NotFoundError');
       }
 
       if (order.restaurantId.toString() !== restaurantId) {
-        throw this.createError('Order does not belong to this restaurant', 403, 'AuthorizationError');
+        throw this.createError('La orden no pertenece a este restaurante', 403, 'AuthorizationError');
       }
 
-      // Remove the item
       order.items.id(itemId).remove();
 
-      // Recalculate total
-      order.totalAmount = order.items.reduce((total, item) => total + (item.price * item.quantity), 0);
+      order.total = order.items.reduce((total, item) => total + (item.finalPrice * item.quantity), 0);
       
       await order.save();
       return order;
@@ -553,15 +537,15 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Get active orders for restaurant
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Array>} Active orders
+   * Obtener órdenes activas para restaurante
+   * @param {String} restaurantId - ID del restaurante
+   * @returns {Promise<Array>} Órdenes activas
    */
   async getActiveOrders(restaurantId) {
     try {
       return await this.repository.find({
         restaurantId,
-        status: { $in: ['pending', 'preparing', 'ready'] }
+        status: { $in: ['pendiente', 'preparando', 'listo'] }
       }).sort({ createdAt: -1 });
     } catch (error) {
       throw this.handleError(error);
@@ -569,9 +553,10 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Calculate custom menu cost without creating order
-   * @param {String} restaurantId - Restaurant ID
-   * @returns {Promise<Object>} Cost calculation breakdown
+   * Calcular costo de menú personalizado sin crear orden
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Array} ingredients - Array de ingredientes
+   * @returns {Promise<Object>} Desglose del cálculo de costo
    */
   async calculateCustomMenuCost(restaurantId, ingredients) {
     try {
@@ -644,23 +629,34 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Get available ingredients for custom menu creation
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Filter options
-   * @returns {Promise<Array>} Available ingredients
+   * Obtener ingredientes disponibles para creación de menú personalizado
+   * @param {String} restaurantId - ID del restaurante
+   * @param {Object} filters - Opciones de filtro
+   * @returns {Promise<Array>} Ingredientes disponibles
    */
   async getAvailableIngredients(restaurantId, filters = {}) {
     try {
+      const { category, search } = filters;
+      
+      const queryFilters = {
+        isAvailable: true,
+        stockQuantity: { $gt: 0 }
+      };
+      
+      if (category) {
+        queryFilters.category = category;
+      }
+      
+      if (search) {
+        queryFilters.search = search;
+      }
+
       const ingredients = await this.ingredientRepository.findByRestaurant(
         restaurantId, 
-        {
-          isAvailable: true,
-          ...filters
-        },
+        queryFilters,
         { sort: { category: 1, name: 1 } }
       );
 
-      // Format ingredients for custom menu use
       return ingredients.map(ingredient => ({
         id: ingredient._id,
         name: ingredient.name,
@@ -671,7 +667,6 @@ class OrderService extends BaseService {
         stockQuantity: ingredient.stockQuantity,
         allergens: ingredient.allergens,
         nutritionalInfo: ingredient.nutritionalInfo,
-        image: ingredient.image,
         isLowStock: ingredient.isLowStock
       }));
     } catch (error) {
@@ -680,9 +675,9 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Create custom menu order using individual ingredients
-   * @param {Object} customMenuData - Custom menu data
-   * @returns {Promise<Object>} Created order with cost breakdown
+   * Crear orden de menú personalizado usando ingredientes individuales
+   * @param {Object} customMenuData - Datos del menú personalizado
+   * @returns {Promise<Object>} Orden creada con desglose de costo
    */
   async createCustomMenuOrder(customMenuData) {
     try {
@@ -805,56 +800,9 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Get available ingredients for custom menu creation
-   * @param {String} restaurantId - Restaurant ID
-   * @param {Object} filters - Filter options
-   * @returns {Promise<Array>} Available ingredients
-   */
-  async getAvailableIngredients(restaurantId, filters = {}) {
-    try {
-      const { category, search } = filters;
-      
-      const queryFilters = {
-        isAvailable: true,
-        stockQuantity: { $gt: 0 }
-      };
-      
-      if (category) {
-        queryFilters.category = category;
-      }
-      
-      if (search) {
-        queryFilters.search = search;
-      }
-
-      const ingredients = await this.ingredientRepository.findByRestaurant(
-        restaurantId, 
-        queryFilters,
-        { sort: { category: 1, name: 1 } }
-      );
-
-      // Format ingredients for API response
-      return ingredients.map(ingredient => ({
-        id: ingredient._id,
-        name: ingredient.name,
-        description: ingredient.description,
-        category: ingredient.category,
-        basePrice: ingredient.basePrice,
-        unit: ingredient.unit,
-        stockQuantity: ingredient.stockQuantity,
-        allergens: ingredient.allergens,
-        nutritionalInfo: ingredient.nutritionalInfo,
-        isLowStock: ingredient.isLowStock
-      }));
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  /**
-   * Calculate estimated preparation time based on number of ingredients
-   * @param {Number} ingredientCount - Number of ingredients
-   * @returns {Number} Estimated time in minutes
+   * Calcular tiempo de preparación estimado basado en número de ingredientes
+   * @param {Number} ingredientCount - Número de ingredientes
+   * @returns {Number} Tiempo estimado en minutos
    */
   calculatePreparationTime(ingredientCount) {
     const baseTime = 10;
@@ -863,9 +811,9 @@ class OrderService extends BaseService {
   }
 
   /**
-   * Get all allergens from a list of ingredient IDs
-   * @param {Array} ingredientIds - Array of ingredient IDs
-   * @returns {Promise<Array>} Array of unique allergens
+   * Obtener todos los alérgenos de una lista de IDs de ingredientes
+   * @param {Array} ingredientIds - Array de IDs de ingredientes
+   * @returns {Promise<Array>} Array de alérgenos únicos
    */
   async getAllergensFromIngredients(ingredientIds) {
     try {
@@ -881,6 +829,40 @@ class OrderService extends BaseService {
       return Array.from(allergens);
     } catch (error) {
       return [];
+    }
+  }
+
+  /**
+   * Validar estado de orden
+   * @private
+   * @param {String} status - Estado a validar
+   * @throws {Error} Si el estado no es válido
+   */
+  _validateOrderStatus(status) {
+    const validStatuses = ['pendiente', 'preparando', 'listo', 'servido', 'cancelado'];
+    if (!validStatuses.includes(status)) {
+      throw this.createError(
+        `Estado de orden inválido. Debe ser uno de: ${validStatuses.join(', ')}`, 
+        400, 
+        'ValidationError'
+      );
+    }
+  }
+
+  /**
+   * Validar acción de ingrediente
+   * @private
+   * @param {String} action - Acción a validar
+   * @throws {Error} Si la acción no es válida
+   */
+  _validateIngredientAction(action) {
+    const validActions = ['agregar', 'quitar', 'sustituir', 'extra'];
+    if (!validActions.includes(action)) {
+      throw this.createError(
+        `Acción de ingrediente inválida. Debe ser una de: ${validActions.join(', ')}`, 
+        400, 
+        'ValidationError'
+      );
     }
   }
 }
