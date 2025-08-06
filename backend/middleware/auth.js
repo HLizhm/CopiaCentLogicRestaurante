@@ -27,11 +27,13 @@ export const auth = async (req, res, next) => {
         });
       }
       
-      // Convertir a objeto plano y agregar información del token
       const userObj = user.toObject();
-      userObj.id = userObj._id; // Asegurar que tenga ambos formatos
+      userObj.id = userObj._id; 
+      
       if (decoded.restaurantId) {
         userObj.restaurantId = decoded.restaurantId;
+      } else if (user.restaurantId) {
+        userObj.restaurantId = user.restaurantId;
       }
       
       req.user = userObj;

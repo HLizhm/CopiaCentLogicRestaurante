@@ -58,7 +58,17 @@ userSchema.pre('save', async function(next) {
 
 // Sign JWT and return
 userSchema.methods.getSignedJwtToken = function() {
-  return jwt.sign({ id: this._id }, process.env.JWT_SECRET, {
+  const payload = { 
+    id: this._id,
+    role: this.role
+  };
+  
+  // Incluir restaurantId si el usuario lo tiene asignado
+  if (this.restaurantId) {
+    payload.restaurantId = this.restaurantId;
+  }
+  
+  return jwt.sign(payload, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE
   });
 };
