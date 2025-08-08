@@ -7,6 +7,8 @@ import { StaffManagement } from '../paginas/StaffManagement/StaffManagement.jsx'
 import ProtectedRoute from './ProtectedRoute';
 import { useLoadUser } from '../hooks/useLoadUser.js';
 import { useValidateToken } from '../hooks/useValidateToken.js';
+import TablesManagementPage from '../paginas/TablesManagementPage/TablesManagementPage';
+import TakeOrderPage from '../paginas/TakeOrderPage/TakeOrderPage.jsx';
 
 const AppRouter = () => {
     useLoadUser();
@@ -20,7 +22,9 @@ const AppRouter = () => {
                     <Route element={<ProtectedRoute />}>
                         <Route path='/profile' element={<Profile />} />
                         <Route path='/principal-page' element={<PrincipalPage />} />
+                        <Route path='/tables-management-page' element={<TablesManagementPage />}/>
                         <Route path='/staff-management' element={<StaffManagement />} />
+                        <Route path='/take-order' element={<TakeOrderPage />} />
                     </Route>
                 </Routes>
             </Router>

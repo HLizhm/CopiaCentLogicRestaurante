@@ -1,0 +1,79 @@
+.table-modal-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    margin: auto;
+    transition: scale 150ms linear;
+    background-color: rgba(0, 0, 0, .2);
+}
+
+.table-status-modal {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 24em;
+    height: 90%;
+    gap: 1em;
+    padding: 1em;
+    background-color: var(--background);
+    box-shadow: 5px 5px 10px rgba(0, 0, 0, .2);
+    border-radius: 15px;
+}
+.table-status-modal__close-button {
+    width: 2em;
+    height: 1em;
+    background-color: #ff8282;
+    padding: 0;
+    align-self: flex-end;
+}
+.table-status-modal__close-button .custom-button__icon {
+    width: 100%;
+    height: 100%;
+}
+.table-status-modal__message {
+    margin: 0;
+    text-align: center;
+}
+.table-status-modal__select,
+.reservation-form__input {
+    padding: .5em 1em;
+    border: 1px solid var(--color-accent);
+    border-radius: 5px;
+    background-color: transparent;
+}
+.table-status-modal__select:focus,
+.reservation-form__input:focus {
+    outline: 2px solid var(--color-accent);
+}
+.table-status-modal__save-button {
+    padding: .5em;
+}
+.table-modal-container.disabled {
+    scale: 0;
+}
+.table-data span {
+    font-family: Arial;
+    font-weight: 600;
+    font-size: 1rem;
+    text-transform: uppercase;
+}
+.table-info-container,
+.table-status-modal__inputs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+.reservation-form__label {
+    font-size: .8rem;
+    opacity: .6;
+}
+.table-status-modal__inputs-container {
+    scrollbar-width: thin;
+    overflow-y: auto;
+}

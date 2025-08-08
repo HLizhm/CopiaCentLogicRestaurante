@@ -47,7 +47,7 @@ export const RegisterForm = ({ toggleButton }) => {
 
   const renderErrorMessages = () => {
     if (isLoading) return <LoadingSpinner size='small' />;
-    
+
     if (Array.isArray(error) && !isLoading) {
       return (
         <ul className='errors-list'>
@@ -57,15 +57,15 @@ export const RegisterForm = ({ toggleButton }) => {
         </ul>
       );
     }
-    
+
     if (error && !isLoading) {
       return <span className='error-message'>{error}</span>;
     }
-    
+
     if (isAuthenticated && !isLoading) {
       return <span className='succes-message'>¡Registro exitoso!</span>;
     }
-    
+
     return null;
   };
 
@@ -88,16 +88,12 @@ export const RegisterForm = ({ toggleButton }) => {
 
             return (
               <Form className='form'>
-                <h2 className='form-title'>
-                  Registrate como <br /> propietario de restaurante
-                </h2>
-                
                 <div className='top-container'>
+                  <span style={{textAlign: 'center'}}>INGRESA PARA UNA <br /> EXPERIENCIA DELICIOSA</span>
                   {renderErrorMessages()}
                 </div>
-                
-                <div className='form-group'>
-                  <h3 className='section-title'>Información Personal</h3>
+                <div className='form__user-info'>
+                  <span className='section-title'>Información Personal</span>
                   <FormInput
                     name="name"
                     id="register-name"
@@ -107,7 +103,7 @@ export const RegisterForm = ({ toggleButton }) => {
                     onChange={handleFieldChange}
                   />
                   <ErrorMessage component='div' className='error-message' name="name" />
-                  
+
                   <FormInput
                     name="email"
                     id="register-email"
@@ -117,7 +113,7 @@ export const RegisterForm = ({ toggleButton }) => {
                     onChange={handleFieldChange}
                   />
                   <ErrorMessage component='div' className='error-message' name="email" />
-                  
+
                   <FormInput
                     name="password"
                     id="register-password"
@@ -127,8 +123,10 @@ export const RegisterForm = ({ toggleButton }) => {
                     onChange={handleFieldChange}
                   />
                   <ErrorMessage component='div' className='error-message' name="password" />
+                </div>
 
-                  <h3 className='section-title'>Información del Restaurante</h3>
+                <div className='form__restaurant-info'>
+                  <span className='section-title'>Información del Restaurante</span>
                   <FormInput
                     name="restaurantName"
                     id="register-restaurant-name"
@@ -138,7 +136,7 @@ export const RegisterForm = ({ toggleButton }) => {
                     onChange={handleFieldChange}
                   />
                   <ErrorMessage component='div' className='error-message' name="restaurantName" />
-                  
+
                   <FormInput
                     name="restaurantAddress"
                     id="register-restaurant-address"
@@ -148,7 +146,7 @@ export const RegisterForm = ({ toggleButton }) => {
                     onChange={handleFieldChange}
                   />
                   <ErrorMessage component='div' className='error-message' name="restaurantAddress" />
-                  
+
                   <FormInput
                     name="restaurantPhone"
                     id="register-restaurant-phone"
@@ -169,18 +167,20 @@ export const RegisterForm = ({ toggleButton }) => {
                   />
                   <ErrorMessage component='div' className='error-message' name="restaurantEmail" />
                 </div>
-                
-                <CustomButton 
-                  text='Registrar Restaurante' 
-                  type='submit' 
-                  extraClass='form-submit-button' 
-                  disabled={error} 
-                />
+
+                <div className='submit-button-container'>
+                  <CustomButton
+                    text='Registrar Restaurante'
+                    type='submit'
+                    extraClass='form-submit-button'
+                    disabled={error}
+                  />
+                </div>
               </Form>
             );
           }}
         </Formik>
-        
+
         <div className='form-footer'>
           <span className='bottom-message'>
             Al ingresar acepta los términos y condiciones

@@ -1,0 +1,72 @@
+.table-card {
+    display: flex;
+    border: none;
+    padding: 0;
+    border-radius: 15px;
+    transition: opacity 150ms linear;
+}
+.table-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    flex-grow: 1;
+    align-items: flex-start;
+    color: #fff;
+    padding: 1em;
+    cursor: pointer;
+}
+.table-info span {
+    text-align: start;
+}
+.table-buttons {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    color: #fff;
+}
+.table-buttons__print-button,
+.table-buttons__add-button,
+.table-buttons__error-button {
+    width: 5em;
+    height: 5em;
+    padding: 1em;
+}
+.table-buttons__print-button .custom-button__icon,
+.table-buttons__add-button .custom-button__icon,
+.table-buttons__error-button .custom-button__icon {
+    width: 100%;
+    height: 100%;
+}
+.table-buttons__print-button {
+    color: var(--color-accent);
+    background-color: transparent;
+}
+.table-buttons__add-button {
+    color: #34C759;
+    background-color: #fff;
+    border-radius: 15px 0 0;
+}
+.table-card.disponible {
+    background-color: #34C759;
+}
+.table-card.disponible .table-buttons__print-button {
+    color: #fff;
+}
+.table-card.ocupada {
+    background-color: #EC221F;
+}
+.table-card.reservada {
+    background-color: #FBBC05;
+}
+.table-card.mantenimiento {
+    background-color: var(--color-secondary);
+}
+.table-card:hover {
+    opacity: .8;
+}
+.table-buttons__error-button {
+    background-color: #fff;
+    border-radius: 15px 0 0;
+    color: #EC221F;
+}

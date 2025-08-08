@@ -1,0 +1,48 @@
+.table-management-page__filters {
+    display: flex;
+    flex-direction: column;
+    gap: .5em;
+    position: relative;
+    padding: 1em 0;
+}
+.filters__wrapper {
+    display: flex;
+    justify-content: space-evenly;
+}
+.filters__ul {
+    display: flex;
+    gap: .5em;
+    padding: 0;
+    margin: 0;
+    list-style-type: none;
+    width: 100%;
+}
+.filters__selection-button {
+    padding: .5em;
+}
+.filters__selection-button:hover,
+.filters__selection-button.active {
+    background-color: var(--color-secondary);
+    color: var(--color-accent);
+}
+@media (max-width: 768px) {
+    .filters__wrapper {
+        flex-direction: column;
+        gap: 1em;
+    }
+    .filters__ul {
+        flex-wrap: wrap;
+    }
+    .filters__ul li {
+        flex-grow: 1;
+    }
+}
+.filters__input {
+    padding: .5em 1em;
+    border: 2px solid var(--color-accent);
+    border-radius: 10px;
+}
+.filters__input:hover,
+.filters__input:focus {
+    outline: 2.5px solid var(--color-accent);
+}

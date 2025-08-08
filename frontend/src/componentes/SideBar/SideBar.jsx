@@ -16,7 +16,7 @@ import {
 } from 'react-icons/tb';
 import { FaBook, FaMoneyBill } from 'react-icons/fa';
 import { FaGear } from 'react-icons/fa6';
-import { 
+import {
   HiOutlineBookOpen,
   HiScissors,
 } from 'react-icons/hi';
@@ -26,7 +26,8 @@ const getSideBarSections = (userRole) => {
   const commonSections = [
     {
       links: [
-        { id: 'principal-page', text: 'Página Principal', icon: <MdDomain />, href:'/principal-page' },
+        { id: 'principal-page', text: 'Página Principal', icon: <MdDomain />, href: '/principal-page' },
+        { id: 'tables', text: 'Mesas', icon: <MdAirplay />, href: '/tables-management-page' },
       ],
     },
   ];
@@ -52,36 +53,35 @@ const getSideBarSections = (userRole) => {
     gerente: [
       {
         links: [
-          { id: 'analytics', text: 'Análisis', icon: <TbChartInfographic />, href: '#'},
-          { id: 'staff', text: 'Personal', icon: <MdPersonalVideo />, href:'#' },
-          { id: 'restaurant-settings', text: 'Configuración', icon: <FaGear />, href:'#' },
+          { id: 'analytics', text: 'Análisis', icon: <TbChartInfographic />, href: '#' },
+          { id: 'staff', text: 'Personal', icon: <MdPersonalVideo />, href: '#' },
+          { id: 'restaurant-settings', text: 'Configuración', icon: <FaGear />, href: '#' },
         ],
       },
       {
         links: [
-          { id: 'orders-management', text: 'Gestión de Órdenes', icon: <MdOutlineManageSearch />, href:'#' },
-          { id: 'menu-management', text: 'Gestión de Menú', icon: <FaBook />, href:'#' },
-          { id: 'reports', text: 'Reportes', icon: <TbReportMoney />, href:'#' },
+          { id: 'orders-management', text: 'Gestión de Órdenes', icon: <MdOutlineManageSearch />, href: '#' },
+          { id: 'menu-management', text: 'Gestión de Menú', icon: <FaBook />, href: '#' },
+          { id: 'reports', text: 'Reportes', icon: <TbReportMoney />, href: '#' },
         ],
       },
     ],
     mesero: [
       {
         links: [
-          { id: 'take-order', text: 'Tomar Orden', icon: <MdOutlineEdit />, href:'#' },
-          { id: 'active-orders', text: 'Órdenes Activas', icon: <TbAlertCircle />, href:'#' },
-          { id: 'my-tables', text: 'Mis Mesas', icon: <MdAirplay />, href:'#' },
-          { id: 'orders-historial', text: 'Historial de Pedidos', icon: <HiOutlineBookOpen />, href:'#' },
+          { id: 'take-order', text: 'Tomar Orden', icon: <MdOutlineEdit />, href: '/take-order' },
+          { id: 'active-orders', text: 'Órdenes Activas', icon: <TbAlertCircle />, href: '#' },
+          { id: 'orders-historial', text: 'Historial de Pedidos', icon: <HiOutlineBookOpen />, href: '#' },
         ],
       },
     ],
     cajero: [
       {
         links: [
-          { id: 'billing', text: 'Facturación', icon: <FaMoneyBill />, href:'#' },
-          { id: 'payments', text: 'Pagos', icon: <MdOutlinePaid />, href:'#' },
-          { id: 'cash-count', text: 'Corte de Caja', icon: <HiScissors />, href:'#' },
-          { id: 'daily-reports', text: 'Reportes Diarios', icon: <TbReportSearch />, href:'#' },
+          { id: 'billing', text: 'Facturación', icon: <FaMoneyBill />, href: '#' },
+          { id: 'payments', text: 'Pagos', icon: <MdOutlinePaid />, href: '#' },
+          { id: 'cash-count', text: 'Corte de Caja', icon: <HiScissors />, href: '#' },
+          { id: 'daily-reports', text: 'Reportes Diarios', icon: <TbReportSearch />, href: '#' },
         ],
       },
     ],

@@ -76,20 +76,20 @@
 
 
 .toggle-button {
-    background-color: #fff;
     border-radius: 0;
-    transition: 150ms;
+    height: 100%;
 }
 
-.toggle-button svg {
-    width: 32px;
-    height: 32px;
-    margin-right: .5em;
+.toggle-button .custom-button__icon {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+
+.toggle-button .custom-button__icon svg {
+    width: 100%;
+    height: 100%;
     color: var(--color-secondary);
-}
-
-.toggle-button:hover {
-    background-color: var(--color-accent-light);
 }
 
 .header__wrapper .toggle-button {

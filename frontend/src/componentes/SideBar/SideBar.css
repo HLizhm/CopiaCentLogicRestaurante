@@ -1,7 +1,7 @@
 .side-bar-container {
     display: flex;
     flex-direction: column;
-    width: 12em;
+    max-width: 10em;
     max-height: calc(100dvh - var(header-height));
     color: var(--background);
     background-color: var(--color-secondary);
