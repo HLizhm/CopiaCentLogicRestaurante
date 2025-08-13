@@ -1,24 +1,52 @@
 .home-container {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: center; /* volver a centrar verticalmente */
     flex-direction: column;
-    width: 100dvw;
-    height: 100dvh;
+    width: 100%;
+    min-height: 100dvh;
+    padding-top: 0; /* sin desplazamiento superior */
 }
 
 .home-title {
     font-size: 3em;
 }
 
+/* Contenedor nav ahora ancho completo para poder empujar changelog a la derecha */
 .home-nav {
-    width: 20em;
+    width: 100%;
+    max-width: 960px;
+    margin-top: 2rem;
 }
 
+/* Lista horizontal: primeros enlaces (login / register) a la izquierda, último (changelog) a la derecha */
 .home-nav-list {
     display: flex;
-    justify-content: space-evenly;
+    align-items: center;
+    gap: 2.5rem; /* separación acorde a diseño tipo figma */
     padding: 0;
-    margin: 0;
-    list-style-type: none;
+    margin: 0 auto; /* centra el bloque respecto al título */
+    list-style: none;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.home-nav-list .nav-list-item { list-style: none; }
+
+.home-nav-list .nav-list-item a {
+    text-decoration: none;
+    color: #4b5563; /* gris medio consistente */
+    font-size: .95rem;
+    transition: color .18s;
+    white-space: nowrap;
+}
+
+.home-nav-list .nav-list-item a:hover { color: #1f2937; }
+
+/* Empuja el último (changelog) totalmente a la derecha dentro del contenedor */
+.home-nav-list .nav-list-item:last-child { margin-left: auto; }
+
+@media (max-width: 640px) {
+  .home-nav-list { flex-wrap: wrap; gap: 1.25rem 1.75rem; }
+  .home-nav-list .nav-list-item:last-child { margin-left: 0; width: 100%; text-align: center; }
 }

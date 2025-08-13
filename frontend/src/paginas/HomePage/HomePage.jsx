@@ -23,6 +23,12 @@ export default function HomePage() {
                                     <Link to="/auth?mode=register">Registrarse</Link>
                                 </li>
                             </>}
+                        <li className='nav-list-item'>
+                            <Link to="/changelog">Changelog / Qué incluye la versión 1.0.0</Link>
+                        </li>
+                        <li className='nav-list-item'>
+                            <Link to="/progreso">Progreso General</Link>
+                        </li>
                     </ul>
                 </nav>
             </div>

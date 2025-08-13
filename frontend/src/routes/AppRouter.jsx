@@ -9,6 +9,8 @@ import { useLoadUser } from '../hooks/useLoadUser.js';
 import { useValidateToken } from '../hooks/useValidateToken.js';
 import TablesManagementPage from '../paginas/TablesManagementPage/TablesManagementPage';
 import TakeOrderPage from '../paginas/TakeOrderPage/TakeOrderPage.jsx';
+import Changelog from '../paginas/Changelog/Changelog.jsx';
+import ProgressOverview from '../paginas/ProgressOverview/ProgressOverview.jsx';
 
 const AppRouter = () => {
     useLoadUser();
@@ -19,6 +21,8 @@ const AppRouter = () => {
                 <Routes>
                     <Route path='/auth' element={<AuthPage />} />
                     <Route path='/' element={<HomePage />} />
+                    <Route path='/changelog' element={<Changelog />} />
+                    <Route path='/progreso' element={<ProgressOverview />} />
                     <Route element={<ProtectedRoute />}>
                         <Route path='/profile' element={<Profile />} />
                         <Route path='/principal-page' element={<PrincipalPage />} />
