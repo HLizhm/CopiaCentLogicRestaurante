@@ -1,0 +1,37 @@
+.modal-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+    background-color: rgba(0, 0, 0, .2);
+}
+.modal {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    outline: 5px solid var(--color-accent);
+    width: 30em;
+    height: 90%;
+    gap: 1em;
+    padding: 1em;
+    background-color: var(--background);
+    border-radius: 15px;
+}
+.modal__close-button {
+    width: 2em;
+    height: 2em;
+    background-color: #ff8282;
+    align-self: flex-end;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+}

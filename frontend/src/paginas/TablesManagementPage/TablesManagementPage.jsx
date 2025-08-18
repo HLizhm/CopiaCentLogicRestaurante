@@ -6,14 +6,19 @@ import './TablesManagementPage.css';
 import { TableFilters } from '../../componentes/TableFilters/TableFilters';
 import { useSelector } from 'react-redux';
 import { CreateTableModal } from '../../componentes/CreateTableModal/CreateTableModal';
+import { useState } from 'react';
 
 const TablesManagementPage = () => {
+    const [openModal, setOpenModal] = useState(false);
 
     const { user } = useSelector(state => state.auth);
 
-    const displayCreateModal = () => {
-        const createTableModal = document.querySelector('.form-modal-container')
-        createTableModal.classList.toggle('active');
+    const openCreateModal = () => {
+        setOpenModal(true);
+    }
+
+    const closeCreateModal = () => {
+        setOpenModal(false);
     }
 
     return (
@@ -26,8 +31,8 @@ const TablesManagementPage = () => {
                     <CustomButton
                         icon={<MdAddCircleOutline />}
                         extraClass='tables-management-page__add-table-button'
-                        action={displayCreateModal} />}
-                <CreateTableModal />
+                        action={openCreateModal} />}
+                <CreateTableModal isOpen={openModal} onClose={closeCreateModal} />
             </main>
         </div>
     )

@@ -29,6 +29,7 @@ export const TableGrid = () => {
         <div className="tables-management-page__grid ">
             {tables.map(table => <TableCard
             key={table._id} 
+            type='primary'
             tableData={table}/>)}
         </div>
     )

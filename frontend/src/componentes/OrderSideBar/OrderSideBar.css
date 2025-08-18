@@ -1,0 +1,41 @@
+.order-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    padding: 2em 1em;
+    border-left: 1px solid var(--color-secondary);
+}
+.order-sidebar__search-product {
+    padding: .5em;
+    font-size: 1rem;
+    border-radius: 15px;
+    border: none;
+    background-color: hsl(from var(--color-secondary) h s l / .8);
+    font-family: 'Bungee', sans-serif;
+    color: #fff;
+}
+.order-sidebar__search-product:focus {
+    outline: 2px solid var(--color-secondary);
+}
+.order-sidebar__search-product::placeholder {
+    color: inherit;
+}
+.order-sidebar__products-list {
+    color: #000;
+}
+.item-details {
+    font-family: 'Times New Roman', Times, serif;
+    opacity: .8;
+}
+.order-sidebar__button {
+    width: 15em;
+    align-self: center;
+    margin-bottom: 1em;
+    font-family: 'Bungee', sans-serif;
+}
+.order-cancel-button {
+    background-color: #EC221F;
+}
+.order-confirm-button {
+    color: var(--color-secondary);
+}

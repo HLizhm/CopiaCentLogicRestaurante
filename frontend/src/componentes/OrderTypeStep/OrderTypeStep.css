@@ -1,0 +1,17 @@
+.order-type-step {
+    display: grid;
+    place-content: center;
+    gap: 6em;
+    width: 100dvw;
+}
+.order-type-step__button {
+    padding: 1em 4em;
+    font-size: 1.5rem;
+    font-family: 'Bungee', sans-serif;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    background-color: var(--color-secondary);
+}
+.order-type-step__button span {
+    font-weight: normal;
+}

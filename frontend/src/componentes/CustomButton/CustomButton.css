@@ -38,23 +38,22 @@
 
 /* Color variants */
 .custom-button--primary {
-  background-color: var(--color-accent, #007bff);
+  background-color: var(--color-accent);
   color: white;
 }
 
 .custom-button--primary:hover:not(:disabled) {
-  background-color: var(--color-accent-dark, #0056b3);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .custom-button--secondary {
   background-color: transparent;
-  color: var(--color-accent, #007bff);
-  border: 2px solid var(--color-accent, #007bff);
+  color: var(--color-accent);
+  border: 2px solid var(--color-accent);
 }
 
 .custom-button--secondary:hover:not(:disabled) {
-  background-color: var(--color-accent, #007bff);
+  background-color: var(--color-accent);
   color: white;
 }
 

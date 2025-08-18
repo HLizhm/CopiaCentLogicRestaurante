@@ -1,0 +1,5 @@
+.take-order-page {
+    display: flex;
+    height: calc(100dvh - var(--header-height));
+    width: 100dvw;
+}

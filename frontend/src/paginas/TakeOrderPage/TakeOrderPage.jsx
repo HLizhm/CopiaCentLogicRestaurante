@@ -1,4 +1,4 @@
-import { OrderCreationFlow } from '../../componentes/OrderCreationFlow/OrderCreationFlow';
+import OrderCreationFlow from '../../componentes/OrderCreationFlow/OrderCreationFlow';
 import SideBar from '../../componentes/SideBar/SideBar';
 import './TakeOrderPage.css';
 
