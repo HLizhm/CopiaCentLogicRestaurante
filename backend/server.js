@@ -1,4 +1,5 @@
 import express from 'express';
+import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -94,7 +95,13 @@ app.use('*', (req, res) => {
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+// HTTP server for WebSocket support
+const server = http.createServer(app);
+import('./realtime/printManager.js').then(mod => {
+  mod.initPrintManager(server);
+}).catch(err => console.error('Print manager init error', err.message));
+
+server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`🏥 Health check at http://localhost:${PORT}/health`);
 });

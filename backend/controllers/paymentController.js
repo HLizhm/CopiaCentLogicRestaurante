@@ -1,4 +1,5 @@
 import PaymentService from '../services/PaymentService.js';
+import PrintJobService from '../services/PrintJobService.js';
 
 /**
  * @desc    Obtener todos los pagos del restaurante
@@ -92,7 +93,19 @@ export const processPayment = async (req, res, next) => {
       cajeroId: req.user._id
     };
 
-    const payment = await PaymentService.processPayment(paymentData);
+    // NOTE: PaymentService expects (restaurantId, orderId, paymentData)
+    const payment = await PaymentService.processPayment(
+      restaurantId,
+      paymentData.orderId,
+      paymentData
+    );
+
+    // Crear trabajo de impresión de recibo (best-effort)
+    try {
+      await PrintJobService.createReceiptFromPayment(payment);
+    } catch (e) {
+      console.error('Error creando trabajo de impresión:', e.message);
+    }
 
     res.status(201).json({
       status: 'success',

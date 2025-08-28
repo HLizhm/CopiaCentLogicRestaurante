@@ -35,6 +35,8 @@ services:
       JWT_EXPIRE: 7d
       API_VERSION: v1
       CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
+      PRINTER_WS_PATH: /ws/printer
+      PRINTER_API_KEY: ${PRINTER_API_KEY:-devprinterkey}
     ports:
       - "${BACKEND_PORT:-5000}:${BACKEND_PORT:-5000}"
       - "9229:9229"  # Debug port for Node.js inspector
