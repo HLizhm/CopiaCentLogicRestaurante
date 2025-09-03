@@ -1,0 +1,23 @@
+{
+  "printers": [
+    {
+      "name": "kitchen",
+      "type": "system",
+      "printerName": "HP Kitchen Printer",
+      "types": ["kitchen"]
+    },
+    {
+      "name": "receipts", 
+      "type": "network",
+      "host": "192.168.1.100",
+      "port": 9100,
+      "types": ["receipt"]
+    },
+    {
+      "name": "backup",
+      "type": "serial",
+      "port": "COM3",
+      "baudRate": 9600
+    }
+  ]
+}

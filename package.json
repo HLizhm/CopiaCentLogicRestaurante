@@ -1,0 +1,58 @@
+{
+  "name": "centlogic-restaurant",
+  "version": "1.0.0",
+  "description": "CentLogic Restaurant SaaS - Sistema completo de gestión de restaurantes",
+  "type": "module",
+  "scripts": {
+    "start": "node docker.js start",
+    "start:dev": "node docker.js start-dev",
+    "stop": "node docker.js stop",
+    "restart": "node docker.js restart",
+    "logs": "node docker.js logs",
+    "logs:backend": "node docker.js logs-backend",
+    "logs:frontend": "node docker.js logs-frontend",
+    "logs:printer": "node docker.js logs-printer",
+    "build": "node docker.js build",
+    "clean": "node docker.js clean",
+    "reset": "node docker.js reset",
+    "status": "node docker.js status",
+    "shell:backend": "node docker.js shell-backend",
+    "shell:frontend": "node docker.js shell-frontend",
+    "mongo": "node docker.js mongo",
+    "docker": "node docker.js",
+    "docker:help": "node docker.js help"
+  },
+  "workspaces": [
+    "backend",
+    "centlogic-restaurant-web",
+    "printer-agent"
+  ],
+  "keywords": [
+    "restaurant",
+    "pos",
+    "saas",
+    "docker",
+    "nodejs",
+    "react",
+    "mongodb",
+    "websocket",
+    "printing"
+  ],
+  "author": "CentLogic Restaurant SaaS Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Neaxture/CentLogicRestaurant.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Neaxture/CentLogicRestaurant/issues"
+  },
+  "homepage": "https://github.com/Neaxture/CentLogicRestaurant#readme",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

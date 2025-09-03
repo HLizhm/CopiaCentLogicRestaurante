@@ -15,6 +15,8 @@ import paymentRoutes from './routes/paymentRoutes.js';
 import staffRoutes from './routes/staffRoutes.js';
 import ingredientRoutes from './routes/ingredientRoutes.js';
 import subscriptionRoutes from './routes/subscriptionRoutes.js';
+import printRoutes from './routes/printRoutes.js';
+import realtimeRoutes from './routes/realtimeRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { setupSwagger } from './docs/swagger.js';
 
@@ -63,7 +65,12 @@ app.get('/health', (req, res) => {
     status: 'OK',
     message: 'CentLogic Restaurant API is running',
     timestamp: new Date().toISOString(),
-    version: process.env.API_VERSION || 'v1'
+    version: process.env.API_VERSION || 'v1',
+    features: {
+      websockets: true,
+      printing: true,
+      realtime: true
+    }
   });
 });
 
@@ -79,6 +86,8 @@ app.use(`${apiBase}/orders`, orderRoutes);
 app.use(`${apiBase}/payments`, paymentRoutes);
 app.use(`${apiBase}/staff`, staffRoutes);
 app.use(`${apiBase}/restaurants/:restaurantId/ingredients`, ingredientRoutes);
+app.use(`${apiBase}/print`, printRoutes);
+app.use(`${apiBase}/realtime`, realtimeRoutes);
 
 const PORT = process.env.PORT || 5000;
 
@@ -104,6 +113,9 @@ import('./realtime/printManager.js').then(mod => {
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`🏥 Health check at http://localhost:${PORT}/health`);
+  console.log(`🔌 WebSocket endpoint: ws://localhost:${PORT}/ws`);
+  console.log(`🖨️ Print management available at ${apiBase}/print`);
+  console.log(`📡 Realtime features available at ${apiBase}/realtime`);
 });
 
 export default app;

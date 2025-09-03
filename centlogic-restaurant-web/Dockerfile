@@ -7,10 +7,10 @@ WORKDIR /app
 RUN apk add --no-cache dumb-init
 
 # Copy package files
-COPY package.json ./
+COPY package*.json ./
 
-# Clear npm cache and install dependencies
-RUN npm cache clean --force && npm install
+# Install dependencies
+RUN npm ci --only=production=false
 
 # Copy source code
 COPY . .

@@ -153,12 +153,12 @@ export const updateTableStatus = async (req, res, next) => {
     }
 
     const restaurantId = req.user.restaurantId;
-    const { status, orderId, reservationTime, reservationCustomer } = req.body;
+    const { status, currentOrder, reservationTime, reservationCustomer } = req.body;
     
     const table = await TableService.updateTableStatus(
       req.params.id, 
       status, 
-      { orderId, reservationTime, reservationCustomer },
+      { currentOrder, reservationTime, reservationCustomer },
       restaurantId
     );
 

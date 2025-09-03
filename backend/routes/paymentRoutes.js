@@ -6,7 +6,9 @@ import {
   processPayment,
   refundPayment,
   getPaymentMethods,
-  getDailyPaymentSummary
+  getDailyPaymentSummary,
+  processTip,
+  reprintReceipt
 } from '../controllers/paymentController.js';
 
 const router = express.Router();
@@ -22,5 +24,9 @@ router.post('/process', protect, processPayment);
 router.get('/:id', protect, getPayment);
 
 router.post('/:id/refund', protect, refundPayment);
+
+router.post('/:id/tip', protect, processTip);
+
+router.post('/:id/reprint-receipt', protect, reprintReceipt);
 
 export default router;

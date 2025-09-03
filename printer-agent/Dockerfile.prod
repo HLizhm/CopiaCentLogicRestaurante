@@ -1,0 +1,57 @@
+# Dockerfile.prod para Printer Agent
+FROM node:18-alpine AS builder
+
+# Instalar dependencias del sistema para compilación
+RUN apk add --no-cache python3 make g++
+
+WORKDIR /app
+
+# Copiar package files
+COPY package*.json ./
+
+# Instalar dependencias
+RUN npm ci --only=production && npm cache clean --force
+
+# Etapa de producción
+FROM node:18-alpine
+
+# Instalar dependencias del sistema para impresión
+RUN apk add --no-cache \
+    cups \
+    cups-dev \
+    && rm -rf /var/cache/apk/*
+
+WORKDIR /app
+
+# Copiar dependencias instaladas
+COPY --from=builder /app/node_modules ./node_modules
+
+# Copiar código fuente
+COPY . .
+
+# Crear usuario no-root para seguridad
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S printer-agent -u 1001 -G nodejs
+
+# Cambiar ownership
+RUN chown -R printer-agent:nodejs /app
+
+# Cambiar a usuario no-root
+USER printer-agent
+
+# Exponer puerto
+EXPOSE 3003
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD node -e "const http = require('http'); \
+    const options = { hostname: 'localhost', port: 3003, path: '/health', method: 'GET', timeout: 2000 }; \
+    const req = http.request(options, (res) => { \
+      process.exit(res.statusCode === 200 ? 0 : 1); \
+    }); \
+    req.on('error', () => process.exit(1)); \
+    req.on('timeout', () => { req.destroy(); process.exit(1); }); \
+    req.end();"
+
+# Comando de inicio
+CMD ["node", "printer-agent.js"]

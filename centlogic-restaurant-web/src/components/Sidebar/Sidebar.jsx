@@ -15,96 +15,137 @@ import {
     RotateCcw,
     ChefHat,
     Store,
-    StepBack
+    StepBack,
+    Menu as MenuIcon,
+    Settings,
+    Users
 } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../contexts/authContext";
 
 export default function Sidebar({ isCollapsed }) {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { user } = useAuth();
+
     const menuItems = [
         {
             id: 1,
             title: "Tomar orden",
             icon: Edit3,
-            isActive: false,
-            category: "orders"
+            path: "/order-taking",
+            category: "orders",
+            allowedRoles: ["owner", "gerente", "mesero", "cajero"]
         },
         {
             id: 2,
-            title: "Mesas",
-            icon: Table,
-            isActive: false,
-            category: "orders"
+            title: "Órdenes activas",
+            icon: Clock,
+            path: "/active-orders",
+            category: "orders",
+            allowedRoles: ["owner", "gerente", "mesero", "cajero"]
         },
         {
             id: 3,
-            title: "Órdenes activas",
-            icon: Clock,
-            isActive: false,
-            category: "orders",
-            badge: "3"
+            title: "Gestión de Mesas",
+            icon: Table,
+            path: "/table-management",
+            category: "operations",
+            allowedRoles: ["owner", "gerente", "mesero"]
         },
         {
             id: 4,
-            title: "Propinas",
-            icon: DollarSign,
-            isActive: false,
-            category: "finance"
+            title: "Menú",
+            icon: MenuIcon,
+            path: "/menu",
+            category: "management",
+            allowedRoles: ["owner", "gerente", "mesero", "cajero"]
         },
         {
             id: 5,
-            title: "Historial de pedidos",
-            icon: BarChart3,
-            isActive: false,
-            category: "reports"
+            title: "Gestión de Menú",
+            icon: Settings,
+            path: "/menu-management",
+            category: "management",
+            allowedRoles: ["owner", "gerente"]
         },
         {
             id: 6,
-            title: "Abrir caja",
-            icon: Store,
-            isActive: false,
-            category: "finance"
+            title: "Personal",
+            icon: Users,
+            path: "/staff-management",
+            category: "management",
+            allowedRoles: ["owner", "gerente"]
         },
         {
             id: 7,
-            title: "Retiros e ingresos",
-            icon: RotateCcw,
-            isActive: false,
-            category: "finance"
+            title: "Historial de pedidos",
+            icon: BarChart3,
+            path: "/order-history",
+            category: "reports",
+            allowedRoles: ["owner", "gerente", "cajero"]
         },
         {
             id: 8,
-            title: "Corte de caja",
-            icon: Scissors,
-            isActive: true,
-            isHighlighted: true,
-            category: "finance"
+            title: "Propinas",
+            icon: DollarSign,
+            path: "/tips",
+            category: "finance",
+            allowedRoles: ["owner", "gerente", "cajero"]
         },
         {
             id: 9,
-            title: "Regresar al menú",
-            icon: StepBack,
-            isActive: false,
-            isHighlighted: false,
-            category: "Navegación"
+            title: "Abrir caja",
+            icon: Store,
+            path: "/cash-register",
+            category: "finance",
+            allowedRoles: ["owner", "gerente", "cajero"]
+        },
+        {
+            id: 10,
+            title: "Retiros e ingresos",
+            icon: RotateCcw,
+            path: "/cash-movements",
+            category: "finance",
+            allowedRoles: ["owner", "gerente", "cajero"]
+        },
+        {
+            id: 11,
+            title: "Corte de caja",
+            icon: Scissors,
+            path: "/closing-report",
+            category: "finance",
+            allowedRoles: ["owner", "gerente", "cajero"]
         },
     ];
 
     const getCategoryTitle = (category) => {
         const titles = {
             orders: "Pedidos",
+            operations: "Operaciones",
+            management: "Gestión",
             finance: "Finanzas",
-            reports: "Reportes",
-            navigation: "Navegación"
+            reports: "Reportes"
         };
         return titles[category] || "";
     };
 
-    const groupedItems = menuItems.reduce((acc, item) => {
+    // Filtrar items según el rol del usuario
+    const filteredItems = menuItems.filter(item => 
+        user && item.allowedRoles.includes(user.role)
+    );
+
+    const groupedItems = filteredItems.reduce((acc, item) => {
         if (!acc[item.category]) {
             acc[item.category] = [];
         }
         acc[item.category].push(item);
         return acc;
     }, {});
+
+    const handleNavigation = (path) => {
+        navigate(path);
+    };
 
     return (
         <div className="w-full bg-gradient-to-b from-orange-50 to-orange-100 min-h-screen flex flex-col shadow-2xl border-r border-orange-200">
@@ -115,26 +156,28 @@ export default function Sidebar({ isCollapsed }) {
                         <ChefHat className="text-white" size={24} />
                         {!isCollapsed && (
                             <div>
-                                <h2 className="text-white font-bold text-lg">RestaurantePOS</h2>
-                                <p className="text-orange-100 text-xs">Sistema de gestión</p>
+                                <h2 className="text-white font-bold text-lg">CentLogic</h2>
+                                <p className="text-orange-100 text-xs">Sistema de restaurante</p>
                             </div>
                         )}
                     </div>
                 </div>
             </div>
 
-            {/* Información del turno */}
-            {!isCollapsed && (
+            {/* Información del usuario */}
+            {!isCollapsed && user && (
                 <div className="bg-white border-t border-orange-200 p-4">
                     <div className="bg-gradient-to-r from-orange-100 to-red-100 rounded-lg p-3">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-xs font-medium text-gray-600">Turno actual</p>
-                                <p className="text-sm font-bold text-gray-800">08:00 - 16:00</p>
+                                <p className="text-xs font-medium text-gray-600">Usuario</p>
+                                <p className="text-sm font-bold text-gray-800">{user.name}</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-xs font-medium text-gray-600">Mesa asignada</p>
-                                <p className="text-sm font-bold text-gray-800">Zona A</p>
+                                <p className="text-xs font-medium text-gray-600">Rol</p>
+                                <Chip size="sm" color="warning" variant="flat">
+                                    {user.role}
+                                </Chip>
                             </div>
                         </div>
                     </div>
@@ -157,6 +200,7 @@ export default function Sidebar({ isCollapsed }) {
                         <ul className="space-y-1">
                             {items.map((item) => {
                                 const IconComponent = item.icon;
+                                const isActive = location.pathname === item.path;
 
                                 return (
                                     <li key={item.id}>
@@ -165,9 +209,10 @@ export default function Sidebar({ isCollapsed }) {
                                                 <Button
                                                     variant="light"
                                                     isIconOnly
+                                                    onPress={() => handleNavigation(item.path)}
                                                     className={`
                                                         w-full h-12 rounded-xl font-medium relative
-                                                        ${item.isHighlighted
+                                                        ${isActive
                                                             ? 'bg-orange-500 text-white shadow-lg border-2 border-orange-300'
                                                             : 'text-gray-700 hover:bg-orange-200 hover:text-orange-800 hover:shadow-md'
                                                         }
@@ -175,28 +220,16 @@ export default function Sidebar({ isCollapsed }) {
                                                     `}
                                                 >
                                                     <IconComponent size={18} />
-                                                    {item.badge && (
-                                                        <Badge
-                                                            content={item.badge}
-                                                            color="danger"
-                                                            size="sm"
-                                                            className="absolute -top-1 -right-1"
-                                                        />
-                                                    )}
                                                 </Button>
                                             </Tooltip>
                                         ) : (
                                             <Button
                                                 variant="light"
                                                 startContent={<IconComponent size={18} />}
-                                                endContent={item.badge && (
-                                                    <Chip size="sm" color="danger" variant="flat">
-                                                        {item.badge}
-                                                    </Chip>
-                                                )}
+                                                onPress={() => handleNavigation(item.path)}
                                                 className={`
                                                     w-full justify-start px-4 py-3 h-12 rounded-xl font-medium
-                                                    ${item.isHighlighted
+                                                    ${isActive
                                                         ? 'bg-orange-500 text-white shadow-lg border-2 border-orange-300'
                                                         : 'text-gray-700 hover:bg-orange-200 hover:text-orange-800 hover:shadow-md'
                                                     }

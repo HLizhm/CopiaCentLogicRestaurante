@@ -1,7 +1,78 @@
 import { Button, Form, Input, Card, CardBody, Image, Checkbox } from "@heroui/react";
-import { Lock, Mail } from "lucide-react";
+import { Lock, Mail, Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../../contexts/authContext.jsx";
 
 export default function Login() {
+    const [formData, setFormData] = useState({
+        email: '',
+        password: ''
+    });
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+    const [rememberMe, setRememberMe] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    const { login, error, clearError } = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
+    
+    // Obtener la ruta de origen o redirigir al menú principal
+    const from = location.state?.from?.pathname || '/menu';
+
+    const handleInputChange = (field) => (value) => {
+        setFormData(prev => ({
+            ...prev,
+            [field]: value
+        }));
+        // Limpiar errores al escribir
+        if (error) {
+            clearError();
+        }
+    };
+
+    const togglePasswordVisibility = () => {
+        setIsPasswordVisible(!isPasswordVisible);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        
+        if (isSubmitting) return;
+        
+        setIsSubmitting(true);
+        
+        try {
+            await login(formData);
+            
+            // Guardar preferencia de recordar usuario
+            if (rememberMe) {
+                localStorage.setItem('rememberEmail', formData.email);
+            } else {
+                localStorage.removeItem('rememberEmail');
+            }
+            
+            // Redirigir a la página solicitada o al menú
+            navigate(from, { replace: true });
+        } catch (error) {
+            console.error('Error en login:', error);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    // Cargar email recordado al montar el componente
+    useState(() => {
+        const rememberedEmail = localStorage.getItem('rememberEmail');
+        if (rememberedEmail) {
+            setFormData(prev => ({
+                ...prev,
+                email: rememberedEmail
+            }));
+            setRememberMe(true);
+        }
+    }, []);
+
     return (
         <div className="min-h-screen flex">
             {/* Columna izquierda - Imagen de bienvenida */}
@@ -21,6 +92,7 @@ export default function Login() {
                         <Button
                             className="bg-green-500 text-white font-semibold px-8 py-6 text-lg rounded-2xl hover:bg-green-600 transition-colors"
                             size="lg"
+                            onPress={() => navigate('/auth/register')}
                         >
                             Regístrate
                         </Button>
@@ -36,36 +108,71 @@ export default function Login() {
                             <h2 className="text-2xl font-bold text-gray-800 mb-2">¡BIENVENIDO DE NUEVO!</h2>
                             <p className="text-gray-600">INGRESA A TU CUENTA</p>
                         </div>
-                        <Form className="space-y-6">
+                        <Form className="space-y-6" onSubmit={handleSubmit}>
+                            {error && (
+                                <div className="p-3 bg-danger-50 border border-danger-200 rounded-lg">
+                                    <p className="text-danger-700 text-sm">{error}</p>
+                                </div>
+                            )}
+                            
                             <Input
                                 isRequired
                                 type="email"
                                 label="Correo electrónico"
                                 placeholder="correo@ejemplo.com"
+                                value={formData.email}
+                                onValueChange={handleInputChange('email')}
                                 errorMessage="El correo es requerido"
                                 variant="bordered"
                                 className="text-sm"
                                 startContent={<Mail size={16} />}
+                                isDisabled={isSubmitting}
                             />
                             <Input
                                 isRequired
-                                type="password"
+                                type={isPasswordVisible ? "text" : "password"}
                                 label="Contraseña"
                                 placeholder="********"
+                                value={formData.password}
+                                onValueChange={handleInputChange('password')}
                                 errorMessage="La contraseña es requerida"
                                 variant="bordered"
                                 className="text-sm"
-                                startContent={<Lock size={1} />}
+                                startContent={<Lock size={16} />}
+                                endContent={
+                                    <button
+                                        className="focus:outline-none"
+                                        type="button"
+                                        onClick={togglePasswordVisibility}
+                                    >
+                                        {isPasswordVisible ? (
+                                            <EyeOff size={16} className="text-default-400" />
+                                        ) : (
+                                            <Eye size={16} className="text-default-400" />
+                                        )}
+                                    </button>
+                                }
+                                isDisabled={isSubmitting}
                             />
                             <div className="text-right">
-                                <Checkbox defaultChecked color="default" size="md">Recuérdeme</Checkbox>
+                                <Checkbox 
+                                    isSelected={rememberMe}
+                                    onValueChange={setRememberMe}
+                                    color="default" 
+                                    size="md"
+                                    isDisabled={isSubmitting}
+                                >
+                                    Recuérdeme
+                                </Checkbox>
                             </div>
                             <Button
                                 type="submit"
                                 className="w-full bg-gray-700 text-white font-semibold py-6 text-base rounded-xl hover:bg-gray-800 transition-colors"
                                 size="lg"
+                                isLoading={isSubmitting}
+                                isDisabled={!formData.email || !formData.password}
                             >
-                                Inicia sesión
+                                {isSubmitting ? 'Iniciando sesión...' : 'Inicia sesión'}
                             </Button>
                         </Form>
                     </CardBody>

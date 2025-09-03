@@ -1,4 +1,5 @@
 import MenuService from '../services/MenuService.js';
+import { systemRealtimeService } from '../realtime/systemRealtimeService.js';
 
 /**
  * @desc    Obtener todos los elementos del menú para el restaurante
@@ -56,16 +57,19 @@ export const getMenuItem = async (req, res, next) => {
  */
 export const createMenuItem = async (req, res, next) => {
   try {
-    if (req.user.role !== 'gerente') {
+    if (req.user.role !== 'gerente' && req.user.role !== 'owner') {
       return res.status(403).json({
         status: 'error',
-        message: 'Acceso denegado. Se requiere rol de gerente.'
+        message: 'Acceso denegado. Se requiere rol de gerente o dueño de restaurante.'
       });
     }
 
     const restaurantId = req.user.restaurantId;
     const menuItemData = { ...req.body, restaurantId };
     const menuItem = await MenuService.createMenuItem(menuItemData);
+
+    // Notificar creación de nuevo elemento del menú en tiempo real
+    systemRealtimeService.notifyMenuItemUpdate(menuItem, 'created');
 
     res.status(201).json({
       status: 'success',
@@ -86,15 +90,18 @@ export const createMenuItem = async (req, res, next) => {
  */
 export const updateMenuItem = async (req, res, next) => {
   try {
-    if (req.user.role !== 'gerente') {
+    if (req.user.role !== 'gerente' && req.user.role !== 'owner') {
       return res.status(403).json({
         status: 'error',
-        message: 'Acceso denegado. Se requiere rol de gerente.'
+        message: 'Acceso denegado. Se requiere rol de gerente o dueño de restaurante.'
       });
     }
 
     const restaurantId = req.user.restaurantId;
     const menuItem = await MenuService.updateMenuItem(req.params.id, req.body, restaurantId);
+
+    // Notificar actualización de elemento del menú en tiempo real
+    systemRealtimeService.notifyMenuItemUpdate(menuItem, 'updated');
 
     res.status(200).json({
       status: 'success',
@@ -115,15 +122,19 @@ export const updateMenuItem = async (req, res, next) => {
  */
 export const deleteMenuItem = async (req, res, next) => {
   try {
-    if (req.user.role !== 'gerente') {
+    if (req.user.role !== 'gerente' && req.user.role !== 'owner') {
       return res.status(403).json({
         status: 'error',
-        message: 'Acceso denegado. Se requiere rol de gerente.'
+        message: 'Acceso denegado. Se requiere rol de gerente o dueño de restaurante.'
       });
     }
 
     const restaurantId = req.user.restaurantId;
+    const menuItem = await MenuService.getMenuItemById(req.params.id, restaurantId);
     await MenuService.deleteMenuItem(req.params.id, restaurantId);
+
+    // Notificar eliminación de elemento del menú en tiempo real
+    systemRealtimeService.notifyMenuItemUpdate(menuItem, 'deleted');
 
     res.status(200).json({
       status: 'success',
@@ -141,10 +152,10 @@ export const deleteMenuItem = async (req, res, next) => {
  */
 export const updateMenuItemAvailability = async (req, res, next) => {
   try {
-    if (!['gerente', 'mesero'].includes(req.user.role)) {
+    if (!['gerente', 'mesero', 'owner'].includes(req.user.role)) {
       return res.status(403).json({
         status: 'error',
-        message: 'Acceso denegado. Se requiere rol de gerente o mesero.'
+        message: 'Acceso denegado. Se requiere rol de gerente, mesero o dueño de restaurante.'
       });
     }
 
@@ -152,6 +163,9 @@ export const updateMenuItemAvailability = async (req, res, next) => {
     const { available } = req.body;
     
     const menuItem = await MenuService.updateAvailability(req.params.id, available, restaurantId);
+
+    // Notificar cambio de disponibilidad en tiempo real
+    systemRealtimeService.notifyMenuItemUpdate(menuItem, 'availability_changed');
 
     res.status(200).json({
       status: 'success',

@@ -1,0 +1,51 @@
+{
+  "name": "centlogic-printer-agent",
+  "version": "1.0.0",
+  "description": "Agente local de impresión para CentLogic Restaurant SaaS",
+  "main": "printer-agent.js",
+  "type": "module",
+  "scripts": {
+    "start": "node printer-agent.js",
+    "dev": "node --watch printer-agent.js",
+    "setup": "node setup-wizard.js",
+    "install-service": "node install-service.js",
+    "uninstall-service": "node uninstall-service.js",
+    "logs": "pm2 logs centlogic-printer || echo 'PM2 no encontrado. Instala PM2 para gestión de procesos'",
+    "status": "pm2 status centlogic-printer || echo 'PM2 no encontrado'",
+    "restart": "pm2 restart centlogic-printer || npm start",
+    "build": "echo 'No build step required for this agent'"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "node-windows": "^1.0.0-beta.8",
+    "pm2": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "keywords": [
+    "printer",
+    "websocket",
+    "restaurant",
+    "pos",
+    "printing",
+    "saas",
+    "render",
+    "docker",
+    "centlogic"
+  ],
+  "author": "CentLogic Restaurant SaaS",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Neaxture/CentLogicRestaurant.git",
+    "directory": "printer-agent"
+  },
+  "bugs": {
+    "url": "https://github.com/Neaxture/CentLogicRestaurant/issues"
+  },
+  "homepage": "https://your-centlogic-app.onrender.com"
+}

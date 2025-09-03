@@ -14,7 +14,10 @@ import {
   updateOrderItem,
   removeOrderItem,
   getOrdersByTable,
-  getActiveOrders
+  getActiveOrders,
+  confirmOrder,
+  updateKitchenNotes,
+  updateEstimatedTime
 } from '../controllers/orderController.js';
 
 const router = express.Router();
@@ -37,6 +40,9 @@ router.route('/:id')
   .delete(protect, deleteOrder);
 
 router.patch('/:id/status', protect, updateOrderStatus);
+router.patch('/:id/confirm', protect, confirmOrder);
+router.patch('/:id/kitchen-notes', protect, updateKitchenNotes);
+router.patch('/:id/estimated-time', protect, updateEstimatedTime);
 
 router.post('/:id/items', protect, addOrderItem);
 

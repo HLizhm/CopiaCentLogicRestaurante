@@ -1,0 +1,54 @@
+# CentLogic Printer Agent - Docker Compose
+# Para desarrollo y testing del agente
+
+version: '3.8'
+
+services:
+  printer-agent:
+    build: .
+    container_name: centlogic-printer-agent
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - RESTAURANT_ID=${RESTAURANT_ID}
+      - PRINTER_API_KEY=${PRINTER_API_KEY}
+      - CENTLOGIC_SERVER_URL=${CENTLOGIC_SERVER_URL}
+      - PRINTER_NAME=${PRINTER_NAME:-}
+    volumes:
+      # Montar directorio de impresión del host (para acceso a impresoras)
+      - /var/run/cups:/var/run/cups:ro
+      - /etc/cups:/etc/cups:ro
+      - ./logs:/app/logs
+    networks:
+      - centlogic-network
+    depends_on:
+      - cups-server
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Servidor CUPS para gestión de impresoras (opcional)
+  cups-server:
+    image: olbat/cupsd
+    container_name: centlogic-cups
+    restart: unless-stopped
+    ports:
+      - "631:631"
+    volumes:
+      - cups-data:/etc/cups
+      - cups-logs:/var/log/cups
+    environment:
+      - CUPSADMIN=admin
+      - CUPSPASSWORD=admin
+    networks:
+      - centlogic-network
+
+networks:
+  centlogic-network:
+    driver: bridge
+
+volumes:
+  cups-data:
+  cups-logs:

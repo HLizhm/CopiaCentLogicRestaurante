@@ -1,0 +1,132 @@
+# ========================================
+# CENTLOGIC RESTAURANT - DESARROLLO COMPLETO
+# Incluye el agente de impresión para testing local
+# ========================================
+
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: centlogic-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: centlogic_restaurant
+    ports:
+      - "${MONGODB_PORT:-27017}:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./backend/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - centlogic-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Backend API con WebSocket y Print System
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: centlogic-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: ${BACKEND_PORT:-5000}
+      MONGODB_URI: mongodb://mongodb:27017/centlogic_restaurant
+      JWT_SECRET: ${JWT_SECRET:-your_super_secret_jwt_key_here_change_in_production_docker}
+      JWT_EXPIRE: ${JWT_EXPIRE:-7d}
+      API_VERSION: ${API_VERSION:-v1}
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
+      # WebSocket y Print System
+      WEBSOCKET_HEARTBEAT_INTERVAL: ${WEBSOCKET_HEARTBEAT_INTERVAL:-30000}
+      WEBSOCKET_CLIENT_TIMEOUT: ${WEBSOCKET_CLIENT_TIMEOUT:-60000}
+      PRINT_QUEUE_MAX_SIZE: ${PRINT_QUEUE_MAX_SIZE:-100}
+      PRINT_RETRY_ATTEMPTS: ${PRINT_RETRY_ATTEMPTS:-3}
+      PRINT_RETRY_DELAY: ${PRINT_RETRY_DELAY:-5000}
+      PRINTER_WS_PATH: ${PRINTER_WS_PATH:-/ws/printer}
+      PRINTER_API_KEY: ${PRINTER_API_KEY:-devprinterkey}
+    ports:
+      - "${BACKEND_PORT:-5000}:${BACKEND_PORT:-5000}"
+      - "9229:9229"  # Debug port
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - centlogic-network
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Frontend React App
+  frontend:
+    build:
+      context: ./centlogic-restaurant-web
+      dockerfile: Dockerfile
+    container_name: centlogic-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:5173"
+    volumes:
+      - ./centlogic-restaurant-web:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - VITE_API_URL=http://localhost:${BACKEND_PORT:-5000}/api/v1
+      - VITE_WS_URL=ws://localhost:${BACKEND_PORT:-5000}
+    stdin_open: true
+    tty: true
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - centlogic-network
+
+  # Agente de Impresión (para desarrollo y testing)
+  printer-agent:
+    build:
+      context: ./printer-agent
+      dockerfile: Dockerfile
+    container_name: centlogic-printer-agent-dev
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      RESTAURANT_ID: ${RESTAURANT_ID:-restaurant_demo_001}
+      CENTLOGIC_SERVER_URL: ws://backend:${BACKEND_PORT:-5000}
+      PRINTER_API_KEY: ${PRINTER_API_KEY:-devprinterkey}
+      PRINTER_NAME: ${PRINTER_NAME:-Virtual_Printer_Dev}
+      PRINTER_TYPE: ${PRINTER_TYPE:-system}
+      RECONNECT_INTERVAL: ${RECONNECT_INTERVAL:-5000}
+      MAX_RECONNECT_ATTEMPTS: ${MAX_RECONNECT_ATTEMPTS:-10}
+      # Configuración para development
+      DEBUG_MODE: true
+      LOG_LEVEL: debug
+    volumes:
+      - ./printer-agent/logs:/app/logs
+      - /tmp/centlogic-prints:/tmp/centlogic-prints
+    networks:
+      - centlogic-network
+    depends_on:
+      backend:
+        condition: service_healthy
+    # El agente no expone puertos en desarrollo normal
+    # ports:
+    #   - "3001:3001"  # Solo si necesitas healthcheck endpoint
+
+volumes:
+  mongodb_data:
+
+networks:
+  centlogic-network:
+    driver: bridge
