@@ -1,0 +1,129 @@
+.printer-status {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.printer-status__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.printer-status__indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.printer-status__icon {
+  font-size: 1.2rem;
+}
+
+.printer-status__text {
+  font-weight: 500;
+  color: #495057;
+}
+
+.printer-status__queue {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dee2e6;
+}
+
+.printer-status__queue h6 {
+  margin-bottom: 0.75rem;
+  color: #6c757d;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.print-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.print-job {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.print-job--pending {
+  border-left: 3px solid #ffc107;
+}
+
+.print-job--printing {
+  border-left: 3px solid #007bff;
+}
+
+.print-job--completed {
+  border-left: 3px solid #28a745;
+  opacity: 0.7;
+}
+
+.print-job--failed {
+  border-left: 3px solid #dc3545;
+}
+
+.print-job__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.print-job__type {
+  font-weight: 500;
+  color: #495057;
+  text-transform: capitalize;
+}
+
+.print-job__time {
+  color: #6c757d;
+  font-size: 0.75rem;
+}
+
+.print-job__status {
+  font-size: 1rem;
+}
+
+.print-job__actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.btn-xs {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  border-radius: 0.2rem;
+}
+
+/* Estados responsivos */
+@media (max-width: 768px) {
+  .printer-status__header {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+  
+  .print-job {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  
+  .print-job__actions {
+    justify-content: center;
+  }
+}
