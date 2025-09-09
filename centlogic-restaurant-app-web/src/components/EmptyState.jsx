@@ -1,4 +1,4 @@
-export default function EmptyState({icon: Icon, description, title }) {
+export default function EmptyState({ icon: Icon, description, title, textColor }) {
     return (
         <div className="text-center py-6">
             <div className="mb-3 flex justify-center">
@@ -6,10 +6,10 @@ export default function EmptyState({icon: Icon, description, title }) {
                     {Icon && <Icon size={24} className="text-[#5D6363]/60" />}
                 </div>
             </div>
-            <p className="text-[#5D6363] font-semibold text-sm mb-1">
+            <p className={`font-semibold text-sm mb-1 ${textColor}`}>
                 {title}
             </p>
-            <p className="text-[#5D6363]/70 text-xs">
+            <p className={`text-${textColor}/70 text-xs`}>
                 {description}
             </p>
         </div>
