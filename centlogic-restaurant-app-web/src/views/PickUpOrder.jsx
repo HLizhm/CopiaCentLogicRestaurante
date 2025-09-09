@@ -21,42 +21,26 @@ export default function PickUpOrder() {
                 <Tabs fullWidth className="w-full" defaultSelectedKey="food">
                     <Tab title="Comida" key="food">
                         <div className="grid grid-cols-3 gap-4">
-
-                            <MenuItem
-                                name="Hamburguesa Clásica"
-                                description="Deliciosa hamburguesa con ingredientes frescos"
-                                image="https://heroui.com/images/hero-card-complete.jpeg"
-                            />
-                            <MenuItem
-                                name="Pizza Margherita"
-                                description="Pizza clásica con salsa de tomate y mozzarella"
-                                image="https://heroui.com/images/hero-card-complete.jpeg"
-                            />
-                            <MenuItem
-                                name="Ensalada César"
-                                description="Ensalada fresca con lechuga, crutones y aderezo César"
-                                image="https://heroui.com/images/hero-card-complete.jpeg"
-                            />
+                            {foodMenu.map(item => (
+                                <MenuItem
+                                    key={item.id}
+                                    name={item.name}
+                                    description={item.description}
+                                    image={item.image}
+                                />
+                            ))}
                         </div>
                     </Tab>
                     <Tab title="Bebidas" key="drinks">
                         <div className="grid grid-cols-3 gap-4">
-
-                            <MenuItem
-                                name="Hamburguesa Clásica"
-                                description="Deliciosa hamburguesa con ingredientes frescos"
-                                image="https://heroui.com/images/hero-card-complete.jpeg"
-                            />
-                            <MenuItem
-                                name="Pizza Margherita"
-                                description="Pizza clásica con salsa de tomate y mozzarella"
-                                image="https://heroui.com/images/hero-card-complete.jpeg"
-                            />
-                            <MenuItem
-                                name="Ensalada César"
-                                description="Ensalada fresca con lechuga, crutones y aderezo César"
-                                image="https://heroui.com/images/hero-card-complete.jpeg"
-                            />
+                            {drinksMenu.map(item => (
+                                <MenuItem
+                                    key={item.id}
+                                    name={item.name}
+                                    description={item.description}
+                                    image={item.image}
+                                />
+                            ))}
                         </div>
                     </Tab>
                 </Tabs>
