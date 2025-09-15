@@ -1,5 +1,4 @@
-import { Card, CardHeader, CardBody, CardFooter, Button, Chip } from "@heroui/react";
-import { Utensils, Clock, User, DollarSign } from "lucide-react";
+import { Card, CardFooter, Button, Link } from "@heroui/react";
 import { ticketIcon } from "../../constants/icons";
 
 import ItemWithTooltip from "../ItemWithTooltip";
@@ -12,12 +11,12 @@ import CardTableBody from "./CardTableBody";
 
 export default function CardTable({ table }) {
     const statusConfig = getTableStatus(table.status);
-    
+
 
     return (
-        <Card 
+        <Card
             isBlurred
-            key={table.id} 
+            key={table.id}
             className="bg-white transition-all hover:shadow-md cursor-pointer"
         >
             <CardTableHeader
@@ -48,17 +47,19 @@ export default function CardTable({ table }) {
                 )}
 
                 {table.status === "Ocupada" && (
-                    <Button 
-                        color="primary" 
-                        variant="flat"
-                        size="md"
-                        className="font-medium bg-[#5D6363] text-[#FFFFFF]"
-                    >
-                        Ver detalle
-                    </Button>
+                    <Link href={`/dashboard/take-order/table/${table.id}`}>
+                        <Button
+                            color="primary"
+                            variant="flat"
+                            size="md"
+                            className="font-medium bg-[#5D6363] text-[#FFFFFF]"
+                        >
+                            Ver detalle
+                        </Button>
+                    </Link>
                 )}
                 {table.status === "Disponible" && (
-                    <Button 
+                    <Button
                         variant="solid"
                         size="md"
                         className="font-medium bg-[#5D6363] text-[#FFFFFF]"
@@ -67,8 +68,8 @@ export default function CardTable({ table }) {
                     </Button>
                 )}
                 {table.status === "No disponible" && (
-                    <Button 
-                        color="default" 
+                    <Button
+                        color="default"
                         variant="solid"
                         size="md"
                         className="font-medium bg-[#5D6363] text-[#FFFFFF]"

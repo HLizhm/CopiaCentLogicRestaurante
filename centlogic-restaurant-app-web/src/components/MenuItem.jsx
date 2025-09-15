@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, CardFooter, Image, Button, Chip } from "@heroui/react";
+import { Card, CardBody, CardHeader, CardFooter, Image, Button } from "@heroui/react";
 import { Plus } from "lucide-react";
 
 export default function MenuItem({
@@ -6,6 +6,7 @@ export default function MenuItem({
     description = "Sin descripción",
     image = "https://heroui.com/images/hero-card-complete.jpeg",
 }) {
+
 
     return (
         <Card
@@ -35,5 +36,7 @@ export default function MenuItem({
                 </Button>
             </CardFooter>
         </Card>
+        
+
     )
 }
