@@ -14,7 +14,7 @@ export default function TakeOrderRoutes() {
             <Route path="custom-order" element={<CustomOrder />} />
             <Route path="table/:tableId" element={<TableOrdersSummary />} />
             <Route path="table/:tableId/add-order" element={<AddOrder />} />
-            <Route path="table/:tableId/:orderId" element={<OrderDetail />} />
+            <Route path="table/:tableId/edit/:orderId" element={<OrderDetail />} /> {/* Ruta para editar un pedido específico, cambiar al momento de consumir el API */}
         </Routes>
     )
 }

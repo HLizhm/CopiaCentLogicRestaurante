@@ -1,16 +1,22 @@
 import { NotebookTabsIcon, Trash2 } from "lucide-react";
+import { buttonStyles } from "../ui/buttonStyles";
 
-export const getOrderActions = (tableId, orderId) => [
+export const getOrderActions = (tableId, orderId, navigate) => [
     {
-        name: 'Ver detalles del pedido',
-        value: 'viewOrderDetails',
+        key: 'viewOrderDetails',
+        className: buttonStyles.base,
+        tooltipContent: 'Ver detalles del pedido',
+        isIconOnly: true,
+        sm: 'sm',
         icon: NotebookTabsIcon,
-        href: `/dashboard/take-order/table/${tableId}/${orderId}`
+        onPress: (item) => navigate(`/dashboard/take-order/table/${tableId}/edit/${orderId || item.id}`), // Navegar a la ruta de detalles del pedido
     },
     {
-        name: 'Eliminar pedido',
-        value: 'deleteOrder',
+        key: 'deleteOrder',
+        className: `${buttonStyles.base}`,
+        tooltipContent: 'Eliminar pedido',
+        isIconOnly: true,
+        sm: 'sm',
         icon: Trash2,
-        href: null
     }
 ]
