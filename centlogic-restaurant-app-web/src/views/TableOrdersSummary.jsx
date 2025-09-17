@@ -3,9 +3,9 @@ import AppTable from "../components/AppTable.jsx";
 import { buttonStyles } from "../ui/buttonStyles.js";
 
 import { tableInfo } from "../mock/tableInfo.js";
-import { getTableOrderActions } from "../utils/getTableActions.js";
+import { getTableActions } from "../utils/getTableActions.js";
 import { getTableOrderColumns } from "../utils/getTableOrderColumns.js";
-import { getOrderActions } from "../utils/getOrderActions.js";
+import { getOrderActions } from "../utils/getTableOrderActions.js";
 import { tableOrderData } from "../mock/tableOrderData.js";
 
 import useHeaderEffect from "../hooks/useHeaderEffect.js";
@@ -22,9 +22,9 @@ export default function TableOrdersSummary() {
         isNested: true,
     });
 
-    const tableActions = getTableOrderActions(tableInfo.id);
-    const tableOrderColumns = getTableOrderColumns();
     const navigate = useNavigate();
+    const tableActions = getTableActions(tableInfo.id);
+    const tableOrderColumns = getTableOrderColumns();
     const orderActions = getOrderActions(tableInfo.id, null, navigate);
 
     return (
@@ -33,9 +33,6 @@ export default function TableOrdersSummary() {
                 <div className="flex gap-x-2">
                     <Chip className="bg-[#5D6363] text-white justify-center items-center font-medium p-2" variant="solid" startContent={<User className="size-4" />}>
                         Mesero: {tableInfo.waiterAssigned}
-                    </Chip>
-                    <Chip className="bg-[#5D6363] text-white justify-center items-center font-medium p-2" variant="solid" startContent={<Table2Icon className="size-4" />}>
-                        Pedido No: 1
                     </Chip>
                     <Chip className="bg-red-400 text-white justify-center items-center font-medium p-2" variant="solid" startContent={<OctagonMinus className="size-4" />}>
                         Estado: {tableInfo.status}

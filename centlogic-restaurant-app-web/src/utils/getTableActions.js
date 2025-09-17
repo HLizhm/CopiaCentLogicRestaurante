@@ -2,7 +2,7 @@
 import { DoorClosed, DoorOpenIcon, Printer } from "lucide-react";
 import { addIcon } from "./../constants/icons";
 
-export const getTableOrderActions = (tableId) => [
+export const getTableActions = (tableId) => [
     {
         name: 'Reabrir mesa',
         value: 'reopenTable',

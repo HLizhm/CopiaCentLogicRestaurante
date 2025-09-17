@@ -1,4 +1,4 @@
-import { NotebookTabsIcon, Trash2 } from "lucide-react";
+import { EyeIcon, Trash2 } from "lucide-react";
 import { buttonStyles } from "../ui/buttonStyles";
 
 export const getOrderActions = (tableId, orderId, navigate) => [
@@ -8,7 +8,7 @@ export const getOrderActions = (tableId, orderId, navigate) => [
         tooltipContent: 'Ver detalles del pedido',
         isIconOnly: true,
         sm: 'sm',
-        icon: NotebookTabsIcon,
+        icon: EyeIcon,
         onPress: (item) => navigate(`/dashboard/take-order/table/${tableId}/edit/${orderId || item.id}`), // Navegar a la ruta de detalles del pedido
     },
     {

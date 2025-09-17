@@ -8,6 +8,10 @@ export const getTableOrderColumns = () => [
         title: "ID de Pedido"
     },
     {
+        key: "orderWaiter",
+        title: "Mesero"
+    },
+    {
         key: "status",
         title: "Estado"
     },

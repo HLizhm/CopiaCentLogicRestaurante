@@ -1,5 +1,4 @@
 import { Card, CardFooter, Button, Link } from "@heroui/react";
-import { ticketIcon } from "../../constants/icons";
 
 import ItemWithTooltip from "../ItemWithTooltip";
 
@@ -8,6 +7,7 @@ import { buttonStyles } from "../../ui/buttonStyles";
 import { getTableStatus } from "../../utils/getTableStatus";
 import CardTableHeader from "./CardTableHeader";
 import CardTableBody from "./CardTableBody";
+import { Printer } from "lucide-react";
 
 export default function CardTable({ table }) {
     const statusConfig = getTableStatus(table.status);
@@ -37,12 +37,12 @@ export default function CardTable({ table }) {
 
                 {table.status === "Ocupada" && (
                     <ItemWithTooltip
-                        tooltipContent="Obtener ticket"
+                        tooltipContent="Imprimir ticket"
                         placement="bottom"
                         size="md"
                         isIconOnly
                         className={`mr-2 ${buttonStyles.base}`}
-                        icon={ticketIcon}
+                        icon={Printer}
                     />
                 )}
 
