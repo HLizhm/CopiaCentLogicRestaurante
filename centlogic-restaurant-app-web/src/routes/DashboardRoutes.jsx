@@ -2,12 +2,14 @@ import { Routes, Route } from "react-router-dom";
 
 import DashboardLayout from "../layouts/DashboardLayout";
 import TakeOrderRoutes from "./TakeOrderRoutes";
+import ActiveOrders from "./ActiveOrdersRoutes";
 
 export default function DashboardRoutes() {
     return (
         <Routes>
             <Route path="/" element={<DashboardLayout />}>
                 <Route path="take-order/*" element={<TakeOrderRoutes />} />
+                <Route path="active-orders" element={<ActiveOrders />} />
 
 
 
