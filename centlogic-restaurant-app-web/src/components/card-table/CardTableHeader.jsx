@@ -16,9 +16,9 @@ export default function CardTableHeader({ tableNumber, tableStatus, chipColor, i
             <Chip
                 variant="solid"
                 size="sm"
-                className={`font-medium ${chipColor} `}
+                className={`font-medium ${chipColor} p-2 gap-x-1`}
                 color={chipColor}
-                startContent={Icon ? <Icon size={16} /> : null}
+                startContent={Icon ? <Icon className="w-4 h-4" /> : null}
             >
                 {tableStatus}
             </Chip>
