@@ -1,7 +1,7 @@
 import { Tab, Tabs } from "@heroui/react"
 import useHeaderEffect from "../hooks/useHeaderEffect"
 
-export default function ManagerManagement() {
+export default function ManagerActions() {
     useHeaderEffect({
         title: 'Administración de Gerentes',
         description: 'Gestiona las funciones del restaurante, incluyendo correos, facturas y formas de pago.',

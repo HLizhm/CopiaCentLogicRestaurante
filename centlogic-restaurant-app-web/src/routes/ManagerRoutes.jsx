@@ -1,10 +1,10 @@
 import { Routes, Route } from "react-router-dom";
-import ManagerManagement from "../views/ManagerManagement";
+import ManagerActions from "../views/ManagerActions";
 
 export default function ManagerRoutes() {
     return (
         <Routes>
-            <Route path="/" element={<ManagerManagement />} />
+            <Route path="/" element={<ManagerActions />} />
         </Routes>
     )
 }
