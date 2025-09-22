@@ -21,6 +21,9 @@ dist-ssr
 build/
 *.local
 
+# Vite cache
+.vite
+
 # Environment variables
 .env
 .env.local
