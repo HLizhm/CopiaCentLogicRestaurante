@@ -6,7 +6,7 @@ import useHeaderEffect from "../hooks/useHeaderEffect";
 import GeneralFilter from "../components/GeneralFilter";
 import ItemWithTooltip from "../components/ItemWithTooltip";
 import QuickActions from "../components/QuickActions";
-import TablesGrid from "../components/CardGrid";
+import TablesGrid from "../components/TablesGrid";
 
 
 // Constants

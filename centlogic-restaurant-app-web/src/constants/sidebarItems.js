@@ -22,13 +22,6 @@ export const sidebarItems = [
         linkTo: "/dashboard/take-order"
     },
     {
-        id: 2,
-        title: "Mesas",
-        tooltipContent: "Mesas",
-        icon: Table,
-        linkTo: "/dashboard/tables"
-    },
-    {
         id: 3,
         title: "Órdenes activas",
         tooltipContent: "Órdenes activas",
