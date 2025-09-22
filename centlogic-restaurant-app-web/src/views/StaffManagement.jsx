@@ -1,18 +1,14 @@
 import { Tab, Tabs } from "@heroui/react"
 import AppTable from "../components/AppTable"
-
-
+import { PlusCircle } from "lucide-react"
+import ItemWithTooltip from "../components/ItemWithTooltip"
 import useHeaderEffect from "../hooks/useHeaderEffect"
-
 import { getTableStaffColumns } from "../utils/getTableStaffColumns"
-
 import { waiterList } from "../mock/waiterList"
 import { getTableWaiterActions } from "../utils/getTableWaiterActions"
 import { getTableAdminActions } from "../utils/getTableAdminActions"
 import { getTableCashierActions } from "../utils/getTableCashierActions"
-import ItemWithTooltip from "../components/ItemWithTooltip"
 import { buttonStyles } from "../ui/buttonStyles"
-import { PlusCircle } from "lucide-react"
 
 export default function StaffManagement() {
     const columns = getTableStaffColumns();
