@@ -4,12 +4,18 @@ import AppTable from "../components/AppTable"
 
 import useHeaderEffect from "../hooks/useHeaderEffect"
 
-import { getTableWaiterColumns } from "../utils/getTableWaiterColumns"
+import { getTableStaffColumns } from "../utils/getTableStaffColumns"
 
 import { waiterList } from "../mock/waiterList"
+import { getTableWaiterActions } from "../utils/getTableWaiterActions"
+import { getTableAdminActions } from "../utils/getTableAdminActions"
+import { getTableCashierActions } from "../utils/getTableCashierActions"
 
 export default function StaffManagement() {
-    const columnsWaiters = getTableWaiterColumns();
+    const columns = getTableStaffColumns();
+    const actionsWaiters = getTableWaiterActions();
+    const actionsAdmins = getTableAdminActions();
+    const actionsCashiers = getTableCashierActions();
     useHeaderEffect({
         title: 'Administración de Personal',
         description: 'Gestiona el personal del restaurante, incluyendo roles y permisos.',
@@ -20,28 +26,31 @@ export default function StaffManagement() {
                 <Tab key="waiters" title="Meseros">
                     <AppTable
                         emptyStateMessage={"No hay meseros disponibles."}
-                        columns={columnsWaiters}
+                        columns={columns}
                         ariaLabel={"Lista de meseros"}
                         rows={waiterList}
-                        showActions={false}
+                        showActions={true}
+                        actions={actionsWaiters}
                     />
                 </Tab>
                 <Tab key="cashiers" title="Cajeros">
                     <AppTable
                         emptyStateMessage={"No hay cajeros disponibles."}
-                        columns={columnsWaiters}
+                        columns={columns}
                         ariaLabel={"Lista de cajeros"}
                         rows={waiterList}
-                        showActions={false}
+                        showActions={true}
+                        actions={actionsCashiers}
                     />
                 </Tab>
                 <Tab key="admins" title="Administradores">
                     <AppTable
                         emptyStateMessage={"No hay administradores disponibles."}
-                        columns={columnsWaiters}
+                        columns={columns}
                         ariaLabel={"Lista de administradores"}
                         rows={waiterList}
-                        showActions={false}
+                        showActions={true}
+                        actions={actionsAdmins}
                     />
                 </Tab>
             </Tabs>

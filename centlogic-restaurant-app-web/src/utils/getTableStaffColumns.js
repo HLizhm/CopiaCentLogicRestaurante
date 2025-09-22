@@ -1,4 +1,4 @@
-export const getTableWaiterColumns = () => [
+export const getTableStaffColumns = () => [
     {
         key: "name",
         title: "Nombre"
