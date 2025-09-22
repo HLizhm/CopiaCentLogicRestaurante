@@ -2,7 +2,7 @@ import { buttonStyles } from "../ui/buttonStyles";
 import { Edit2, Trash } from "lucide-react";
 export const getTableAdminActions = () => [
     {
-        name: 'editaAdmin',
+        name: 'editAdmin',
         tooltipContent: 'Editar administrador',
         className: buttonStyles.base,
         isIconOnly: true,
@@ -10,7 +10,7 @@ export const getTableAdminActions = () => [
         icon: Edit2
     },
     {
-        name: 'eliminaAdmin',
+        name: 'deleteAdmin',
         tooltipContent: 'Eliminar administrador',
         className: buttonStyles.base,
         isIconOnly: true,
