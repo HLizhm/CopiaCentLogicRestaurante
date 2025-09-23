@@ -35,20 +35,23 @@ export default function ManagerActions() {
         <div className="flex flex-col p-6 max-w-7xl mx-auto">
             <Tabs aria-label="Staff Management Tabs" fullWidth >
                 <Tab key="bills" title="Facturas">
-                    <div className="justify-between flex items-center mb-4">
+                    <div className="flex justify-between items-center mb-4">
                         <SearchInput
-                            placeholder={"Buscar facturas..."}
-                            className="w-1/3"
+                            placeholder={"Buscar facturas por correo..."}
+                            className="w-80"
                         />
-                        <DatePicker
-                            aria-label="Selecciona una fecha"
-                            className="min-w-fit"
-                        />
-                        <GeneralFilter
-                            arialLabel="Selecciona un filtro"
-                            optionFilters={tableBillFilter}
-                            className="min-w-fit"
-                        />
+                        <div className="flex gap-3 items-center">
+                            <DatePicker
+                                aria-label="Selecciona una fecha"
+                                className="min-w-fit"
+                            />
+                            <GeneralFilter
+                                placeholder={"Filtrar facturas por estado..."}
+                                arialLabel="Selecciona un filtro"
+                                optionFilters={tableBillFilter}
+                                className="w-84"
+                            />
+                        </div>
                     </div>
                     <AppTable
                         rows={tableBillsData}
@@ -59,30 +62,56 @@ export default function ManagerActions() {
                     />
                 </Tab>
                 <Tab key="payments" title="Métodos de Pago">
-                    <div className="justify-end flex">
-                        <ItemWithTooltip
-                            arialLabel="Agregar Cajero"
-                            tooltipContent="Agregar un cajero al sistema"
-                            label="Agregar Cajero"
-                            icon={PlusCircle}
-                            className={`${buttonStyles.base} font-medium mb-4 mt-2`}
+                    <div className="flex justify-between mb-4 items-center">
+                        <SearchInput
+                            placeholder={"Buscar métodos de pago por nombre..."}
+                            className="w-80"
                         />
+                        <div className="flex gap-3 items-center">
+                            <GeneralFilter
+                                placeholder={"Filtrar métodos de pago por estado..."}
+                                arialLabel="Selecciona un filtro"
+                                optionFilters={tableBillFilter}
+                                className="w-64"
+                            />
+                            <ItemWithTooltip
+                                arialLabel="Agregar Método de Pago"
+                                tooltipContent="Agregar un método de pago al sistema"
+                                label="Agregar Método de Pago"
+                                icon={PlusCircle}
+                                className={`${buttonStyles.base} font-medium`}
+                            />
+                        </div>
                     </div>
                     <AppTable
                         rows={tablePaymentData}
                         arialLabel={"Métodos de Pago"}
-                        columns={paymentsColumns} actions={actionsPayments}
+                        columns={paymentsColumns}
+                        actions={actionsPayments}
                         emptyStateMessage={"No hay métodos de pago disponibles."}
                     />
                 </Tab>
                 <Tab key="emails" title="Correos Electrónicos">
-                    <div className="justify-end flex">
-                        <ItemWithTooltip
-                            tooltipContent="Agregar un cajero al sistema"
-                            label="Agregar Cajero"
-                            icon={PlusCircle}
-                            className={`${buttonStyles.base} font-medium mb-4 mt-2`}
+                    <div className="flex justify-between mb-4 items-center">
+                        <SearchInput
+                            placeholder={"Buscar correos electrónicos..."}
+                            className="w-80"
                         />
+                        <div className="flex gap-3 items-center">
+                            <GeneralFilter
+                                placeholder={"Filtrar correos electrónicos por estado..."}
+                                arialLabel="Selecciona un filtro"
+                                optionFilters={tableBillFilter}
+                                className="w-64"
+                            />
+                            <ItemWithTooltip
+                                arialLabel="Agregar Correo Electrónico"
+                                tooltipContent="Agregar un correo electrónico al sistema"
+                                label="Agregar Correo Electrónico"
+                                icon={PlusCircle}
+                                className={`${buttonStyles.base} font-medium`}
+                            />
+                        </div>
                     </div>
                     <AppTable
                         rows={tableEmailData}

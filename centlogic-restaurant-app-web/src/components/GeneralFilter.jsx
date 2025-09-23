@@ -1,11 +1,12 @@
 import { Filter } from "lucide-react"
 import { Select, SelectItem } from "@heroui/react"
-export default function GeneralFilter({ optionFilters, arialLabel = "Filter options", className, value, onChange }) {
+export default function GeneralFilter({ optionFilters, arialLabel = "Filter options", className, value, onChange, placeholder }) {
     return (
         <Select
             className={className}
             size="sm"
             aria-label={arialLabel}
+            placeholder={placeholder}
             value={value}
             onChange={onChange}
             startContent={<Filter size={18} />}
