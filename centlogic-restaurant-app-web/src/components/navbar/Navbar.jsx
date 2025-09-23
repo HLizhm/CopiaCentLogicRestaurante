@@ -1,4 +1,4 @@
-import SearchInput from "../SearchInput";
+
 import NavbarBrand from "./NavbarBrand";
 import NavbarActions from "./NavbarActions";
 
@@ -15,9 +15,6 @@ export default function Navbar({ collapsed, onToggleSidebar }) {
                     <NavbarActions
                         className={"flex items-center space-x-4"} />
                 </div>
-                {/* Mobile search bar */}
-                <SearchInput
-                    className="md:hidden mt-4" />
             </div>
         </header>
     );

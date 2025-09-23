@@ -1,4 +1,4 @@
-import { Tab, Tabs } from "@heroui/react"
+import { DatePicker, Tab, Tabs } from "@heroui/react"
 import { PlusCircle } from "lucide-react"
 import AppTable from "../components/AppTable"
 import ItemWithTooltip from "../components/ItemWithTooltip"
@@ -35,15 +35,21 @@ export default function ManagerActions() {
         <div className="flex flex-col p-6 max-w-7xl mx-auto">
             <Tabs aria-label="Staff Management Tabs" fullWidth >
                 <Tab key="bills" title="Facturas">
-                    <SearchInput
-                        placeholder={"Buscar facturas..."}
-                        className="mb-4 w-full sm:w-1/3"
-                    />
-                    <GeneralFilter
-                        className="flex justify-end mb-4"
-                        arialLabel="Selecciona un filtro"
-                        optionFilters={tableBillFilter}
-                    />
+                    <div className="justify-between flex items-center mb-4">
+                        <SearchInput
+                            placeholder={"Buscar facturas..."}
+                            className="w-1/3"
+                        />
+                        <DatePicker
+                            aria-label="Selecciona una fecha"
+                            className="min-w-fit"
+                        />
+                        <GeneralFilter
+                            arialLabel="Selecciona un filtro"
+                            optionFilters={tableBillFilter}
+                            className="min-w-fit"
+                        />
+                    </div>
                     <AppTable
                         rows={tableBillsData}
                         arialLabel={"Facturas"}
