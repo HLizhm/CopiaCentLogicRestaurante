@@ -5,6 +5,7 @@ import TakeOrderRoutes from "./TakeOrderRoutes";
 import ActiveOrdersRoutes from "./ActiveOrdersRoutes";
 import StaffRoutes from "./StaffRoutes";
 import ManagerRoutes from "./ManagerRoutes";
+import OrderHistoryRoutes from "./OrderHistoryRoutes";
 
 export default function DashboardRoutes() {
     return (
@@ -14,16 +15,16 @@ export default function DashboardRoutes() {
                 <Route path="active-orders/*" element={<ActiveOrdersRoutes />} />
                 <Route path="staff/*" element={<StaffRoutes />} />
                 <Route path="manager/*" element={<ManagerRoutes />} />
+                <Route path="order-history/*" element={<OrderHistoryRoutes />} />
+
+
+
+
+
+
                 <Route path="products/*" element={<div>Products</div>} />
-
-
-
-
-
-
                 <Route path="menu" index element={<div>Menu</div>} />
                 <Route path="closing-report" element={<div>Closing Report</div>} />
-                <Route path="order-history" element={<div>Order History</div>} />
                 <Route path="tips-summary" element={<div>Tips Summary</div>} />
                 <Route path="cash-open" element={<div>Cash Open</div>} />
 
