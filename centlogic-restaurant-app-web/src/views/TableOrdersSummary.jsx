@@ -10,7 +10,7 @@ import { tableOrderData } from "../mock/tableOrderData.js";
 
 import useHeaderEffect from "../hooks/useHeaderEffect.js";
 
-import { OctagonMinus, Table2Icon, User } from "lucide-react";
+import { OctagonMinus, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 

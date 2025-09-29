@@ -1,5 +1,9 @@
 export const getTableStaffColumns = () => [
     {
+        key: "id",
+        title: "ID"
+    },
+    {
         key: "name",
         title: "Nombre"
     },
