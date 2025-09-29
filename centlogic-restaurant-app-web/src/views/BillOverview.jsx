@@ -1,14 +1,5 @@
 import { useParams } from "react-router-dom"
 import useHeaderEffect from "../hooks/useHeaderEffect"
-import {
-    Card,
-    CardBody,
-    CardHeader,
-    Divider,
-    Button,
-    Chip,
-} from "@heroui/react"
-import { Download, FileText, Shield, Calendar, MapPin } from "lucide-react"
 import ConceptsCard from "../components/ConceptsCard";
 import ItemWithTooltip from "../components/ItemWithTooltip";
 
