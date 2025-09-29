@@ -28,6 +28,7 @@ export default function BillOverview() {
     useHeaderEffect({
         title: `Factura Fiscal Digital #${billId}`,
         description: 'CFDI 4.0 - Comprobante Fiscal',
+        isNested: true,
     })
     const columns = getBillOverviewColumns();
 
