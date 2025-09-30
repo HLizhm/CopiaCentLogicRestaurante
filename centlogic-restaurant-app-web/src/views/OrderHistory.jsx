@@ -4,6 +4,7 @@ import useHeaderEffect from "../hooks/useHeaderEffect"
 import { getTableOrderHistoryColumns } from "../utils/getTableOrderHistoryColumns"
 import { getTableOrderHistoryActions } from "../utils/getTableOrderHistoryActions"
 import { orderHistorydata } from "../mock/orderHistoryData";
+import SearchInput from "../components/SearchInput";
 
 export default function OrderHistory() {
     useHeaderEffect({
@@ -17,6 +18,10 @@ export default function OrderHistory() {
     const actions = getTableOrderHistoryActions(orderHistorydata.id, navigate);
     return (
         <div className="flex flex-col p-6 max-w-7xl mx-auto">
+            <SearchInput
+                placeholder={"Buscar en el historial de pedidos..."}
+                className="w-80 mb-4"
+            />
             <AppTable
                 arialLabel="Tabla de historial de pedidos"
                 emptyStateMessage="No hay pedidos en el historial"
