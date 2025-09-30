@@ -1,0 +1,124 @@
+import useHeaderEffect from "../hooks/useHeaderEffect"
+import { Tab, Tabs, DatePicker } from "@heroui/react"
+import AppTable from "../components/AppTable"
+import SearchInput from "../components/SearchInput"
+import GeneralFilter from "../components/GeneralFilter"
+import ItemWithTooltip from "../components/ItemWithTooltip"
+import { CirclePlus, PlusIcon } from "lucide-react"
+import { buttonStyles } from "../ui/buttonStyles"
+export default function Products() {
+    useHeaderEffect({
+        title: 'Productos',
+        description: 'Gestiona los productos del restaurante, incluyendo categorías, precios e inventario.',
+    })
+    return (
+        <div className="flex flex-col p-6 max-w-7xl mx-auto">
+            <Tabs fullWidth aria-label="Products Tabs">
+                <Tab key="insumos" title="Insumos">
+                    <div className="flex justify-between items-center mb-4">
+                        <SearchInput
+                            placeholder={"Buscar insumo..."}
+                            className="w-80"
+                        />
+                        <div className="flex gap-3 items-center">
+                            <GeneralFilter
+                                placeholder={"Filtrar insumos por estado..."}
+                                arialLabel="Selecciona un filtro"
+                                optionFilters={[]}
+                                className="w-84"
+                            />
+                            <ItemWithTooltip
+                                id="add-supply"
+                                label="Agregar Insumo"
+                                icon={CirclePlus}
+                                className={buttonStyles.base}
+                                tooltipContent={"Agregar nuevo insumo"}
+                            />
+                        </div>
+                    </div>
+                    <AppTable
+                        emptyStateMessage={"No hay insumos disponibles."}
+                        columns={[]}
+                        ariaLabel={"Lista de insumos"}
+                        rows={[]}
+                        showActions={true}
+                        actions={[]}
+                    />
+                </Tab>
+                <Tab key="productos" title="Productos">
+                    <div className="flex justify-between items-center mb-4">
+                        <SearchInput
+                            placeholder={"Buscar productos..."}
+                            className="w-80"
+                        />
+                        <div className="flex gap-3 items-center">
+                            <GeneralFilter
+                                placeholder={"Filtrar productos por estado..."}
+                                arialLabel="Selecciona un filtro"
+                                optionFilters={[]}
+                                className="w-84"
+                            />
+                            <ItemWithTooltip
+                                id="add-product"
+                                label="Agregar Producto"
+                                icon={CirclePlus}
+                                className={buttonStyles.base}
+                                tooltipContent={"Agregar nuevo insumo"}
+                            />
+                        </div>
+                    </div>
+                    <AppTable
+                        emptyStateMessage={"No hay productos disponibles."}
+                        columns={[]}
+                        ariaLabel={"Lista de productos"}
+                        rows={[]}
+                        showActions={true}
+                        actions={[]}
+                    />
+                </Tab>
+                <Tab key="promociones" title="Promociones">
+                    <div className="flex justify-between items-center mb-4">
+                        <SearchInput
+                            placeholder={"Buscar promociones..."}
+                            className="w-80"
+                        />
+                        <div className="flex gap-3 items-center">
+                            <GeneralFilter
+                                placeholder={"Filtrar promociones por estado..."}
+                                arialLabel="Selecciona un filtro"
+                                optionFilters={[]}
+                                className="w-84"
+                            />
+                            <ItemWithTooltip
+                                id="add-promotion"
+                                label="Agregar promoción"
+                                icon={CirclePlus}
+                                className={buttonStyles.base}
+                                tooltipContent={"Agregar nueva promoción"}
+                            />
+                        </div>
+                    </div>
+                    <AppTable
+                        emptyStateMessage={"No hay promociones disponibles."}
+                        columns={[]}
+                        ariaLabel={"Lista de promociones"}
+                        rows={[]}
+                        showActions={true}
+                        actions={[]}
+                    />
+                </Tab>
+                <Tab key="merma" title="Merma">
+                    <AppTable
+                        emptyStateMessage={"No hay registros de merma disponibles."}
+                        columns={[]}
+                        ariaLabel={"Lista de merma"}
+                        rows={[]}
+                        showActions={true}
+                        actions={[]}
+                    />
+                </Tab>
+
+            </Tabs>
+        </div>
+    )
+}
