@@ -6,11 +6,18 @@ import GeneralFilter from "../components/GeneralFilter"
 import ItemWithTooltip from "../components/ItemWithTooltip"
 import { CirclePlus, PlusIcon } from "lucide-react"
 import { buttonStyles } from "../ui/buttonStyles"
+import { getTableActionsSupply } from "../utils/getTableActionsSupply"
+import { getTableColumnsSupply } from "../utils/getTableColumnsSupply"
+import { supplyData } from "../mock/supplyData"
+
+
 export default function Products() {
     useHeaderEffect({
         title: 'Productos',
         description: 'Gestiona los productos del restaurante, incluyendo categorías, precios e inventario.',
     })
+    const actionsSupply = getTableActionsSupply()
+    const columnsSupply = getTableColumnsSupply();
     return (
         <div className="flex flex-col p-6 max-w-7xl mx-auto">
             <Tabs fullWidth aria-label="Products Tabs">
@@ -22,7 +29,7 @@ export default function Products() {
                         />
                         <div className="flex gap-3 items-center">
                             <GeneralFilter
-                                placeholder={"Filtrar insumos por estado..."}
+                                placeholder={"Filtrar insumos por unidad de medida..."}
                                 arialLabel="Selecciona un filtro"
                                 optionFilters={[]}
                                 className="w-84"
@@ -38,11 +45,11 @@ export default function Products() {
                     </div>
                     <AppTable
                         emptyStateMessage={"No hay insumos disponibles."}
-                        columns={[]}
+                        columns={columnsSupply}
                         ariaLabel={"Lista de insumos"}
-                        rows={[]}
+                        rows={supplyData}
                         showActions={true}
-                        actions={[]}
+                        actions={actionsSupply}
                     />
                 </Tab>
                 <Tab key="productos" title="Productos">
@@ -108,6 +115,10 @@ export default function Products() {
                     />
                 </Tab>
                 <Tab key="merma" title="Merma">
+                    <DatePicker
+                        label="Busca una fecha de registro de merma"
+                        className="w-64 mb-4"
+                    />
                     <AppTable
                         emptyStateMessage={"No hay registros de merma disponibles."}
                         columns={[]}
