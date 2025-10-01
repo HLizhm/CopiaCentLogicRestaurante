@@ -9,6 +9,15 @@ import { buttonStyles } from "../ui/buttonStyles"
 import { getTableActionsSupply } from "../utils/getTableActionsSupply"
 import { getTableColumnsSupply } from "../utils/getTableColumnsSupply"
 import { supplyData } from "../mock/supplyData"
+import { getTableColumnsProducts } from "../utils/getTableColumnsProducts"
+import { getTableProductsActions } from "../utils/getTableProductsActions"
+import { productsData } from "../mock/productsData"
+import { getTableColumnsDiscounts } from "../utils/getTableColumnsDiscounts"
+import { getTableActionsDiscounts } from "../utils/getTableActionsDiscounts"
+import { discountsData } from "../mock/discountsData"
+import { wasteDate } from "../mock/wasteData"
+import { getTableColumnsWaste } from "../utils/getTableColumnsWaste"
+import { getTableActionsWaste } from "../utils/getTableActionsWaste"
 
 
 export default function Products() {
@@ -18,6 +27,13 @@ export default function Products() {
     })
     const actionsSupply = getTableActionsSupply()
     const columnsSupply = getTableColumnsSupply();
+    const columnsProducts = getTableColumnsProducts();
+    const actionsProducts = getTableProductsActions();
+    const columnsDiscounts = getTableColumnsDiscounts();
+    const actionsDiscounts = getTableActionsDiscounts();
+    const columnsWaste = getTableColumnsWaste();
+    const actionsWaste = getTableActionsWaste();
+
     return (
         <div className="flex flex-col p-6 max-w-7xl mx-auto">
             <Tabs fullWidth aria-label="Products Tabs">
@@ -76,14 +92,14 @@ export default function Products() {
                     </div>
                     <AppTable
                         emptyStateMessage={"No hay productos disponibles."}
-                        columns={[]}
+                        columns={columnsProducts}
                         ariaLabel={"Lista de productos"}
-                        rows={[]}
+                        rows={productsData}
                         showActions={true}
-                        actions={[]}
+                        actions={actionsProducts}
                     />
                 </Tab>
-                <Tab key="promociones" title="Promociones">
+                <Tab key="discounts" title="Promociones">
                     <div className="flex justify-between items-center mb-4">
                         <SearchInput
                             placeholder={"Buscar promociones..."}
@@ -107,25 +123,33 @@ export default function Products() {
                     </div>
                     <AppTable
                         emptyStateMessage={"No hay promociones disponibles."}
-                        columns={[]}
+                        columns={columnsDiscounts}
                         ariaLabel={"Lista de promociones"}
-                        rows={[]}
+                        rows={discountsData}
                         showActions={true}
-                        actions={[]}
+                        actions={actionsDiscounts}
                     />
                 </Tab>
-                <Tab key="merma" title="Merma">
-                    <DatePicker
-                        label="Busca una fecha de registro de merma"
-                        className="w-64 mb-4"
-                    />
+                <Tab key="waste" title="Merma">
+                    <div className="flex justify-between items-center mb-4">
+                        <SearchInput
+                            placeholder={"Buscar insumo..."}
+                            className="w-80"
+                        />
+                        <div className="flex gap-3 items-center">
+                            <DatePicker
+                                label="Busca una fecha de registro de merma"
+                                className="w-64"
+                            />
+                        </div>
+                    </div>
                     <AppTable
                         emptyStateMessage={"No hay registros de merma disponibles."}
-                        columns={[]}
+                        columns={columnsWaste}
                         ariaLabel={"Lista de merma"}
-                        rows={[]}
+                        rows={wasteDate}
                         showActions={true}
-                        actions={[]}
+                        actions={actionsWaste}
                     />
                 </Tab>
 

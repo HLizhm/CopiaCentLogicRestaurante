@@ -8,6 +8,10 @@ export const getTableColumnsSupply = () => [
         title: "Nombre del Insumo"
     },
     {
+        key: "status",
+        title: "Estado"
+    },
+    {
         key: "unit",
         title: "Unidad de Medida"
     },
