@@ -24,3 +24,4 @@ export const getTableColumnsWaste = () => [
         title: 'Fecha de mermado'
     }
 ]
+
