@@ -20,16 +20,16 @@ export default function DashboardRoutes() {
                 <Route path="order-history/*" element={<OrderHistoryRoutes />} />
                 <Route path="products/*" element={<ProductsRoutes />} />
                 <Route path="tips-summary/*" element={<TipsRoutes />} />
+                <Route path="cashier/*" element={<div>Cashier</div>} />
+
+
+
+
+
+
                 <Route path="menu" index element={<div>Menu</div>} />
-
-
-
-
-
-
                 <Route path="closing-report" element={<div>Closing Report</div>} />
                 <Route path="cash-open" element={<div>Cash Open</div>} />
-                <Route path="cash-closing/*" element={<div>Cash Closing</div>} />
                 <Route path="reports/*" element={<div>Reports</div>} />
             </Route>
         </Routes>
