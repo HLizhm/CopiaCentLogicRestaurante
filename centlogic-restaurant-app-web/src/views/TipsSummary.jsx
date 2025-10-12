@@ -56,42 +56,7 @@ export default function TipsSummary() {
     }, [filteredData])
 
     return (
-        <div className="flex flex-col p-6 max-w-7xl mx-auto">
-            <div className="flex justify-between items-center mb-4">
-                <SearchInput
-                    placeholder="Buscar en historial de propinas..."
-                    className="w-80"
-                />
-                <div className="flex gap-3 items-center">
-                    <GeneralFilter
-                        placeholder="Filtrar por mesero..."
-                        ariaLabel="Selecciona un mesero"
-                        optionFilters={[
-                            { key: "carlos", label: "Carlos González" },
-                            { key: "maria", label: "María López" },
-                            { key: "luis", label: "Luis Rodríguez" },
-                            { key: "ana", label: "Ana Martínez" }
-                        ]}
-                        className="w-64"
-                    />
-                    <GeneralFilter
-                        placeholder="Filtrar por estado..."
-                        ariaLabel="Selecciona un estado"
-                        optionFilters={[
-                            { key: "recibida", label: "Recibida" },
-                            { key: "pendiente", label: "Pendiente" }
-                        ]}
-                        className="w-48"
-                    />
-                    <ItemWithTooltip
-                        tooltipContent="Exportar reporte de propinas"
-                        label="Exportar"
-                        icon={Download}
-                        className={`${buttonStyles.base} font-medium`}
-                    />
-                </div>
-            </div>
-
+        <div className="flex flex-col p-6 max-w-7xl mx-auto justify-center">
             <div className="flex gap-3 items-center mb-4">
                 <DatePicker
                     label="Fecha inicio"
@@ -120,6 +85,32 @@ export default function TipsSummary() {
                     className={`${buttonStyles.secondary} font-medium`}
                     onClick={clearDateFilter}
                 />
+            </div>
+
+            <div className="flex justify-between items-center mb-4">
+                <SearchInput
+                    placeholder="Buscar en historial de propinas..."
+                    className="w-80"
+                />
+                <div className="flex gap-3 items-center">
+                    <GeneralFilter
+                        placeholder="Filtrar por mesero..."
+                        ariaLabel="Selecciona un mesero"
+                        optionFilters={[
+                            { key: "carlos", label: "Carlos González" },
+                            { key: "maria", label: "María López" },
+                            { key: "luis", label: "Luis Rodríguez" },
+                            { key: "ana", label: "Ana Martínez" }
+                        ]}
+                        className="w-64"
+                    />
+                    <ItemWithTooltip
+                        tooltipContent="Exportar reporte de propinas"
+                        label="Exportar"
+                        icon={Download}
+                        className={`${buttonStyles.base} font-medium`}
+                    />
+                </div>
             </div>
 
             <AppTable
