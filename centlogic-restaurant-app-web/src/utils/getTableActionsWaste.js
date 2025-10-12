@@ -1,12 +1,20 @@
-import { View } from "lucide-react"
+import { Edit, Trash2, View } from "lucide-react"
 import { buttonStyles } from "../ui/buttonStyles"
 export const getTableActionsWaste = () => [
     {
-        key: 'view',
-        title: 'Ver',
-        tooltipContent: 'Ver detalles de la merma',
+        key: 'edit',
+        title: 'Editar',
+        tooltipContent: 'Editar merma',
         className: buttonStyles.base,
         isIconOnly: true,
-        icon: View
+        icon: Edit
     },
+    {
+        key: 'delete',
+        title: 'Eliminar',
+        tooltipContent: 'Eliminar merma',
+        className: buttonStyles.base,
+        isIconOnly: true,
+        icon: Trash2
+    }
 ]

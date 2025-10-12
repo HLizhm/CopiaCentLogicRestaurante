@@ -1,4 +1,4 @@
-import { Edit, Trash } from "lucide-react"
+import { Edit, Trash, View } from "lucide-react"
 import { buttonStyles } from "../ui/buttonStyles"
 
 export const getTableActionsDiscounts = () => [
