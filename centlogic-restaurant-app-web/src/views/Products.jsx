@@ -4,7 +4,7 @@ import AppTable from "../components/AppTable"
 import SearchInput from "../components/SearchInput"
 import GeneralFilter from "../components/GeneralFilter"
 import ItemWithTooltip from "../components/ItemWithTooltip"
-import { CirclePlus, PlusIcon } from "lucide-react"
+import { CirclePlus } from "lucide-react"
 import { buttonStyles } from "../ui/buttonStyles"
 import { getTableActionsSupply } from "../utils/getTableActionsSupply"
 import { getTableColumnsSupply } from "../utils/getTableColumnsSupply"
@@ -105,6 +105,7 @@ export default function Products() {
                             placeholder={"Buscar promociones..."}
                             className="w-80"
                         />
+
                         <div className="flex gap-3 items-center">
                             <GeneralFilter
                                 placeholder={"Filtrar promociones por estado..."}
@@ -140,6 +141,13 @@ export default function Products() {
                             <DatePicker
                                 label="Busca una fecha de registro de merma"
                                 className="w-64"
+                            />
+                            <ItemWithTooltip
+                                id="add-waste"
+                                label="Registrar merma"
+                                icon={CirclePlus}
+                                className={buttonStyles.base}
+                                tooltipContent={"Registrar nueva merma"}
                             />
                         </div>
                     </div>
