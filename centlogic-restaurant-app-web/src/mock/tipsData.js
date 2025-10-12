@@ -1,0 +1,122 @@
+export const tipsData = [
+    {
+        id: 1,
+        date: "2024-12-05",
+        time: "14:30",
+        tableNumber: "Mesa 5",
+        waiterName: "Carlos González",
+        orderTotal: 450.00,
+        tipAmount: 45.00,
+        tipPercentage: 10.0,
+        paymentMethod: "Tarjeta",
+        status: "Recibida"
+    },
+    {
+        id: 2,
+        date: "2024-12-05",
+        time: "19:15",
+        tableNumber: "Mesa 2",
+        waiterName: "María López",
+        orderTotal: 680.00,
+        tipAmount: 102.00,
+        tipPercentage: 15.0,
+        paymentMethod: "Efectivo",
+        status: "Recibida"
+    },
+    {
+        id: 3,
+        date: "2024-12-04",
+        time: "13:45",
+        tableNumber: "Mesa 8",
+        waiterName: "Luis Rodríguez",
+        orderTotal: 320.00,
+        tipAmount: 32.00,
+        tipPercentage: 10.0,
+        paymentMethod: "Tarjeta",
+        status: "Recibida"
+    },
+    {
+        id: 4,
+        date: "2024-12-04",
+        time: "20:20",
+        tableNumber: "Mesa 1",
+        waiterName: "Ana Martínez",
+        orderTotal: 890.00,
+        tipAmount: 133.50,
+        tipPercentage: 15.0,
+        paymentMethod: "Transferencia",
+        status: "Pendiente"
+    },
+    {
+        id: 5,
+        date: "2024-12-03",
+        time: "16:10",
+        tableNumber: "Mesa 6",
+        waiterName: "Carlos González",
+        orderTotal: 275.00,
+        tipAmount: 27.50,
+        tipPercentage: 10.0,
+        paymentMethod: "Efectivo",
+        status: "Recibida"
+    },
+    {
+        id: 6,
+        date: "2024-12-03",
+        time: "21:35",
+        tableNumber: "Mesa 4",
+        waiterName: "María López",
+        orderTotal: 520.00,
+        tipAmount: 78.00,
+        tipPercentage: 15.0,
+        paymentMethod: "Tarjeta",
+        status: "Recibida"
+    },
+    {
+        id: 7,
+        date: "2024-12-02",
+        time: "12:25",
+        tableNumber: "Mesa 3",
+        waiterName: "Luis Rodríguez",
+        orderTotal: 410.00,
+        tipAmount: 41.00,
+        tipPercentage: 10.0,
+        paymentMethod: "Efectivo",
+        status: "Recibida"
+    },
+    {
+        id: 8,
+        date: "2024-12-02",
+        time: "18:50",
+        tableNumber: "Mesa 7",
+        waiterName: "Ana Martínez",
+        orderTotal: 750.00,
+        tipAmount: 112.50,
+        tipPercentage: 15.0,
+        paymentMethod: "Tarjeta",
+        status: "Recibida"
+    },
+    {
+        id: 9,
+        date: "2024-12-01",
+        time: "15:40",
+        tableNumber: "Mesa 2",
+        waiterName: "Carlos González",
+        orderTotal: 385.00,
+        tipAmount: 38.50,
+        tipPercentage: 10.0,
+        paymentMethod: "Transferencia",
+        status: "Recibida"
+    },
+    {
+        id: 10,
+        date: "2024-12-01",
+        time: "22:15",
+        tableNumber: "Mesa 5",
+        waiterName: "María López",
+        orderTotal: 620.00,
+        tipAmount: 93.00,
+        tipPercentage: 15.0,
+        paymentMethod: "Efectivo",
+        status: "Pendiente"
+    }
+];
