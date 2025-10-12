@@ -1,8 +1,58 @@
 {
-  "hash": "a2efea7c",
-  "configHash": "afb57100",
-  "lockfileHash": "26983640",
-  "browserHash": "b00e1abe",
-  "optimized": {},
-  "chunks": {}
+  "hash": "75017ab0",
+  "configHash": "fffa8e4f",
+  "lockfileHash": "d006bc0a",
+  "browserHash": "55b842c2",
+  "optimized": {
+    "react": {
+      "src": "../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "79028ee5",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "d7ac6a17",
+      "needsInterop": true
+    },
+    "react-router-dom": {
+      "src": "../../node_modules/react-router-dom/dist/index.mjs",
+      "file": "react-router-dom.js",
+      "fileHash": "641c7609",
+      "needsInterop": false
+    },
+    "@heroui/react": {
+      "src": "../../node_modules/@heroui/react/dist/index.mjs",
+      "file": "@heroui_react.js",
+      "fileHash": "982f82d6",
+      "needsInterop": false
+    },
+    "lucide-react": {
+      "src": "../../node_modules/lucide-react/dist/esm/lucide-react.js",
+      "file": "lucide-react.js",
+      "fileHash": "5c206e79",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-JJSCUBFW": {
+      "file": "chunk-JJSCUBFW.js"
+    },
+    "es-XKSFXTKG": {
+      "file": "es-XKSFXTKG.js"
+    },
+    "dist-M2LS74HG": {
+      "file": "dist-M2LS74HG.js"
+    },
+    "src-UW24ZMRV-I5LK4WG3": {
+      "file": "src-UW24ZMRV-I5LK4WG3.js"
+    },
+    "chunk-AH24ABN2": {
+      "file": "chunk-AH24ABN2.js"
+    },
+    "chunk-H3AANLML": {
+      "file": "chunk-H3AANLML.js"
+    }
+  }
 }
