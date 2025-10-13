@@ -15,22 +15,17 @@ export default function DashboardRoutes() {
             <Route path="/" element={<DashboardLayout />}>
                 <Route path="take-order/*" element={<TakeOrderRoutes />} />
                 <Route path="active-orders/*" element={<ActiveOrdersRoutes />} />
-                <Route path="staff/*" element={<StaffRoutes />} />
-                <Route path="manager/*" element={<ManagerRoutes />} />
-                <Route path="order-history/*" element={<OrderHistoryRoutes />} />
-                <Route path="products/*" element={<ProductsRoutes />} />
                 <Route path="tips-summary/*" element={<TipsRoutes />} />
+                <Route path="order-history/*" element={<OrderHistoryRoutes />} />
                 <Route path="cashier/*" element={<div>Cashier</div>} />
-
-
-
-
-
-
-                <Route path="menu" index element={<div>Menu</div>} />
-                <Route path="closing-report" element={<div>Closing Report</div>} />
-                <Route path="cash-open" element={<div>Cash Open</div>} />
                 <Route path="reports/*" element={<div>Reports</div>} />
+                <Route path="manager/*" element={<ManagerRoutes />} />
+                <Route path="products/*" element={<ProductsRoutes />} />
+                <Route path="staff/*" element={<StaffRoutes />} />
+                <Route path="payments-history/*" element={<div>Payments History</div>} />
+                <Route path="tickets/*" element={<div>Ticket History</div>} />
+                <Route path="subscriptions/*" element={<div>Subscriptions</div>} />
+                <Route path="restaurant-settings/*" element={<div>Settings</div>} />
             </Route>
         </Routes>
     )

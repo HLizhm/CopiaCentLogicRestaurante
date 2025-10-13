@@ -1,16 +1,17 @@
 import {
     Edit3,
-    Table,
     Clock,
     DollarSign,
     BarChart3,
-    Scissors,
-    RotateCcw,
     Store,
     UserStar,
     Package,
     Users,
-    LayoutDashboard
+    FilePen,
+    Settings,
+    CreditCardIcon,
+    Tags,
+    FileUser
 } from "lucide-react";
 
 export const sidebarItems = [
@@ -22,73 +23,87 @@ export const sidebarItems = [
         linkTo: "/dashboard/take-order"
     },
     {
-        id: 3,
+        id: 2,
         title: "Órdenes activas",
         tooltipContent: "Órdenes activas",
         icon: Clock,
         linkTo: "/dashboard/active-orders"
     },
     {
-        id: 4,
+        id: 3,
         title: "Propinas",
         tooltipContent: "Propinas",
         icon: DollarSign,
         linkTo: "/dashboard/tips-summary"
     },
     {
-        id: 5,
+        id: 4,
         title: "Historial de pedidos",
         tooltipContent: "Historial de pedidos",
         icon: BarChart3,
         linkTo: "/dashboard/order-history"
     },
     {
-        id: 6,
-        title: "Abrir caja",
-        tooltipContent: "Abrir caja",
+        id: 5,
+        title: "Caja",
+        tooltipContent: "Caja",
         icon: Store,
-        linkTo: "/dashboard/cash-open"
+        linkTo: "/dashboard/cashier"
     },
     {
-        id: 7,
-        title: "Retiros e ingresos",
-        tooltipContent: "Retiros e ingresos",
-        icon: RotateCcw,
+        id: 6,
+        title: "Reportes",
+        tooltipContent: "Reportes",
+        icon: FilePen,
         linkTo: "/dashboard/reports"
     },
     {
-        id: 8,
-        title: "Corte de caja",
-        tooltipContent: "Corte de caja",
-        icon: Scissors,
-        linkTo: "/dashboard/cash-closing",
-    },
-    {
-        id: 10,
+        id: 7,
         title: "Gerente",
         tooltipContent: "Gerente",
         icon: UserStar,
         linkTo: "/dashboard/manager"
     },
     {
-        id: 11,
+        id: 8,
         title: "Productos",
         tooltipContent: "Productos",
         icon: Package,
         linkTo: "/dashboard/products"
     },
     {
-        id: 12,
+        id: 9,
         title: "Personal",
         tooltipContent: "Personal",
         icon: Users,
         linkTo: "/dashboard/staff"
     },
     {
+        id: 10,
+        title: "Pagos",
+        tooltipContent: "Historial de pagos",
+        icon: CreditCardIcon,
+        linkTo: "/dashboard/payments-history"
+    },
+    {
+        id: 11,
+        title: "Tickets",
+        tooltipContent: "Historial de tickets",
+        icon: Tags,
+        linkTo: "/dashboard/tickets"
+    },
+    {
+        id: 12,
+        title: "Suscripciones",
+        tooltipContent: "Suscripciones",
+        icon: FileUser,
+        linkTo: "/dashboard/subscriptions"
+    },
+    {
         id: 13,
-        title: "Menú",
-        tooltipContent: "Menú",
-        icon: LayoutDashboard,
-        linkTo: "/dashboard/menu"
+        title: "Configuración",
+        tooltipContent: "Configuración del restaurante",
+        icon: Settings,
+        linkTo: "/dashboard/restaurant-settings"
     }
 ];
