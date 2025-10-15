@@ -8,6 +8,7 @@ import ManagerRoutes from "./ManagerRoutes";
 import OrderHistoryRoutes from "./OrderHistoryRoutes";
 import ProductsRoutes from "./ProductsRoutes";
 import TipsRoutes from "./TipsRoutes";
+import CashierRoutes from "./CashierRoutes";
 
 export default function DashboardRoutes() {
     return (
@@ -17,7 +18,7 @@ export default function DashboardRoutes() {
                 <Route path="active-orders/*" element={<ActiveOrdersRoutes />} />
                 <Route path="tips-summary/*" element={<TipsRoutes />} />
                 <Route path="order-history/*" element={<OrderHistoryRoutes />} />
-                <Route path="cashier/*" element={<div>Cashier</div>} />
+                <Route path="cashier/*" element={<CashierRoutes/>} />
                 <Route path="reports/*" element={<div>Reports</div>} />
                 <Route path="manager/*" element={<ManagerRoutes />} />
                 <Route path="products/*" element={<ProductsRoutes />} />
