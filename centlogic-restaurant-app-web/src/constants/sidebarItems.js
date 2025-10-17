@@ -93,13 +93,6 @@ export const sidebarItems = [
         linkTo: "/dashboard/tickets"
     },
     {
-        id: 12,
-        title: "Suscripciones",
-        tooltipContent: "Suscripciones",
-        icon: FileUser,
-        linkTo: "/dashboard/subscriptions"
-    },
-    {
         id: 13,
         title: "Configuración",
         tooltipContent: "Configuración del restaurante",
